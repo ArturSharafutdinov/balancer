@@ -11,7 +11,8 @@ A console program that prints Steam and game events. It does not close anything.
 - [x] Install the .NET SDK and C++ Build Tools
 - [x] Solution, tests, CI and release pipelines
 - [x] Detect Steam, its games and the foreground game
-- [ ] Answer questions 1, 2, 3 and 5 from the [risk list](architecture.md#risks-and-what-to-check-in-the-prototype)
+- [x] Answer questions 1 and 5 from the [risk list](architecture.md#risks-and-what-to-check-in-the-prototype)
+- [ ] Answer question 2 and the rest of question 3
 
 **Done when** starting and closing a real game is detected without polling, and idle CPU usage is 0%.
 

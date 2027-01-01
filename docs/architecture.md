@@ -69,7 +69,7 @@ extension:  extended_until = deadline + M minutes, if a game is running and exte
 
 **Warning over a game:** the card is a topmost window with `WS_EX_NOACTIVATE`. It is shown with `SW_SHOWNOACTIVATE` and answers `WM_MOUSEACTIVATE` with `MA_NOACTIVATE`, so a click on its buttons leaves the game active and the game is not minimized. The card updates the number with a timer that fires once a minute, only while the card is open and only in `App`.
 
-Checked on 2027-01-01 with real mouse clicks over a borderless full-screen test window: the window stayed active when the card appeared and after both buttons, and it kept receiving key presses. Real games still have to be checked, see risk 3. A debug build shows the card in about 0.65 seconds and uses 53 MB of private memory while the card is open.
+Checked on 2027-01-01 with simulated mouse clicks over S.T.A.L.K.E.R. 2 in full screen: the card was visible on top, and the game stayed active and was not minimized when the card appeared and after both buttons. The check used the loading screens, so gameplay, where the game controls the cursor, still has to be checked, see risk 3. A borderless test window also kept receiving key presses. A debug build shows the card in about 0.65 seconds and uses 53 MB of private memory while the card is open.
 
 ## Data
 
@@ -206,7 +206,7 @@ Before it replaces files, the installer stops the agent with `--stop`. It also s
 |---|---|---|
 | 1 | Do `RunningAppID` changes arrive immediately when a game starts and closes? **Answered:** yes, the end comes about 2 seconds after the process has ended | `Apps\<id>\Running`, then the foreground event |
 | 2 | Do old values stay in the registry after Steam crashes? | Check the PID and the process start time |
-| 3 | Is the warning visible on top of a full-screen game, can its buttons be clicked while the game controls the cursor, and does the game stay open after a click? | A sound; the buttons are used from the game's menu or pause screen |
+| 3 | Is the warning visible on top of a full-screen game, can its buttons be clicked while the game controls the cursor, and does the game stay open after a click? **Partly answered:** yes on the loading screens of S.T.A.L.K.E.R. 2, not checked while the game controls the cursor | A sound; the buttons are used from the game's menu or pause screen |
 | 4 | Can a game that runs as administrator be closed? Probably not | The service from stage 4 |
 | 5 | How much memory does the agent use together with SQLite? **Answered:** 11.7 MB, see [Tracking](#tracking) | The system `winsqlite3.dll` |
 | 6 | Can a sign-in task that restarts on failure be created without administrator rights? Not checked: the installer uses the `Run` registry key | — |

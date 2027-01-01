@@ -1,0 +1,65 @@
+# Roadmap
+
+Each stage ends with something that is already usable or that removes a risk.
+
+Tests and CI/CD are part of every stage: new behaviour comes with tests, and the pipelines are kept up to date.
+
+## Stage 0. Tracking prototype
+
+A console program that prints Steam and game events. It does not close anything.
+
+- [x] Install the .NET SDK and C++ Build Tools
+- [x] Solution, tests, CI and release pipelines
+- [x] Detect Steam, its games and the foreground game
+- [ ] Answer questions 1, 2, 3 and 5 from the [risk list](architecture.md#risks-and-what-to-check-in-the-prototype)
+
+**Done when** starting and closing a real game is detected without polling, and idle CPU usage is 0%.
+
+## Stage 1. Time tracking
+
+- [ ] `Core`: session models
+- [ ] `Agent`: sessions, SQLite, autostart, crash recovery
+- [ ] Tests: midnight, sleep, clock changes
+
+**Done when** the agent has run unattended for a week and its times match Steam to within a couple of minutes.
+
+## Stage 2. Rules and blocking
+
+- [ ] `Core`: schedule, limits, extensions, delayed loosening, all with tests
+- [ ] `Agent`: warning, closing the game and Steam, named pipe
+- [ ] Block and warning windows
+- [ ] Personal message pack
+
+**Done when** all scenarios from sections 3–6 of the [requirements](requirements.md) work with a real game. Until the interface exists, rules are set in a file.
+
+## Stage 3. Interface
+
+- [ ] Screen mockups, then implementation
+- [ ] Schedule, rules, messages
+- [ ] Overview and statistics
+- [ ] Light and dark themes
+- [ ] README with screenshots of the finished app
+
+**Done when** everything can be configured without editing files.
+
+## Stage 4. Protection against impulsive bypassing
+
+- [ ] A Windows service that restarts the agent and stores the rules
+- [ ] Reaction to clock changes
+- [ ] Uninstalling the app with the same 24-hour delay
+
+To be done only if stages 1–3 turn out not to be enough.
+
+## Stage 5. Publication
+
+- [x] License: MIT
+- [ ] Icon
+- [ ] Check trademarks for the name Balancer
+- [ ] English language, neutral message packs, first-run wizard
+- [ ] Installer, code signing, updates
+
+## Stage 6. Website
+
+- [ ] A polished landing page where users can read about the app and download it
+
+To be built after the app itself is finished.

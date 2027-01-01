@@ -1,0 +1,158 @@
+# Architecture
+
+## Processes
+
+| Process | When it runs | Purpose | Technology |
+|---|---|---|---|
+| **Agent** | Always | Tracking, rules, closing games, writing to the database | C#, .NET 10, Native AOT, Win32 |
+| **App** | While the user has it open | Statistics and settings | C#, .NET 10, WPF |
+| **App `--popup`** | A few seconds | Block or warning window | The same `App`, started by the agent |
+| **Service** (stage 4) | Always | Restarting the agent, storing the rules | Windows service |
+
+The agent has no interface, so memory is spent on WPF only while a window is open.
+
+```
+Steam / game ──Windows events──► Agent ──writes──► SQLite
+                                  ▲  │               │
+                 commands (pipe)  │  └─starts─► App --popup
+                                  │                  │
+                                 App ◄───reads───────┘
+```
+
+**Single-writer rule:** only the agent writes to the database. `App` reads it directly and sends changes as commands over a named pipe. This means the delay on loosening the rules cannot be bypassed from the interface, and in stage 4 the rules can move to the service without reworking `App`.
+
+## Tracking
+
+The agent waits in a single `MsgWaitForMultipleObjectsEx` loop. There is no periodic timer when idle.
+
+| Event | Source |
+|---|---|
+| Steam started or closed | `RegNotifyChangeKeyValue` on `HKCU\Software\Valve\Steam`, value `ActiveProcess\pid` |
+| Steam game started or closed | Same key, values `RunningAppID` and `Apps\<id>\Running` |
+| A user-added `.exe` or a game bypassing Steam started | `SetWinEventHook(EVENT_SYSTEM_FOREGROUND)` and the process path |
+| Game process exited | Waiting on the process handle |
+| Schedule or limit boundary | One waitable timer set to the nearest deadline |
+| Sleep, lock, clock change | `WM_POWERBROADCAST`, `WM_WTSSESSION_CHANGE`, `WM_TIMECHANGE` |
+| Command from `App` | Named pipe |
+
+**Checked on the development machine on 2027-01-01 by reading the registry:** the values exist; `ActiveProcess\pid` matched the PID of the running `steam.exe`; `RunningAppID` is 0 when no game is running; `Apps\<id>` keys have `Running`, but only some games have `Name`. Behaviour when a game starts and closes **has not been checked yet**. Valve does not document these keys, so only `SteamRegistry` reads them.
+
+**Crashes.** A Steam client that crashes may leave its values in the registry. The agent therefore ignores them unless the stored PID belongs to a running `steam.exe`, and it also waits on that process.
+
+**Idle cost of the prototype,** measured on 2027-01-01 next to a running Steam client without a game: no wake-ups and no measurable CPU time in 30 seconds, 9.3 MB working set, 2.9 MB private memory, 1.5 MB executable. SQLite is not included yet.
+
+**Game processes.** The agent uses the AppID to find `appmanifest_<id>.acf` and reads `installdir` and `name` from it. It then takes one snapshot of the process list and selects the processes whose path is inside the game folder. All libraries are listed in `steamapps\libraryfolders.vdf`.
+
+**Time.** Durations are measured with `QueryUnbiasedInterruptTime`, which is not affected by clock changes and does not include sleep. While a game is running, the agent saves the current session every 5 minutes. This is the only periodic timer.
+
+## Rules
+
+The rule logic consists of pure functions that make no Windows calls and are covered by unit tests.
+
+```
+allowed   = (within schedule AND day remaining > 0 AND week remaining > 0) OR now < extended_until
+deadline  = min(end of the continuous interval, day remaining, week remaining)
+extension:  extended_until = deadline + M minutes, if a game is running and extensions are left
+```
+
+**Closing a game:** `WM_CLOSE` to the game's windows → 30 seconds → `TerminateProcess`. **Closing Steam:** `steam.exe -shutdown` → wait → `TerminateProcess`.
+
+## Data
+
+Data is stored in `%LOCALAPPDATA%\Balancer\`. For development, the `BALANCER_DATA_DIR` environment variable overrides this folder.
+
+| Table | Contents |
+|---|---|
+| `games` | Source (Steam or exe), AppID or path, name |
+| `sessions` | Game, start and end in UTC, time zone offset, duration, foreground time, end reason |
+| `block_events` | Time, what was launched, block reason, message shown |
+| `extensions` | Time, session, minutes |
+| `rule_sets` | Version of the rules as JSON, time created, time effective, time cancelled |
+| `messages` | Pack, language, situation type, reason, activity, enabled |
+| `settings` | Everything else |
+
+End reasons: `user` (the user stopped on their own), `schedule`, `daily_limit`, `weekly_limit`, `crash_or_unknown`. If the game is closed after the warning but before the deadline, the reason is `user`.
+
+Rules are stored as versions, so past statistics can be compared with the limit that applied at the time.
+
+### Message pack format
+
+```json
+{
+  "schema": 1,
+  "name": "default-en",
+  "locale": "en",
+  "messages": [
+    {
+      "id": "example-1",
+      "trigger": "outside_schedule",
+      "reason": "You can still spend this evening the way you planned this morning.",
+      "action": "Open your notes and read one page.",
+      "minutes": 10
+    }
+  ]
+}
+```
+
+`trigger` values: `outside_schedule`, `limit_reached`, `warning`, `session_end`.
+
+## Repository structure
+
+```
+src/Balancer.Core             rules, models, VDF parsing; no Windows dependencies
+src/Balancer.Agent            background process
+src/Balancer.App              WPF interface (planned)
+tests/Balancer.Core.Tests     tests for Core
+tests/Balancer.Agent.Tests    tests for the agent
+build/                        publish script for the agent
+messages/                     neutral message packs (planned)
+docs/                         documentation
+.github/workflows/            CI and release pipelines
+```
+
+| Workflow | When it runs | What it does |
+|---|---|---|
+| `ci.yml` | Push to `main`, pull request, manual run | Format check, build, tests, native publish of the agent |
+| `release.yml` | Push of a `v*` tag such as `v0.1.0` | Runs the tests, builds the package and publishes a GitHub release. A manual run builds the package without publishing it |
+
+## Libraries
+
+Versions and licenses were checked on NuGet on 2027-01-01. Exact versions are pinned in `Directory.Packages.props` once a project starts using the library.
+
+| Library | Version | License | Purpose |
+|---|---|---|---|
+| WPF-UI | 4.3.0 | MIT | Windows 11 look |
+| LiveChartsCore.SkiaSharpView.WPF | 2.2.0 | MIT | Charts |
+| CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM |
+| Microsoft.Data.Sqlite | 11.0.1 (includes a .NET 10 build) | MIT | Database |
+| Microsoft.Windows.CsWin32 | 0.3.382 | MIT | Win32 calls |
+
+Test libraries, which are not shipped with the app:
+
+| Library | Version | Purpose |
+|---|---|---|
+| xunit.v3 | 4.0.4 | Test framework |
+| Microsoft.Testing.Extensions.CodeCoverage | 18.12.0 | Code coverage |
+
+Tests run on Microsoft.Testing.Platform, which `global.json` selects: xunit.v3 4.x does not support the older VSTest runner on current SDKs.
+
+### Build tools
+
+Building requires .NET SDK 11.0 (11.0.100 or newer, set in `global.json`), the .NET 10 runtime and the C++ workload from Visual Studio, which Native AOT depends on.
+
+As of 2027-01-01, the development machine has SDK 11.0.101, runtime 10.0.16, MSVC 14.52 and Windows SDK 10.0.26100. Trial WPF and Native AOT projects targeting `net10.0` build successfully. An empty Native AOT program has a 0.89 MB file and an 8 MB working set, of which 2.7 MB is private memory.
+
+**Publishing the agent:** run `build/publish-agent.ps1`. On its own, `dotnet publish` with Native AOT fails with error MSB3073 if `vswhere.exe` is not in `PATH`. The script solves this by adding `%ProgramFiles(x86)%\Microsoft Visual Studio\Installer` to `PATH` while it runs.
+
+## Risks and what to check in the prototype
+
+| # | Question | Fallback |
+|---|---|---|
+| 1 | Do `RunningAppID` changes arrive immediately when a game starts and closes? | `Apps\<id>\Running`, then the foreground event |
+| 2 | Do old values stay in the registry after Steam crashes? | Check the PID and the process start time |
+| 3 | Is the warning visible on top of a full-screen game? | A sound and a hotkey while the warning is active |
+| 4 | Can a game that runs as administrator be closed? Probably not | The service from stage 4 |
+| 5 | How much memory does the agent use together with SQLite? | The system `winsqlite3.dll` |
+| 6 | Can a sign-in task that restarts on failure be created without administrator rights? | The `Run` registry key |
+| 7 | How do antivirus software and SmartScreen react? | Code signing before publication |
+| 8 | Bypassing the rules by changing the clock | Comparison with a monotonic clock, stage 4 |

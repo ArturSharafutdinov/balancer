@@ -1,0 +1,25 @@
+# Personal data: profile, messages, statistics
+/personal/
+*.db
+*.db-shm
+*.db-wal
+
+# .NET
+bin/
+obj/
+artifacts/
+publish/
+dist/
+TestResults/
+*.user
+
+# IDE
+.vs/
+.idea/
+
+# Claude Code, personal settings
+.claude/settings.local.json
+
+# Windows
+Thumbs.db
+desktop.ini

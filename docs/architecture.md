@@ -76,7 +76,7 @@ extension:  extended_until = deadline + M minutes, if a game is running and exte
 
 `RuleEnforcer` in the agent compares what is running with the rules. It does so when Steam or a game starts or stops, when a command arrives, after sleep and clock changes, and at a time it chooses itself. One waitable timer is set to the nearest of these moments: the warning, the deadline, a waiting change that takes effect, the next step of closing. The timer is off when nothing of this is expected, so the agent still does not wake up when idle.
 
-**Closing.** Games are closed first: `WM_CLOSE` to their windows → 30 seconds → `TerminateProcess`. Then Steam: `steam.exe -shutdown` → 30 seconds → `TerminateProcess`. A program started during blocked time has nothing to save, so it gets 10 seconds. A game that Steam starts in the meantime is closed too. If something cannot be closed, for example because it runs as administrator, the agent writes that to the log and tries again only when something changes.
+**Closing.** Games are closed first: `WM_CLOSE` to their windows → 30 seconds → `TerminateProcess`. Then Steam: `steam.exe -shutdown` → 30 seconds → `TerminateProcess`. A game that Steam starts in the meantime is closed too. If something cannot be closed, for example because it runs as administrator, the agent writes that to the log and tries again only when something changes.
 
 **Windows.** An attempt to play during blocked time opens the block window at once and is recorded. When time runs out, the window appears after the game has closed. A game that is blocked at its start has no session. If Steam started within two minutes after the user signed in to Windows, it is closed silently.
 

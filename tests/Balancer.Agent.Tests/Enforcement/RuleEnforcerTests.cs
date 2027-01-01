@@ -86,9 +86,9 @@ public sealed class RuleEnforcerTests : IDisposable
         _computer.SteamAskedToExit = () => { };
 
         StartSteam();
-        _computer.Pass(TimeSpan.FromSeconds(9));
+        _computer.Pass(TimeSpan.FromSeconds(29));
         Assert.DoesNotContain("terminate steam.exe", _computer.Log);
-        _computer.Pass(TimeSpan.FromSeconds(1));
+        _computer.Pass(TimeSpan.FromSeconds(2));
 
         Assert.Equal("terminate steam.exe", _computer.Log[^1]);
     }

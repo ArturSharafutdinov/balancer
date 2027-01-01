@@ -16,9 +16,6 @@ internal sealed class RuleEnforcer(
     /// <summary>How long a program may take to close by itself. A game can save progress in this time.</summary>
     public static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
-    /// <summary>The same for a program that was started during blocked time. It has nothing to save yet.</summary>
-    public static readonly TimeSpan AttemptPatience = TimeSpan.FromSeconds(10);
-
     // Two calculations of the same deadline differ by milliseconds.
     private static readonly TimeSpan s_sameDeadline = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan s_retryDelay = TimeSpan.FromMinutes(1), s_shortestWait = TimeSpan.FromMilliseconds(50);
@@ -39,7 +36,7 @@ internal sealed class RuleEnforcer(
         Terminated,
     }
 
-    private sealed record Closing(Step Step, TimeSpan Patience, DateTimeOffset Until, IReadOnlyList<string> Paths, string? Program, bool ShowWhenGamesAreClosed);
+    private sealed record Closing(Step Step, DateTimeOffset Until, IReadOnlyList<string> Paths, string? Program, bool ShowWhenGamesAreClosed);
 
     /// <summary>Call it once, when everything that already runs is known.</summary>
     public void Start()
@@ -275,8 +272,7 @@ internal sealed class RuleEnforcer(
             desktop.AskToClose(processId);
         }
 
-        TimeSpan patience = isAttempt ? AttemptPatience : Patience;
-        Continue(new Closing(Step.Games, patience, clock().Wall + patience, paths, program, ShowWhenGamesAreClosed: !isAttempt));
+        Continue(new Closing(Step.Games, clock().Wall + Patience, paths, program, ShowWhenGamesAreClosed: !isAttempt));
     }
 
     /// <summary>Goes through the steps of closing. Every step waits for the programs to exit, or for the end of its time.</summary>
@@ -287,7 +283,7 @@ internal sealed class RuleEnforcer(
         if (started.Length > 0)
         {
             // Steam can still start a game while it is closing.
-            closing = closing with { Step = Step.Games, Until = now + closing.Patience, Paths = [.. closing.Paths, .. started] };
+            closing = closing with { Step = Step.Games, Until = now + Patience, Paths = [.. closing.Paths, .. started] };
             foreach (int processId in started.SelectMany(desktop.FindProcesses))
             {
                 desktop.AskToClose(processId);
@@ -323,7 +319,7 @@ internal sealed class RuleEnforcer(
                 desktop.AskSteamToExit();
             }
 
-            _closing = closing = closing with { Step = Step.Steam, Until = now + closing.Patience };
+            _closing = closing = closing with { Step = Step.Steam, Until = now + Patience };
         }
 
         if ((_steamProcessId != 0 || IsPlaying) && now < closing.Until)

@@ -67,7 +67,15 @@ internal sealed class GameTracking(ISessionStore store, Func<uint, SteamApp?> fi
     }
 
     /// <summary>Saves the progress. Call it from the timer and around sleep and clock changes.</summary>
-    public void Save() => _tracker.Mark(environment.Now);
+    /// <remarks>
+    /// It also looks at the active window: Windows does not report every change. A firewall prompt, for example,
+    /// can take the foreground back from a starting game without an event.
+    /// </remarks>
+    public void Save()
+    {
+        _tracker.Mark(environment.Now);
+        OnForegroundChanged(environment.ForegroundPath);
+    }
 
     public void Stop(SessionEndReason reason)
     {

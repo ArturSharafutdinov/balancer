@@ -26,6 +26,7 @@ Balancer is a Windows app that limits and tracks gaming time. Before working, re
 - Only the agent writes to the database.
 - Rule logic lives in `Balancer.Core`, makes no Windows calls and is covered by tests.
 - Automated tests never touch the real Steam client or its registry key.
+- To check the agent with a real game, start it from an ordinary terminal. A process started by the Claude desktop app does not receive changes of the Steam registry key.
 
 ## Commands
 

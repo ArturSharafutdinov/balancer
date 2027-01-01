@@ -49,6 +49,10 @@ The agent waits in a single `MsgWaitForMultipleObjectsEx` loop. There is no peri
 
 **Restarts.** If the agent stops during a game, the session stays unfinished in the database. When the agent starts again, it continues the session if the same game process is still running. The sleep-free clock also covers the time without the agent. Otherwise the session ends at its last save with the reason `Unknown`. Signing out or shutting down during a game ends the session with the reason `User`.
 
+**Active window.** Windows does not report every change of the active window. In a test, a firewall prompt took the foreground back from a starting game without an event. The agent therefore looks at the active window again on every save, so a missed change distorts the foreground time by 5 minutes at most. The duration of the session does not depend on it.
+
+**Checked with a real game** on 2027-01-01 with S.T.A.L.K.E.R. 2 in full screen: the agent noticed the start at once and the end 2 seconds after the process had ended, when Steam updated its state. The session continued after the agent was restarted during the game.
+
 **Agent commands.** `Balancer.Agent.exe` without arguments runs in the background, and a second copy exits at once. `--stop` asks the running agent to stop and waits for it. `--probe` opens a console that prints what the agent sees and records nothing. Starts, stops and errors are written to `agent.log` in the data folder, without names of games.
 
 ## Rules
@@ -167,7 +171,7 @@ To measure the coverage:
 dotnet test --coverage --coverage-output-format cobertura --results-directory TestResults
 ```
 
-On 2027-01-01, 190 tests covered 93% of the lines, without generated code: `Core` 99.7%, `Data` 100%, interface 95%, agent 85%.
+On 2027-01-01, 191 tests covered 93% of the lines, without generated code: `Core` 99.7%, `Data` 100%, interface 95%, agent 85%.
 
 Tests run on Microsoft.Testing.Platform, which `global.json` selects: xunit.v3 4.x does not support the older VSTest runner on current SDKs.
 
@@ -200,7 +204,7 @@ Before it replaces files, the installer stops the agent with `--stop`. It also s
 
 | # | Question | Fallback |
 |---|---|---|
-| 1 | Do `RunningAppID` changes arrive immediately when a game starts and closes? | `Apps\<id>\Running`, then the foreground event |
+| 1 | Do `RunningAppID` changes arrive immediately when a game starts and closes? **Answered:** yes, the end comes about 2 seconds after the process has ended | `Apps\<id>\Running`, then the foreground event |
 | 2 | Do old values stay in the registry after Steam crashes? | Check the PID and the process start time |
 | 3 | Is the warning visible on top of a full-screen game, can its buttons be clicked while the game controls the cursor, and does the game stay open after a click? | A sound; the buttons are used from the game's menu or pause screen |
 | 4 | Can a game that runs as administrator be closed? Probably not | The service from stage 4 |

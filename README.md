@@ -27,7 +27,7 @@ for the impulse to pass.
 
 | | Feature | Status |
 |---|---|---|
-| 🎮 | Record game sessions without polling | Works, needs testing |
+| 🎮 | Record game sessions without polling | Works |
 | 📅 | Allow Steam and games only during the hours you choose | Planned |
 | ⏳ | Daily and weekly limits | Planned |
 | 🔔 | Warn 10 minutes before the end, then close the game | Planned |
@@ -53,7 +53,7 @@ See the [architecture](docs/architecture.md) for details and the [decisions](doc
 
 ## Tests
 
-Every change is tested on GitHub: 190 automated tests, then a real installation, update and removal on a clean
+Every change is tested on GitHub: 191 automated tests, then a real installation, update and removal on a clean
 Windows machine. The tests use a made-up Steam client and never touch the real one. They run 93% of the code,
 without counting generated code.
 

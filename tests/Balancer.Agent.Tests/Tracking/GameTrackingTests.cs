@@ -67,6 +67,21 @@ public class GameTrackingTests
     }
 
     [Fact]
+    public void A_missed_change_of_the_active_window_is_noticed_at_the_next_save()
+    {
+        GameTracking tracking = Create();
+        _environment.ForegroundPath = @"C:\Games\TF2\tf.exe";
+        tracking.OnSteamEvent(new SteamEvent.GameStarted(440));
+        _environment.ForegroundPath = @"C:\Windows\System32\PickerHost.exe";
+        _environment.Pass(5);
+        tracking.Save();
+        _environment.Pass(20);
+        tracking.OnSteamEvent(new SteamEvent.GameStopped(440));
+
+        Assert.Equal(TimeSpan.FromMinutes(5), Assert.Single(_store.Sessions).Foreground);
+    }
+
+    [Fact]
     public void After_a_restart_the_running_game_keeps_its_session()
     {
         GameTracking tracking = Create();

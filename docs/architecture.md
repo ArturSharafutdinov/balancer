@@ -205,7 +205,7 @@ To measure the coverage:
 dotnet test --coverage --coverage-output-format cobertura --results-directory TestResults
 ```
 
-On 2027-01-01, 325 tests covered 94% of the lines, without generated code: `Core` 99%, `Data` 100%, interface 93%, agent 90%.
+On 2027-01-01, 326 tests covered 94% of the lines, without generated code: `Core` 99%, `Data` 100%, interface 93%, agent 90%.
 
 If tests fail on CI, `build/show-failed-tests.ps1` shows their names and errors as annotations of the run, because logs can only be read after signing in to GitHub.
 

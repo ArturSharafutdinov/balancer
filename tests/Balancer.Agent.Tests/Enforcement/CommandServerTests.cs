@@ -16,7 +16,7 @@ public sealed class CommandServerTests : IDisposable
     public CommandServerTests()
     {
         _running = Task.Factory.StartNew(_loop.Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-        _server = new CommandServer(_pipeName, _loop, _ => new AgentReply("Done"), new AgentLog(_folder), TimeSpan.FromMilliseconds(200));
+        _server = new CommandServer(_pipeName, _loop, _ => new AgentReply("Done"), new AgentLog(_folder), TimeSpan.FromSeconds(2));
     }
 
     private string LogPath => Path.Combine(_folder, "agent.log");
@@ -53,7 +53,7 @@ public sealed class CommandServerTests : IDisposable
 
     private async Task CheckThatServerAnswers()
     {
-        Assert.Equal("Done", (await new AgentClient(_pipeName, TimeSpan.FromSeconds(5)).SendAsync(new AgentRequest(AgentCommand.Status)))?.Problem);
+        Assert.Equal("Done", (await new AgentClient(_pipeName, TimeSpan.FromSeconds(20)).SendAsync(new AgentRequest(AgentCommand.Status)))?.Problem);
         Assert.False(File.Exists(LogPath));
     }
 

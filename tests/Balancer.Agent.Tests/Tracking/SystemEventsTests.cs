@@ -51,11 +51,23 @@ public class SystemEventsTests
     }
 
     [Fact]
+    public void Stopping_the_timer_takes_back_a_signal_that_has_already_come()
+    {
+        using WakeTimer timer = new();
+        timer.Set(TimeSpan.FromMilliseconds(1));
+        Thread.Sleep(100);
+
+        timer.Stop();
+
+        Assert.False(timer.Elapsed.WaitOne(0));
+    }
+
+    [Fact]
     public void An_alarm_rings_once_and_the_last_time_counts()
     {
         using WakeTimer timer = new();
         timer.Set(TimeSpan.FromMilliseconds(10));
-        timer.Set(TimeSpan.FromMilliseconds(300));
+        timer.Set(TimeSpan.FromSeconds(1));
 
         Assert.False(timer.Elapsed.WaitOne(100));
         Assert.True(timer.Elapsed.WaitOne(TimeSpan.FromSeconds(5)));

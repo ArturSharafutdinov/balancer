@@ -30,7 +30,12 @@ internal sealed unsafe class WakeTimer : IAlarm, IDisposable
         }
     }
 
-    public void Stop() => PInvoke.CancelWaitableTimer(_handle.Value);
+    public void Stop()
+    {
+        PInvoke.CancelWaitableTimer(_handle.Value);
+        // Cancelling keeps a signal that has already come. Waiting takes it away.
+        _handle.WaitOne(0);
+    }
 
     public void Dispose() => _handle.Dispose();
 

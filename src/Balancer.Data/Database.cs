@@ -39,6 +39,34 @@ public static class Database
             PRIMARY KEY (session_id, number)
         ) STRICT, WITHOUT ROWID;
         """,
+        """
+        CREATE TABLE rule_sets (
+            id INTEGER PRIMARY KEY,
+            effective_utc INTEGER NOT NULL,
+            rules TEXT NOT NULL
+        ) STRICT;
+
+        CREATE TABLE rule_changes (
+            id TEXT PRIMARY KEY,
+            effective_utc INTEGER NOT NULL,
+            before TEXT NOT NULL,
+            after TEXT NOT NULL
+        ) STRICT;
+
+        CREATE TABLE extensions (
+            id INTEGER PRIMARY KEY,
+            used_utc INTEGER NOT NULL,
+            until_utc INTEGER NOT NULL
+        ) STRICT;
+
+        CREATE TABLE block_events (
+            id INTEGER PRIMARY KEY,
+            time_utc INTEGER NOT NULL,
+            utc_offset_minutes INTEGER NOT NULL,
+            program TEXT NOT NULL,
+            cause TEXT NOT NULL
+        ) STRICT;
+        """,
     ];
 
     /// <summary>Opens the database for the agent, the only process that writes to it.</summary>

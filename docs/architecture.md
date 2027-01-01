@@ -57,13 +57,18 @@ The agent waits in a single `MsgWaitForMultipleObjectsEx` loop. There is no peri
 
 ## Rules
 
-The rule logic consists of pure functions that make no Windows calls and are covered by unit tests.
+The rule logic is in `Balancer.Core/Rules`. It consists of pure functions that make no Windows calls and are covered by unit tests.
 
 ```
 allowed   = (within schedule AND day remaining > 0 AND week remaining > 0) OR now < extended_until
 deadline  = min(end of the continuous interval, day remaining, week remaining)
 extension:  extended_until = deadline + M minutes, if a game is running and extensions are left
 ```
+
+- `RuleSet` holds all rules. A missing schedule means no restriction by time of day, an empty one means that playing is never allowed.
+- `RuleEngine` answers whether playing is allowed, when that ends and why, and when it is allowed again. The deadline takes into account that a new day or week gives a new limit, and that playing can be allowed anyway when an extension ends. The limits move the deadline only while a game is running.
+- `RuleBook` holds the rules in force and the changes that wait for 24 hours. A change is stored as the rules before and after it, and only the difference is applied. So a window that was opened earlier cannot undo a newer change, and changes of different settings wait independently. A new change of a setting replaces the waiting one.
+- The schedules are compared minute by minute over the week, so splitting or joining intervals is not a loosening.
 
 **Closing a game:** `WM_CLOSE` to the game's windows → 30 seconds → `TerminateProcess`. **Closing Steam:** `steam.exe -shutdown` → wait → `TerminateProcess`.
 
@@ -80,13 +85,14 @@ Data is stored in `%LOCALAPPDATA%\Balancer\`. For development, the `BALANCER_DAT
 | `games` | Source (Steam or exe), AppID or path, name |
 | `sessions` | Game, start and last save in UTC, time zone offset, sleep-free clock at the last save, duration, foreground time, end reason (empty while the game is running) |
 | `session_segments` | Session, number, start in UTC, duration |
-| `block_events` | Time, what was launched, block reason, message shown |
-| `extensions` | Time, session, minutes |
-| `rule_sets` | Version of the rules as JSON, time created, time effective, time cancelled |
+| `rule_sets` | Every version of the rules as JSON, time effective. The last one is in force |
+| `rule_changes` | Changes that wait for 24 hours: time effective, rules before and after as JSON |
+| `extensions` | Time used, end of the added time |
+| `block_events` | Attempts to play: time, time zone offset, what was launched, what blocked it |
 | `messages` | Pack, language, situation type, reason, activity, enabled |
 | `settings` | Everything else |
 
-`games`, `sessions` and `session_segments` exist, the other tables are planned. `Balancer.Data` contains the only code that works with the database. The schema version is in `PRAGMA user_version`, and each new version is a new migration step.
+`messages` and `settings` are planned, the other tables exist. `Balancer.Data` contains the only code that works with the database. The schema version is in `PRAGMA user_version`, and each new version is a new migration step.
 
 End reasons: `User` (the user stopped on their own), `Schedule`, `DailyLimit`, `WeeklyLimit`, `Unknown` (Steam crashed or the agent was not running). If the game is closed after the warning but before the deadline, the reason is `User`.
 
@@ -171,7 +177,7 @@ To measure the coverage:
 dotnet test --coverage --coverage-output-format cobertura --results-directory TestResults
 ```
 
-On 2027-01-01, 191 tests covered 93% of the lines, without generated code: `Core` 99.7%, `Data` 100%, interface 95%, agent 85%.
+On 2027-01-01, 264 tests covered 94% of the lines, without generated code: `Core` 99.8%, `Data` 100%, interface 95%, agent 84%.
 
 Tests run on Microsoft.Testing.Platform, which `global.json` selects: xunit.v3 4.x does not support the older VSTest runner on current SDKs.
 

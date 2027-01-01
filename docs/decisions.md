@@ -36,6 +36,12 @@ The technical decisions were proposed by Claude, and the project owner did not o
 | 2027-01-01 | The warning shows the time left, one line that suggests quitting and two buttons, and clicking them does not minimize the game | Owner's choice: the first version was overloaded | Hotkeys, closing time and a reason in the warning |
 | 2027-01-01 | The interface is in English and Russian from the start, with a switch in Settings | Owner's choice | English only until publication |
 | 2027-01-01 | One installer with everything inside, built with Inno Setup | Owner's choice: an ordinary `.exe` that needs nothing else. Inno Setup is free and already present on GitHub runners | Requiring .NET, a zip archive |
+| 2027-01-01 | An extension works for every reason a session ends, including a limit, and unused extensions expire | Owner's choice | Extensions only for the schedule |
+| 2027-01-01 | Each limit can be turned off, play time counts only while a game is running, and the week starts on Monday | Owner's choice | Counting the time Steam is open |
+| 2027-01-01 | A game gets 30 seconds to close normally before its process is terminated | Owner's choice: it can save progress | Terminating at once |
+| 2027-01-01 | Steam that starts by itself at sign-in is closed without a window; other attempts are recorded | Owner's choice | — |
+| 2027-01-01 | The first rules apply at once, and nothing is blocked before that | Owner's choice | — |
+| 2027-01-01 | Games started from the Steam folder without Steam are blocked too | Owner's choice: otherwise the rules are easy to get around | — |
 
 ## Open questions
 

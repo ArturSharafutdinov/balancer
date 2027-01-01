@@ -6,7 +6,7 @@ Markers: **[A]** means approved by the project owner, **[P]** means a proposal t
 
 - **[A]** All of Steam: the client, the store, chat and every game. As a consequence, Steam does not download updates during blocked hours.
 - **[A]** Any `.exe` the user has added manually.
-- **[P]** Games from the `steamapps\common` folder that are started without Steam.
+- **[A]** Games from the `steamapps\common` folder that are started without Steam.
 
 ## 2. When playing is allowed
 
@@ -15,23 +15,23 @@ Playing is allowed when both conditions are true:
 1. **[A]** the current time is within the schedule;
 2. **[A]** the overall limit is not used up.
 
-**The schedule [A]** is set in the interface: any number of intervals for each day of the week. An interval can cross midnight.
+**The schedule [A]** is set in the interface: any number of intervals for each day of the week. An interval can cross midnight. Until a schedule is set, the time of day is not limited. An empty schedule blocks every hour.
 
 **The limit [A]** is set in the interface, separately for the day and for the week.
-- **[P]** Each of the two limits can be turned off.
-- **[P]** Time counts while a game is running, not while Steam is open.
+- **[A]** Each of the two limits can be turned off.
+- **[A]** Time counts while a game is running, not while Steam is open.
 - **[A]** For the daily limit, a new day starts at 06:00, so that midnight does not grant a new limit in the middle of a session. The time can be changed in the settings.
-- **[P]** The week starts on Monday.
+- **[A]** The week starts on Monday, at the same time as the day.
 
-**[P]** Until rules are set, the app blocks nothing and only collects statistics.
+**[A]** Until rules are set, the app blocks nothing and only collects statistics.
 
 ## 3. Trying to play during blocked time
 
 1. **[A]** Steam or the game is closed.
 2. **[A]** A window with a motivational message appears: why it is better not to play now, and what to do instead.
 3. **[A]** The window also shows when the next allowed time starts and how much of the limit is left. It also shows a timeline of the day.
-4. **[P]** The attempt is recorded in the statistics.
-5. **[P]** If Steam started by itself at Windows sign-in, it is closed without a window and does not count as an attempt. On first launch, the app offers to turn off Steam autostart.
+4. **[A]** The attempt is recorded in the statistics.
+5. **[A]** If Steam started by itself at Windows sign-in, it is closed without a window and does not count as an attempt. **[P]** On first launch, the app offers to turn off Steam autostart.
 
 ## 4. When allowed time ends
 
@@ -39,7 +39,7 @@ A session ends at whichever comes first: the end of the interval, the end of the
 
 1. **[A]** A warning appears 10 minutes before the end (the time is configurable). If the game is started with less time than that remaining, the warning appears immediately.
 2. **[A]** When time is up, the game is closed automatically.
-   - **[P]** The game is first asked to close normally; after 30 seconds its process is terminated.
+   - **[A]** The game is first asked to close normally; after 30 seconds its process is terminated.
    - **[A]** Then all of Steam is closed, even if only the limit has run out and the scheduled hours are still in progress.
 
 - **[A]** The warning never takes focus away from the game, neither when it appears nor when its buttons are clicked. The game is not minimized, and key presses do not end up in the app's window.
@@ -52,8 +52,8 @@ A session ends at whichever comes first: the end of the interval, the end of the
 - **[A]** The user sets the number of extensions, the period and the duration in the interface. Example: once a week for 30 minutes.
 - **[A]** Only a session that is already running can be extended. A game cannot be started during blocked time, and there is no emergency access.
 - **[A]** An extension is activated with a button in the warning window.
-- **[P]** An extension works whatever the reason for the session ending, including the limit. The minutes played count towards the statistics and the limit.
-- **[P]** Unused extensions do not carry over to the next period.
+- **[A]** An extension works whatever the reason for the session ending, including the limit. The minutes played count towards the statistics and the limit.
+- **[A]** Unused extensions do not carry over to the next period.
 
 ## 6. Changing the rules
 
@@ -61,9 +61,9 @@ A session ends at whichever comes first: the end of the interval, the end of the
 - **[A]** Loosening the rules takes effect after 24 hours.
 - **[A]** A pending loosening can be cancelled before it takes effect.
 - **[A]** If one saved change both loosens and tightens the rules, the whole change takes effect after 24 hours.
-- **[P]** Loosening means any newly allowed minute, a higher limit, more extensions or removing an `.exe` from the list.
+- **[A]** Loosening means any newly allowed minute, a higher limit, more extensions or removing an `.exe` from the list. Extensions are compared by the time they can add in one day and in one week.
 - **[A]** Three settings that could be used to get around the rules also wait 24 hours: turning off autostart, moving the start of the day and restoring a backup with looser rules. Turning autostart on takes effect immediately.
-- **[P]** The initial setup takes effect immediately.
+- **[A]** The initial setup takes effect immediately.
 
 ## 7. Messages
 

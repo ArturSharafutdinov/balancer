@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Balancer.Agent/Balancer.Agent.csproj" />
+    <Project Path="src/Balancer.Core/Balancer.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Balancer.Agent.Tests/Balancer.Agent.Tests.csproj" />
+    <Project Path="tests/Balancer.Core.Tests/Balancer.Core.Tests.csproj" />
+  </Folder>
+</Solution>

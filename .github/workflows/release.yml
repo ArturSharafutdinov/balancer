@@ -1,0 +1,59 @@
+name: Release
+
+# Push a tag such as v0.1.0 to publish a GitHub release.
+# A manual run builds the same package without publishing it.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - run: dotnet test -c Release
+      - name: Package
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.Substring(1) } else { "0.0.0-dev.$env:GITHUB_RUN_NUMBER" }
+          ./build/publish-agent.ps1 -Version $version
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $zip = "dist/balancer-$version-win-x64.zip"
+          $files = @(Get-ChildItem artifacts/agent -Exclude *.pdb) + @(Get-Item LICENSE)
+          Compress-Archive -Path $files -DestinationPath $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $(Split-Path $zip -Leaf)" | Out-File "$zip.sha256" -Encoding ascii
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: dist
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: dist
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes --verify-tag

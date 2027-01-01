@@ -29,9 +29,9 @@ public sealed class AgentClient(string pipeName, TimeSpan timeout)
             using NamedPipeClientStream pipe = new(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
             await pipe.ConnectAsync(limit.Token).ConfigureAwait(false);
             using StreamReader reader = new(pipe, leaveOpen: true);
-            using StreamWriter writer = new(pipe, leaveOpen: true);
-            await writer.WriteLineAsync(JsonSerializer.Serialize(request, AgentJson.Default.AgentRequest).AsMemory(), limit.Token).ConfigureAwait(false);
-            await writer.FlushAsync(limit.Token).ConfigureAwait(false);
+            // A StreamWriter would touch the pipe again when it is disposed and fail if the agent has just exited.
+            byte[] json = [.. JsonSerializer.SerializeToUtf8Bytes(request, AgentJson.Default.AgentRequest), (byte)'\n'];
+            await pipe.WriteAsync(json, limit.Token).ConfigureAwait(false);
             string? reply = await reader.ReadLineAsync(limit.Token).ConfigureAwait(false);
             return reply is null ? null : JsonSerializer.Deserialize(reply, AgentJson.Default.AgentReply);
         }

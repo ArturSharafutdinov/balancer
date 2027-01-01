@@ -131,10 +131,8 @@ public sealed class AgentPopupTests : IDisposable
             using NamedPipeServerStream pipe = new(pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
             await pipe.WaitForConnectionAsync().ConfigureAwait(false);
             using StreamReader reader = new(pipe);
-            using StreamWriter writer = new(pipe);
             commands.Add(JsonSerializer.Deserialize((await reader.ReadLineAsync().ConfigureAwait(false))!, AgentJson.Default.AgentRequest)!.Command);
-            await writer.WriteLineAsync(JsonSerializer.Serialize(reply, AgentJson.Default.AgentReply)).ConfigureAwait(false);
-            await writer.FlushAsync().ConfigureAwait(false);
+            await pipe.WriteAsync((byte[])[.. JsonSerializer.SerializeToUtf8Bytes(reply, AgentJson.Default.AgentReply), (byte)'\n']).ConfigureAwait(false);
             await reader.ReadLineAsync().ConfigureAwait(false);
         }
 

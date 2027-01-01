@@ -205,7 +205,7 @@ To measure the coverage:
 dotnet test --coverage --coverage-output-format cobertura --results-directory TestResults
 ```
 
-On 2027-01-01, 323 tests covered 94% of the lines, without generated code: `Core` 99%, `Data` 100%, interface 93%, agent 89%.
+On 2027-01-01, 325 tests covered 94% of the lines, without generated code: `Core` 99%, `Data` 100%, interface 93%, agent 90%.
 
 Tests run on Microsoft.Testing.Platform, which `global.json` selects: xunit.v3 4.x does not support the older VSTest runner on current SDKs.
 

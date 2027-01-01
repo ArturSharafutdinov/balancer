@@ -11,20 +11,22 @@ namespace Balancer.Agent.Enforcement;
 /// </summary>
 internal sealed class CommandServer : IDisposable
 {
-    private static readonly TimeSpan s_clientTimeout = TimeSpan.FromSeconds(5), s_retryDelay = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan s_defaultClientTimeout = TimeSpan.FromSeconds(5), s_retryDelay = TimeSpan.FromMinutes(1);
     private readonly string _pipeName;
     private readonly EventLoop _loop;
     private readonly Func<AgentRequest, AgentReply> _execute;
     private readonly AgentLog _log;
+    private readonly TimeSpan _clientTimeout;
     private readonly CancellationTokenSource _stop = new();
     private readonly Task _listening;
 
-    public CommandServer(string pipeName, EventLoop loop, Func<AgentRequest, AgentReply> execute, AgentLog log)
+    public CommandServer(string pipeName, EventLoop loop, Func<AgentRequest, AgentReply> execute, AgentLog log, TimeSpan? clientTimeout = null)
     {
         _pipeName = pipeName;
         _loop = loop;
         _execute = execute;
         _log = log;
+        _clientTimeout = clientTimeout ?? s_defaultClientTimeout;
         _listening = Task.Run(ListenAsync);
     }
 
@@ -44,7 +46,16 @@ internal sealed class CommandServer : IDisposable
             {
                 using NamedPipeServerStream pipe = new(
                     _pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
-                await pipe.WaitForConnectionAsync(_stop.Token).ConfigureAwait(false);
+                try
+                {
+                    await pipe.WaitForConnectionAsync(_stop.Token).ConfigureAwait(false);
+                }
+                catch (IOException)
+                {
+                    // A client has connected and left before the wait began. The next one needs a new pipe.
+                    continue;
+                }
+
                 await ServeAsync(pipe).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (_stop.IsCancellationRequested)
@@ -64,7 +75,7 @@ internal sealed class CommandServer : IDisposable
     {
         // A client that hangs must not block the next one.
         using CancellationTokenSource limit = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
-        limit.CancelAfter(s_clientTimeout);
+        limit.CancelAfter(_clientTimeout);
         try
         {
             using StreamReader reader = new(pipe, leaveOpen: true);

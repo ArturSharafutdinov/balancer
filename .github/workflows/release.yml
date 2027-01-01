@@ -35,6 +35,7 @@ jobs:
           $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
           "$hash  $(Split-Path $setup -Leaf)" | Out-File "$setup.sha256" -Encoding ascii
       - run: ./build/test-installer.ps1
+        timeout-minutes: 5
       - uses: actions/upload-artifact@v7
         with:
           name: package

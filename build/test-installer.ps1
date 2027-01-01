@@ -19,7 +19,10 @@ function Assert([bool]$condition, [string]$what) {
 }
 
 function Invoke-Setup([string]$path, [string[]]$arguments) {
-    $process = Start-Process $path -ArgumentList $arguments -PassThru -Wait
+    # Not -Wait: it also waits for the agent that the installer starts, and the agent never ends.
+    $process = Start-Process $path -ArgumentList $arguments -PassThru
+    $null = $process.Handle # Without this the exit code is not available later.
+    Assert ($process.WaitForExit(180000)) "$(Split-Path $path -Leaf) did not hang"
     Assert ($process.ExitCode -eq 0) "$(Split-Path $path -Leaf) finished"
 }
 

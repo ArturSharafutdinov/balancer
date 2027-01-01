@@ -22,6 +22,19 @@ The technical decisions were proposed by Claude, and the project owner did not o
 | 2027-01-01 | All development, documentation and commits are in English | Owner's choice | — |
 | 2027-01-01 | One feature or substantial change is one commit, pushed straight to `main` after the build and tests pass locally | Owner's choice | A pull request for each feature |
 | 2027-01-01 | Personal data stays out of git | The repository is public | — |
+| 2027-01-01 | For the daily limit, a new day starts at 06:00 by default, and the time can be changed | Owner's choice | Midnight, 05:00 |
+| 2027-01-01 | A saved change that both loosens and tightens the rules takes effect as a whole after 24 hours | Owner's choice: only one schedule is in force at a time | Applying the stricter part at once |
+| 2027-01-01 | A pending loosening can be cancelled before it takes effect | Owner's choice | — |
+| 2027-01-01 | The first version of Statistics has one chart, time played, for this week or the last 30 days | Owner's choice | A 12-week period, a chart of sessions the user ended |
+| 2027-01-01 | Turning off autostart, moving the start of the day and restoring looser rules from a backup also wait 24 hours | Owner's choice: otherwise these settings bypass the delay | Applying them at once |
+| 2027-01-01 | A message has a reason and an activity, and messages can be added by hand or imported from a file | Owner's choice | A plain list of texts without an activity |
+| 2027-01-01 | Messages are imported from a text file: two lines for each message, an empty line between messages | Owner's choice: easy to write by hand or with any AI | — |
+| 2027-01-01 | Interface texts are short: no articles in labels, titles and buttons, no "your" unless needed, one term for one thing (Schedule, Rules, Allowed, Blocked) | Owner's choice: the first texts were wordy | Full sentences in labels |
+| 2027-01-01 | The Windows icon uses the same full drawing at every size | Owner's choice | A simplified drawing up to 24 px |
+| 2027-01-01 | The emblem has no background, in the app and in the Windows icon | Owner's choice | A dark square behind the emblem |
+| 2027-01-01 | A dark emblem is used on the light Windows theme: figure `#1F3A44`, gold `#A8741A` | Owner's choice: the cream figure disappears on light surfaces | A dark outline, a black or a brown figure |
+| 2027-01-01 | The warning shows the time left, one line that suggests quitting and two buttons, and clicking them does not minimize the game | Owner's choice: the first version was overloaded | Hotkeys, closing time and a reason in the warning |
+| 2027-01-01 | The interface is in English and Russian from the start, with a switch in Settings | Owner's choice | English only until publication |
 
 ## Open questions
 

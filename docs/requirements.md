@@ -20,7 +20,8 @@ Playing is allowed when both conditions are true:
 **The limit [A]** is set in the interface, separately for the day and for the week.
 - **[P]** Each of the two limits can be turned off.
 - **[P]** Time counts while a game is running, not while Steam is open.
-- **[P]** The week starts on Monday. For the daily limit, a new day starts at 05:00 (configurable), so that midnight does not grant a new limit in the middle of a session.
+- **[A]** For the daily limit, a new day starts at 06:00, so that midnight does not grant a new limit in the middle of a session. The time can be changed in the settings.
+- **[P]** The week starts on Monday.
 
 **[P]** Until rules are set, the app blocks nothing and only collects statistics.
 
@@ -28,7 +29,7 @@ Playing is allowed when both conditions are true:
 
 1. **[A]** Steam or the game is closed.
 2. **[A]** A window with a motivational message appears: why it is better not to play now, and what to do instead.
-3. **[P]** The window also shows when the next allowed time starts and how much of the limit is left.
+3. **[A]** The window also shows when the next allowed time starts and how much of the limit is left. It also shows a timeline of the day.
 4. **[P]** The attempt is recorded in the statistics.
 5. **[P]** If Steam started by itself at Windows sign-in, it is closed without a window and does not count as an attempt. On first launch, the app offers to turn off Steam autostart.
 
@@ -41,13 +42,16 @@ A session ends at whichever comes first: the end of the interval, the end of the
    - **[P]** The game is first asked to close normally; after 30 seconds its process is terminated.
    - **[A]** Then all of Steam is closed, even if only the limit has run out and the scheduled hours are still in progress.
 
-The warning must not take focus away from the game: key presses must not end up in the app's window.
+- **[A]** The warning never takes focus away from the game, neither when it appears nor when its buttons are clicked. The game is not minimized, and key presses do not end up in the app's window.
+- **[A]** The warning shows the time left, one short line, “Quit before time runs out.”, and two buttons: extend the session and hide the card. The extend button is highlighted. There are no hotkeys.
+- **[A]** The warning is a small card in the top right corner. The line is always the same and does not come from the message sets. The card stays until the user hides it or time runs out. When no extensions are left, only the hide button is shown.
+- **[A]** After time runs out, a window like the one in section 3 shows a message from the end-of-session set.
 
 ## 5. Extending a session
 
 - **[A]** The user sets the number of extensions, the period and the duration in the interface. Example: once a week for 30 minutes.
 - **[A]** Only a session that is already running can be extended. A game cannot be started during blocked time, and there is no emergency access.
-- **[P]** An extension is activated from the warning window.
+- **[A]** An extension is activated with a button in the warning window.
 - **[P]** An extension works whatever the reason for the session ending, including the limit. The minutes played count towards the statistics and the limit.
 - **[P]** Unused extensions do not carry over to the next period.
 
@@ -55,17 +59,22 @@ The warning must not take focus away from the game: key presses must not end up 
 
 - **[A]** Making the rules stricter takes effect immediately.
 - **[A]** Loosening the rules takes effect after 24 hours.
-- **[P]** A pending loosening can be cancelled before it takes effect.
-- **[P]** Loosening means any newly allowed minute, a higher limit, more extensions or removing an `.exe` from the list. If a change is mixed, the whole change is delayed.
+- **[A]** A pending loosening can be cancelled before it takes effect.
+- **[A]** If one saved change both loosens and tightens the rules, the whole change takes effect after 24 hours.
+- **[P]** Loosening means any newly allowed minute, a higher limit, more extensions or removing an `.exe` from the list.
+- **[A]** Three settings that could be used to get around the rules also wait 24 hours: turning off autostart, moving the start of the day and restoring a backup with looser rules. Turning autostart on takes effect immediately.
 - **[P]** The initial setup takes effect immediately.
 
 ## 7. Messages
 
 - **[A]** The message pack is written by AI, based on the user's goals, studies, hobbies and interests.
-- **[P]** A message consists of a reason and a specific activity that can be started within a couple of minutes.
-- **[P]** There are separate sets for different situations: launch outside the schedule, limit reached, warning, end of session.
-- **[P]** Recent messages are not repeated. Messages can be edited, disabled and added in the interface.
-- **[P]** A pack is a plain JSON file that can be imported and exported. Other users get a neutral pack and a prompt template that any AI can use to write a personal one.
+- **[A]** A message consists of a reason and a specific activity that can be started within a couple of minutes.
+- **[A]** Messages can be imported from a file as well as added by hand.
+- **[A]** The file is plain text with two lines for each message, the reason and the activity, and an empty line between messages. Imported messages are added to the open set. Existing messages stay, and repeated ones are skipped.
+- **[A]** There are separate sets for different situations: launch outside the schedule, limit reached, end of session.
+- **[A]** Messages can be edited, disabled and added in the interface.
+- **[P]** Recent messages are not repeated.
+- **[P]** A pack with all the sets is a plain JSON file that can be imported and exported. Other users get a neutral pack and a prompt template that any AI can use to write a personal one.
 - **[P]** The owner's personal pack is not stored in git.
 
 ## 8. Statistics
@@ -74,7 +83,7 @@ The warning must not take focus away from the game: key presses must not end up 
 
 - time per game, number of sessions, average session;
 - **share of sessions the user ended on their own**: the main measure of the ability to stop. It is the number of sessions with the end reason `user` divided by all sessions except `crash_or_unknown`;
-- attractive charts.
+- attractive charts. The first version has one chart, time played per day, for this week or the last 30 days. Pointing at a day shows its date and time played.
 
 **[P]** Additional:
 
@@ -98,10 +107,11 @@ A separate program that is opened a few times a week. **[A]** Requirements: a co
 | Statistics | Charts from section 8, a page for each game, a period filter |
 | Schedule | A weekly grid where intervals are drawn with the mouse |
 | Rules | Limits, warning, extensions, the `.exe` list |
-| Messages | Viewing, editing, import and export |
-| Settings | Theme, language, autostart, backup, CSV export |
+| Settings | Autostart, start of the day, messages (viewing, editing, import and export), backup, CSV export, theme, language |
 
-**[P]** Light and dark themes, English and Russian UI.
+- **[A]** The interface is available in English and Russian. The language is chosen in Settings and changes at once. More languages can be added later by translating one resource file.
+- **[P]** On first launch the app uses the Windows language if it is supported, and English otherwise.
+- **[P]** Light and dark themes.
 
 ## 10. Non-functional requirements
 

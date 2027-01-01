@@ -34,7 +34,8 @@ A console program that prints Steam and game events. It does not close anything.
 
 ## Stage 3. Interface
 
-- [ ] Screen mockups, then implementation
+- [x] Screen mockups
+- [ ] App shell, English and Russian with a switch in Settings
 - [ ] Schedule, rules, messages
 - [ ] Overview and statistics
 - [ ] Light and dark themes
@@ -55,7 +56,7 @@ To be done only if stages 1–3 turn out not to be enough.
 - [x] License: MIT
 - [ ] Icon
 - [ ] Check trademarks for the name Balancer
-- [ ] English language, neutral message packs, first-run wizard
+- [ ] Neutral message packs, first-run wizard
 - [ ] Installer, code signing, updates
 
 ## Stage 6. Website

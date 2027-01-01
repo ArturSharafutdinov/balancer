@@ -57,6 +57,8 @@ extension:  extended_until = deadline + M minutes, if a game is running and exte
 
 **Closing a game:** `WM_CLOSE` to the game's windows → 30 seconds → `TerminateProcess`. **Closing Steam:** `steam.exe -shutdown` → wait → `TerminateProcess`.
 
+**Warning over a game:** the card is a topmost window with `WS_EX_NOACTIVATE`. It is shown with `SW_SHOWNOACTIVATE` and answers `WM_MOUSEACTIVATE` with `MA_NOACTIVATE`, so a click on its buttons leaves the game active and the game is not minimized.
+
 ## Data
 
 Data is stored in `%LOCALAPPDATA%\Balancer\`. For development, the `BALANCER_DATA_DIR` environment variable overrides this folder.
@@ -94,7 +96,7 @@ Rules are stored as versions, so past statistics can be compared with the limit 
 }
 ```
 
-`trigger` values: `outside_schedule`, `limit_reached`, `warning`, `session_end`.
+`trigger` values: `outside_schedule`, `limit_reached`, `session_end`.
 
 ## Repository structure
 
@@ -150,7 +152,7 @@ As of 2027-01-01, the development machine has SDK 11.0.101, runtime 10.0.16, MSV
 |---|---|---|
 | 1 | Do `RunningAppID` changes arrive immediately when a game starts and closes? | `Apps\<id>\Running`, then the foreground event |
 | 2 | Do old values stay in the registry after Steam crashes? | Check the PID and the process start time |
-| 3 | Is the warning visible on top of a full-screen game? | A sound and a hotkey while the warning is active |
+| 3 | Is the warning visible on top of a full-screen game, can its buttons be clicked while the game controls the cursor, and does the game stay open after a click? | A sound; the buttons are used from the game's menu or pause screen |
 | 4 | Can a game that runs as administrator be closed? Probably not | The service from stage 4 |
 | 5 | How much memory does the agent use together with SQLite? | The system `winsqlite3.dll` |
 | 6 | Can a sign-in task that restarts on failure be created without administrator rights? | The `Run` registry key |

@@ -14,7 +14,7 @@ Play when you planned to, stop when you meant to, and see where the hours go.
 </div>
 
 > [!NOTE]
-> Balancer is in early development. There is nothing to install yet: the repository contains
+> Balancer is in early development. There are no releases yet. The repository contains
 > a background agent that records game sessions, and the first windows of the interface. Screenshots will appear here together with the interface.
 
 ## Why
@@ -60,6 +60,12 @@ Visual Studio or its Build Tools with the **Desktop development with C++** workl
 dotnet build
 dotnet test
 ./build/publish-agent.ps1
+```
+
+To build one installer with everything inside, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and run:
+
+```powershell
+./build/build-installer.ps1
 ```
 
 To see what the agent sees, run it with `--probe`, then start and close a Steam game. It records and closes nothing:

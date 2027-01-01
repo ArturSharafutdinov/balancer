@@ -14,7 +14,27 @@ public partial class App : Application
         string preferencesPath = Preferences.DefaultPath;
         Localizer.Current.Language = Language.Choose(Preferences.Load(preferencesPath).Language, CultureInfo.InstalledUICulture);
 
+        if (e.Args is ["--prepare"])
+        {
+            Prepare(new MainWindow(new SettingsViewModel(preferencesPath)));
+            return;
+        }
+
         Window window = e.Args is ["--popup", string name, ..] ? SamplePopups.Create(name) : new MainWindow(new SettingsViewModel(preferencesPath));
+        window.Show();
+    }
+
+    /// <summary>
+    /// Opens the window outside the screen and closes it. The installer does this because the first start after
+    /// an installation takes several seconds: Windows checks every new file when it is loaded.
+    /// </summary>
+    private static void Prepare(MainWindow window)
+    {
+        window.WindowStartupLocation = WindowStartupLocation.Manual;
+        window.Left = window.Top = -32000;
+        window.ShowInTaskbar = false;
+        window.ShowActivated = false;
+        window.ContentRendered += (_, _) => window.Close();
         window.Show();
     }
 }

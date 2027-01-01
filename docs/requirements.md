@@ -127,6 +127,11 @@ These are targets and still have to be measured on the prototype.
 
 The app does not inject itself into game processes or read their memory, so that it does not conflict with anti-cheat software.
 
+**[A]** Balancer is installed from one ordinary `.exe` file and needs nothing else, including .NET.
+
+- **[P]** It is installed for the current user without administrator rights, starts with Windows, and can be updated by running a newer installer.
+- **[P]** Uninstalling asks whether to delete the statistics and settings, and keeps them by default.
+
 ## 11. Ideas for later
 
 - **Weekly review.** A short summary and one question: what to change next week.

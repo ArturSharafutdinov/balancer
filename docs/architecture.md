@@ -124,7 +124,7 @@ tests/Balancer.Core.Tests     tests for Core
 tests/Balancer.Data.Tests     tests for the database
 tests/Balancer.Agent.Tests    tests for the agent
 tests/Balancer.App.Tests      tests for the interface
-build/                        publish script for the agent
+build/                        scripts that publish the agent, build the installer and test it
 messages/                     neutral message packs (planned)
 docs/                         documentation
 .github/workflows/            CI and release pipelines
@@ -132,8 +132,8 @@ docs/                         documentation
 
 | Workflow | When it runs | What it does |
 |---|---|---|
-| `ci.yml` | Push to `main`, pull request, manual run | Format check, build, tests, native publish of the agent |
-| `release.yml` | Push of a `v*` tag such as `v0.1.0` | Runs the tests, builds the package and publishes a GitHub release. A manual run builds the package without publishing it |
+| `ci.yml` | Push to `main`, pull request, manual run | Format check, build, tests; builds the installer, then installs and removes it |
+| `release.yml` | Push of a `v*` tag such as `v0.1.0` | Runs the tests, builds and checks the installer and publishes a GitHub release. A manual run builds the installer without publishing it |
 
 ## Libraries
 
@@ -158,11 +158,28 @@ Tests run on Microsoft.Testing.Platform, which `global.json` selects: xunit.v3 4
 
 ### Build tools
 
-Building requires .NET SDK 11.0 (11.0.100 or newer, set in `global.json`), the .NET 10 runtime and the C++ workload from Visual Studio, which Native AOT depends on.
+The installer requires Inno Setup 6.7 or newer. Building requires .NET SDK 11.0 (11.0.100 or newer, set in `global.json`), the .NET 10 runtime and the C++ workload from Visual Studio, which Native AOT depends on.
 
 As of 2027-01-01, the development machine has SDK 11.0.101, runtime 10.0.16, MSVC 14.52 and Windows SDK 10.0.26100. Trial WPF and Native AOT projects targeting `net10.0` build successfully. An empty Native AOT program has a 0.89 MB file and an 8 MB working set, of which 2.7 MB is private memory.
 
 **Publishing the agent:** run `build/publish-agent.ps1`. On its own, `dotnet publish` with Native AOT fails with error MSB3073 if `vswhere.exe` is not in `PATH`. The script solves this by adding `%ProgramFiles(x86)%\Microsoft Visual Studio\Installer` to `PATH` while it runs.
+
+## Installer
+
+`build/build-installer.ps1` publishes both programs and packs them into `Balancer-Setup-<version>.exe` with Inno Setup 6. The interface is published with .NET inside, and the agent is native, so nothing has to be installed first. The installer is 48 MB, and the installed program takes about 140 MB.
+
+| What | Where |
+|---|---|
+| Interface | `%LOCALAPPDATA%\Programs\Balancer` |
+| Agent | `agent` folder inside it, so the two programs never share libraries |
+| Autostart | `Balancer` value in the `Run` registry key of the current user |
+| Data | `%LOCALAPPDATA%\Balancer`, kept during updates |
+
+Before it replaces files, the installer stops the agent with `--stop`. It also saves the language chosen for the installation, unless the user already has one.
+
+**First start.** The first start of new files took 2.7 to 8.5 seconds on the development machine, later ones about 0.65 seconds. The installer therefore runs `Balancer.exe --prepare`, which opens the window outside the screen and closes it. After that the first start also takes 0.65 seconds.
+
+**Checks.** CI builds the installer, and `build/test-installer.ps1` installs it, updates it, starts both programs and uninstalls it on a clean machine. The package is not signed, so SmartScreen may warn about an unknown publisher.
 
 ## Risks and what to check in the prototype
 
@@ -173,6 +190,6 @@ As of 2027-01-01, the development machine has SDK 11.0.101, runtime 10.0.16, MSV
 | 3 | Is the warning visible on top of a full-screen game, can its buttons be clicked while the game controls the cursor, and does the game stay open after a click? | A sound; the buttons are used from the game's menu or pause screen |
 | 4 | Can a game that runs as administrator be closed? Probably not | The service from stage 4 |
 | 5 | How much memory does the agent use together with SQLite? **Answered:** 11.7 MB, see [Tracking](#tracking) | The system `winsqlite3.dll` |
-| 6 | Can a sign-in task that restarts on failure be created without administrator rights? | The `Run` registry key |
+| 6 | Can a sign-in task that restarts on failure be created without administrator rights? Not checked: the installer uses the `Run` registry key | — |
 | 7 | How do antivirus software and SmartScreen react? | Code signing before publication |
 | 8 | Bypassing the rules by changing the clock | Comparison with a monotonic clock, stage 4 |

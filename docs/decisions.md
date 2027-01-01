@@ -35,6 +35,7 @@ The technical decisions were proposed by Claude, and the project owner did not o
 | 2027-01-01 | A dark emblem is used on the light Windows theme: figure `#1F3A44`, gold `#A8741A` | Owner's choice: the cream figure disappears on light surfaces | A dark outline, a black or a brown figure |
 | 2027-01-01 | The warning shows the time left, one line that suggests quitting and two buttons, and clicking them does not minimize the game | Owner's choice: the first version was overloaded | Hotkeys, closing time and a reason in the warning |
 | 2027-01-01 | The interface is in English and Russian from the start, with a switch in Settings | Owner's choice | English only until publication |
+| 2027-01-01 | One installer with everything inside, built with Inno Setup | Owner's choice: an ordinary `.exe` that needs nothing else. Inno Setup is free and already present on GitHub runners | Requiring .NET, a zip archive |
 
 ## Open questions
 

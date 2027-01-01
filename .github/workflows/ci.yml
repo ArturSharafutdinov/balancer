@@ -41,21 +41,20 @@ jobs:
           path: TestResults
           if-no-files-found: ignore
 
-  native-agent:
-    name: Publish native agent
+  installer:
+    name: Build and test installer
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
           dotnet-version: 10.0.x
-      - run: ./build/publish-agent.ps1
+      - run: ./build/build-installer.ps1 -Version "0.0.0-dev.$env:GITHUB_RUN_NUMBER"
+      - run: ./build/test-installer.ps1
       - uses: actions/upload-artifact@v7
         with:
-          name: balancer-agent
-          path: |
-            artifacts/agent
-            !artifacts/agent/*.pdb
+          name: installer
+          path: artifacts/installer
           if-no-files-found: error

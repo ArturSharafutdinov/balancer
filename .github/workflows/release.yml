@@ -28,13 +28,13 @@ jobs:
       - name: Package
         run: |
           $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.Substring(1) } else { "0.0.0-dev.$env:GITHUB_RUN_NUMBER" }
-          ./build/publish-agent.ps1 -Version $version
+          ./build/build-installer.ps1 -Version $version
           New-Item -ItemType Directory -Force dist | Out-Null
-          $zip = "dist/balancer-$version-win-x64.zip"
-          $files = @(Get-ChildItem artifacts/agent -Exclude *.pdb) + @(Get-Item LICENSE)
-          Compress-Archive -Path $files -DestinationPath $zip
-          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-          "$hash  $(Split-Path $zip -Leaf)" | Out-File "$zip.sha256" -Encoding ascii
+          $setup = "dist/Balancer-Setup-$version.exe"
+          Copy-Item "artifacts/installer/Balancer-Setup-$version.exe" $setup
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          "$hash  $(Split-Path $setup -Leaf)" | Out-File "$setup.sha256" -Encoding ascii
+      - run: ./build/test-installer.ps1
       - uses: actions/upload-artifact@v7
         with:
           name: package

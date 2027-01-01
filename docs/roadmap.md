@@ -19,7 +19,7 @@ A console program that prints Steam and game events. It does not close anything.
 
 - [x] `Core`: session models
 - [x] `Agent`: sessions, SQLite, crash recovery
-- [ ] One installer with everything inside, autostart
+- [x] One installer with everything inside, autostart
 - [x] Tests: midnight, sleep, clock changes
 
 **Done when** the agent has run unattended for a week and its times match Steam to within a couple of minutes.
@@ -58,7 +58,7 @@ To be done only if stages 1–3 turn out not to be enough.
 - [ ] Icon
 - [ ] Check trademarks for the name Balancer
 - [ ] Neutral message packs, first-run wizard
-- [ ] Installer, code signing, updates
+- [ ] Code signing, updates
 
 ## Stage 6. Website
 

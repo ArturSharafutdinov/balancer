@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Windows;
 using System.Windows.Interop;
 using Balancer.App.Popups;
 
@@ -67,7 +66,7 @@ public partial class WarningTests
     [Fact]
     public void Window_NeverTakesFocusFromGame() => Sta.Run(() =>
     {
-        WarningWindow window = Window();
+        WarningWindow window = new(Model(TimeProvider.System, 600, DateTimeOffset.UtcNow));
         window.Show();
         nint handle = new WindowInteropHelper(window).Handle;
 
@@ -79,18 +78,6 @@ public partial class WarningTests
 
         window.Close();
     });
-
-    private static WarningWindow Window()
-    {
-        ResourceDictionary theme = (ResourceDictionary)Application.LoadComponent(new Uri("/Balancer;component/Theme/Theme.xaml", UriKind.Relative));
-        if (Application.Current is null)
-        {
-            _ = new Application();
-        }
-
-        Application.Current!.Resources = theme;
-        return new WarningWindow(Model(TimeProvider.System, 600, DateTimeOffset.UtcNow));
-    }
 
     private static WarningViewModel Model(TimeProvider time, int seconds, DateTimeOffset? start = null) =>
         new(new SessionLimit((start ?? s_start).AddSeconds(seconds), 1, TimeSpan.FromMinutes(30)), time);

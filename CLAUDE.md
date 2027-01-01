@@ -12,7 +12,7 @@ Balancer is a Windows app that limits and tracks gaming time. Before working, re
 
 - One feature or substantial change is one commit with a clear message. Do not commit intermediate steps.
 - Push to `main` after the format check, build and tests pass locally, then check that CI passed.
-- Tests and documentation go into the same commit as the behaviour they describe. Record decisions in `docs/decisions.md`.
+- Tests and documentation go into the same commit as the behaviour they describe. Update `README.md` and `docs` as you work, and check that both still match the code before every commit. Record decisions in `docs/decisions.md`.
 - The repository is public. Keep the owner's goals, profile, messages and statistics in `personal/`, which git ignores.
 
 ## Design

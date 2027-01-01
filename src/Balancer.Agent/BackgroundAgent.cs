@@ -9,16 +9,14 @@ using Microsoft.Win32;
 namespace Balancer.Agent;
 
 /// <summary>The background process: records game sessions until the user signs out or the agent is told to stop.</summary>
-internal static class BackgroundAgent
+internal sealed class BackgroundAgent(AgentSettings settings)
 {
-    private const string InstanceName = @"Local\Balancer.Agent";
-    private const string StopEventName = @"Local\Balancer.Agent.Stop";
     private static readonly TimeSpan s_savePeriod = TimeSpan.FromMinutes(5);
-    private static readonly TimeSpan s_stopTimeout = TimeSpan.FromSeconds(10);
+    private readonly AgentLog _log = new(settings.Folder);
 
-    public static int Run()
+    public int Run()
     {
-        using Mutex instance = new(initiallyOwned: true, InstanceName, out bool isFirst);
+        using Mutex instance = new(initiallyOwned: true, settings.InstanceName, out bool isFirst);
         if (!isFirst)
         {
             return 0;
@@ -26,14 +24,14 @@ internal static class BackgroundAgent
 
         try
         {
-            AgentLog.Write($"started, version {typeof(BackgroundAgent).Assembly.GetName().Version}");
+            _log.Write($"started, version {typeof(BackgroundAgent).Assembly.GetName().Version}");
             Track();
-            AgentLog.Write("stopped");
+            _log.Write("stopped");
             return 0;
         }
         catch (Exception e)
         {
-            AgentLog.Write($"failed: {e}");
+            _log.Write($"failed: {e}");
             return 1;
         }
         finally
@@ -43,9 +41,9 @@ internal static class BackgroundAgent
     }
 
     /// <summary>Asks the running agent to stop and waits for it. The installer does this before it replaces files.</summary>
-    public static int Stop()
+    public int Stop()
     {
-        if (!EventWaitHandle.TryOpenExisting(StopEventName, out EventWaitHandle? stop))
+        if (!EventWaitHandle.TryOpenExisting(settings.StopEventName, out EventWaitHandle? stop))
         {
             return 0;
         }
@@ -55,10 +53,10 @@ internal static class BackgroundAgent
             stop.Set();
         }
 
-        using Mutex instance = new(initiallyOwned: false, InstanceName);
+        using Mutex instance = new(initiallyOwned: false, settings.InstanceName);
         try
         {
-            if (!instance.WaitOne(s_stopTimeout))
+            if (!instance.WaitOne(settings.StopTimeout))
             {
                 return 1;
             }
@@ -72,21 +70,21 @@ internal static class BackgroundAgent
         return 0;
     }
 
-    private static void Track()
+    private void Track()
     {
-        using RegistryKey? key = Registry.CurrentUser.OpenSubKey(SteamRegistry.KeyPath);
+        using RegistryKey? key = Registry.CurrentUser.OpenSubKey(settings.SteamKeyPath);
         if (key?.GetValue("SteamPath") is not string steamPath)
         {
-            AgentLog.Write("Steam is not installed for this user");
+            _log.Write("Steam is not installed for this user");
             return;
         }
 
-        using SqliteConnection database = Database.OpenForWriting(DataFolder.Database);
+        using SqliteConnection database = Database.OpenForWriting(settings.DatabasePath);
         using EventLoop loop = new();
-        using EventWaitHandle stop = new(initialState: false, EventResetMode.AutoReset, StopEventName);
+        using EventWaitHandle stop = new(initialState: false, EventResetMode.AutoReset, settings.StopEventName);
         using SaveTimer timer = new();
 
-        GameTracking tracking = new(new SafeSessionStore(new SessionStore(database)), new SteamLibraryCatalog(steamPath).FindApp, new WindowsGameEnvironment());
+        GameTracking tracking = new(new SafeSessionStore(new SessionStore(database), _log), new SteamLibraryCatalog(steamPath).FindApp, new WindowsGameEnvironment());
         tracking.RunningChanged += isRunning =>
         {
             if (isRunning)
@@ -102,7 +100,7 @@ internal static class BackgroundAgent
         loop.Add(timer.Elapsed, tracking.Save);
 
         using SystemWindow window = new(tracking.Save, () => tracking.Stop(SessionEndReason.User));
-        using SteamMonitor steam = new(loop, key, ProcessInfo.IsSteamClient, ProcessInfo.OpenExitHandle, tracking.OnSteamEvent);
+        using SteamMonitor steam = new(loop, key, settings.IsSteamClient, settings.OpenExitHandle, tracking.OnSteamEvent);
         using ForegroundWatcher foreground = new(processId =>
         {
             // Outside a session nothing depends on the active window.
@@ -118,25 +116,5 @@ internal static class BackgroundAgent
 
         // The session stays open: after an update the agent starts again and continues it.
         tracking.Save();
-    }
-
-    /// <summary>A failed save must not stop the tracking: the next one contains everything the failed one did.</summary>
-    private sealed class SafeSessionStore(SessionStore store) : ISessionStore
-    {
-        public long Add(Session session) => store.Add(session);
-
-        public void Update(long id, Session session)
-        {
-            try
-            {
-                store.Update(id, session);
-            }
-            catch (SqliteException e)
-            {
-                AgentLog.Write($"session was not saved: {e.Message}");
-            }
-        }
-
-        public IReadOnlyList<(long Id, Session Session)> FindUnfinished() => store.FindUnfinished();
     }
 }

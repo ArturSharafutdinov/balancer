@@ -1,19 +1,18 @@
 using System.Globalization;
-using Balancer.Data;
 
 namespace Balancer.Agent;
 
 /// <summary>A short text log. It contains starts, stops and errors, but no names of games or programs.</summary>
-internal static class AgentLog
+internal sealed class AgentLog(string folder)
 {
-    private const long MaxLength = 256 * 1024;
+    public const long MaxLength = 256 * 1024;
 
-    public static void Write(string message)
+    public void Write(string message)
     {
         try
         {
-            string path = Path.Combine(DataFolder.Path, "agent.log");
-            Directory.CreateDirectory(DataFolder.Path);
+            string path = Path.Combine(folder, "agent.log");
+            Directory.CreateDirectory(folder);
             if (new FileInfo(path) is { Exists: true, Length: > MaxLength })
             {
                 File.Move(path, path + ".old", overwrite: true);

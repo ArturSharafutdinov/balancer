@@ -4,11 +4,11 @@ namespace Balancer.Agent.Tests.Monitoring;
 
 internal sealed class TemporaryRegistryKey : IDisposable
 {
-    private readonly string _path = $@"Software\Balancer.Tests\{Guid.NewGuid():N}";
+    public string Path { get; } = $@"Software\Balancer.Tests\{Guid.NewGuid():N}";
 
     public TemporaryRegistryKey()
     {
-        Key = Registry.CurrentUser.CreateSubKey(_path);
+        Key = Registry.CurrentUser.CreateSubKey(Path);
     }
 
     public RegistryKey Key { get; }
@@ -23,6 +23,6 @@ internal sealed class TemporaryRegistryKey : IDisposable
     public void Dispose()
     {
         Key.Dispose();
-        Registry.CurrentUser.DeleteSubKeyTree(_path, throwOnMissingSubKey: false);
+        Registry.CurrentUser.DeleteSubKeyTree(Path, throwOnMissingSubKey: false);
     }
 }

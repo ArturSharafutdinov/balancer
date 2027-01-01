@@ -1,0 +1,110 @@
+namespace Balancer.Agent.Tests;
+
+[Collection(SingleInstance.Name)]
+public sealed class BackgroundAgentTests : IDisposable
+{
+    private readonly FakeSteam _steam = new();
+
+    public void Dispose() => _steam.Dispose();
+
+    [Fact]
+    public async Task It_records_a_game_until_it_is_told_to_stop()
+    {
+        Task<int> agent = Start();
+        FakeSteam.WaitFor(() => File.Exists(_steam.Settings.DatabasePath), "the database");
+        _steam.StartGame();
+        FakeSteam.WaitFor(() => _steam.Sessions() is [""], "a running session");
+        _steam.StopGame();
+        FakeSteam.WaitFor(() => _steam.Sessions() is ["User"], "a finished session");
+
+        Assert.Equal(0, new BackgroundAgent(_steam.Settings).Stop());
+
+        Assert.Equal(0, await agent);
+        Assert.Contains("started, version", _steam.Log, StringComparison.Ordinal);
+        Assert.Contains("stopped", _steam.Log, StringComparison.Ordinal);
+        Assert.DoesNotContain("Team Fortress", _steam.Log, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_session_stays_open_when_the_agent_stops_and_is_closed_if_the_game_is_gone()
+    {
+        _steam.StartGame();
+        Task<int> agent = Start();
+        FakeSteam.WaitFor(() => _steam.Sessions() is [""], "a running session");
+        new BackgroundAgent(_steam.Settings).Stop();
+        await agent;
+        Assert.Equal([""], _steam.Sessions());
+
+        _steam.StopGame();
+        agent = Start();
+        FakeSteam.WaitFor(() => _steam.Sessions() is ["Unknown"], "the old session to be closed");
+
+        new BackgroundAgent(_steam.Settings).Stop();
+        await agent;
+    }
+
+    [Fact]
+    public async Task A_second_copy_exits_at_once()
+    {
+        _steam.StartGame();
+        Task<int> agent = Start();
+        FakeSteam.WaitFor(() => _steam.Sessions() is [""], "a running session");
+
+        Assert.Equal(0, await Start());
+
+        Assert.False(agent.IsCompleted);
+        Assert.Equal([""], _steam.Sessions());
+        new BackgroundAgent(_steam.Settings).Stop();
+        await agent;
+    }
+
+    [Fact]
+    public async Task Without_steam_it_exits_and_creates_no_database()
+    {
+        _steam.Uninstall();
+
+        Assert.Equal(0, await Start());
+
+        Assert.Contains("Steam is not installed", _steam.Log, StringComparison.Ordinal);
+        Assert.False(File.Exists(_steam.Settings.DatabasePath));
+    }
+
+    [Fact]
+    public async Task A_damaged_database_is_logged_and_left_as_it_is()
+    {
+        string content = new('x', 5000);
+        Directory.CreateDirectory(_steam.Settings.Folder);
+        await File.WriteAllTextAsync(_steam.Settings.DatabasePath, content, TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, await Start());
+
+        Assert.Contains("failed:", _steam.Log, StringComparison.Ordinal);
+        Assert.Equal(content, await File.ReadAllTextAsync(_steam.Settings.DatabasePath, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void Stopping_without_a_running_agent_succeeds()
+    {
+        Assert.Equal(0, new BackgroundAgent(_steam.Settings).Stop());
+    }
+
+    [Fact]
+    public void Stopping_an_agent_that_does_not_react_reports_a_failure()
+    {
+        using EventWaitHandle stop = new(initialState: false, EventResetMode.AutoReset, _steam.Settings.StopEventName);
+        using Mutex instance = new(initiallyOwned: true, _steam.Settings.InstanceName);
+        BackgroundAgent agent = new(_steam.Settings with { StopTimeout = TimeSpan.FromMilliseconds(100) });
+
+        // A mutex belongs to a thread, so the other side needs its own one.
+        int result = -1;
+        Thread thread = new(() => result = agent.Stop());
+        thread.Start();
+        thread.Join();
+
+        Assert.Equal(1, result);
+        instance.ReleaseMutex();
+    }
+
+    private Task<int> Start() =>
+        Task.Factory.StartNew(new BackgroundAgent(_steam.Settings).Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+}

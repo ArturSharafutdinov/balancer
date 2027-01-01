@@ -18,7 +18,7 @@ internal sealed class Probe(EventLoop loop, SteamLibraryCatalog catalog, TextWri
     private int _reportedProcessId;
 
     /// <summary>Opens a console window, unless the output is redirected to a file.</summary>
-    public static int RunInConsole()
+    public static int RunInConsole(AgentSettings settings)
     {
         bool isRedirected = !PInvoke.GetStdHandle(STD_HANDLE.STD_OUTPUT_HANDLE).IsNull;
         if (!isRedirected)
@@ -27,7 +27,15 @@ internal sealed class Probe(EventLoop loop, SteamLibraryCatalog catalog, TextWri
         }
 
         Console.OutputEncoding = System.Text.Encoding.UTF8;
-        int result = Run(Console.Out);
+        using EventLoop loop = new();
+        ConsoleCancelEventHandler cancel = (_, args) =>
+        {
+            args.Cancel = true;
+            loop.Stop();
+        };
+        Console.CancelKeyPress += cancel;
+        int result = Run(settings, loop, Console.Out);
+        Console.CancelKeyPress -= cancel;
         if (!isRedirected && result != 0)
         {
             Console.ReadKey(intercept: true);
@@ -36,37 +44,23 @@ internal sealed class Probe(EventLoop loop, SteamLibraryCatalog catalog, TextWri
         return result;
     }
 
-    public static int Run(TextWriter output)
+    /// <summary>Prints events until the loop is stopped.</summary>
+    public static int Run(AgentSettings settings, EventLoop loop, TextWriter output)
     {
-        using RegistryKey? key = Registry.CurrentUser.OpenSubKey(SteamRegistry.KeyPath);
+        using RegistryKey? key = Registry.CurrentUser.OpenSubKey(settings.SteamKeyPath);
         if (key?.GetValue("SteamPath") is not string steamPath)
         {
             output.WriteLine("Steam is not installed for this user.");
             return 1;
         }
 
-        using var loop = new EventLoop();
-        ConsoleCancelEventHandler cancel = (_, args) =>
-        {
-            args.Cancel = true;
-            loop.Stop();
-        };
-        Console.CancelKeyPress += cancel;
-        try
-        {
-            var probe = new Probe(loop, new SteamLibraryCatalog(steamPath), output);
-            using var steam = new SteamMonitor(loop, key, ProcessInfo.IsSteamClient, ProcessInfo.OpenExitHandle, probe.OnSteamEvent);
-            using var foreground = new ForegroundWatcher(probe.OnForegroundChanged);
-            probe.Write("watching; press Ctrl+C to stop");
-            steam.Refresh();
-            loop.Run();
-            probe.WriteUsage();
-        }
-        finally
-        {
-            Console.CancelKeyPress -= cancel;
-        }
-
+        Probe probe = new(loop, new SteamLibraryCatalog(steamPath), output);
+        using SteamMonitor steam = new(loop, key, settings.IsSteamClient, settings.OpenExitHandle, probe.OnSteamEvent);
+        using ForegroundWatcher foreground = new(probe.OnForegroundChanged);
+        probe.Write("watching; press Ctrl+C to stop");
+        steam.Refresh();
+        loop.Run();
+        probe.WriteUsage();
         return 0;
     }
 

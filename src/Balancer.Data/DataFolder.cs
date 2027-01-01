@@ -3,6 +3,8 @@ namespace Balancer.Data;
 /// <summary>Where Balancer keeps its files.</summary>
 public static class DataFolder
 {
+    public const string DatabaseFile = "balancer.db";
+
     /// <summary>The folder from <c>BALANCER_DATA_DIR</c>, or <c>%LOCALAPPDATA%\Balancer</c>.</summary>
     public static string Path
     {
@@ -15,5 +17,5 @@ public static class DataFolder
         }
     }
 
-    public static string Database => System.IO.Path.Combine(Path, "balancer.db");
+    public static string Database => System.IO.Path.Combine(Path, DatabaseFile);
 }

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using Balancer.App.Controls;
 using Balancer.App.Localization;
@@ -14,9 +15,10 @@ public partial class MainWindow : Window
         WindowLook.Apply(this);
         // A maximized window extends past the screen by the width of its frame.
         StateChanged += (_, _) => Root.Margin = WindowState is WindowState.Maximized ? SystemParameters.WindowResizeBorderThickness : default;
-        Localizer.Current.PropertyChanged += (_, _) => UpdateVersion();
-        UpdateVersion();
+        Localizer.Current.PropertyChanged += UpdateVersion;
+        Closed += (_, _) => Localizer.Current.PropertyChanged -= UpdateVersion;
+        UpdateVersion(null, null);
     }
 
-    private void UpdateVersion() => VersionText.Text = Localizer.Current.Format("Settings_Version", SettingsViewModel.Version);
+    private void UpdateVersion(object? sender, PropertyChangedEventArgs? e) => VersionText.Text = Localizer.Current.Format("Settings_Version", SettingsViewModel.Version);
 }

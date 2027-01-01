@@ -2,8 +2,8 @@ using Balancer.Agent;
 
 return args switch
 {
-    [] => BackgroundAgent.Run(),
-    ["--stop"] => BackgroundAgent.Stop(),
-    ["--probe"] => Probe.RunInConsole(),
+    [] => new BackgroundAgent(AgentSettings.Default).Run(),
+    ["--stop"] => new BackgroundAgent(AgentSettings.Default).Stop(),
+    ["--probe"] => Probe.RunInConsole(AgentSettings.Default),
     _ => 2,
 };

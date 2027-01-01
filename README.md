@@ -15,7 +15,7 @@ Play when you planned to, stop when you meant to, and see where the hours go.
 
 > [!NOTE]
 > Balancer is in early development. There are no releases yet. The repository contains
-> a background agent that records game sessions, and the first windows of the interface. Screenshots will appear here together with the interface.
+> a background agent that records game sessions, and the first windows of the interface. All planned screens are in the [design](design/README.md).
 
 ## Why
 
@@ -50,6 +50,12 @@ The full list is in the [requirements](docs/requirements.md), and the order of w
 A small native agent runs in the background. It waits for Windows events instead of checking the process
 list on a timer. The interface is a separate program that uses memory only while it is open.
 See the [architecture](docs/architecture.md) for details and the [decisions](docs/decisions.md) for the reasons.
+
+## Tests
+
+Every change is tested on GitHub: 190 automated tests, then a real installation, update and removal on a clean
+Windows machine. The tests use a made-up Steam client and never touch the real one. They run 93% of the code,
+without counting generated code.
 
 ## Build from source
 

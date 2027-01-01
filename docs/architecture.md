@@ -155,6 +155,20 @@ Test libraries, which are not shipped with the app:
 | xunit.v3 | 4.0.4 | Test framework |
 | Microsoft.Testing.Extensions.CodeCoverage | 18.12.0 | Code coverage |
 
+### Tests
+
+- **Agent.** `AgentSettings` contains everything the agent shares with the computer: its instance name, data folder, Steam registry key and the functions that look at the Steam process. Tests replace all of it, so the whole agent runs in them without the real Steam client and without disturbing an installed agent.
+- **Interface.** Windows open outside the screen, and the tests check their texts, buttons and the colours of the timeline. The tests share one WPF application and run one after another.
+- **Not covered by tests:** real changes of the foreground window, the console of `--probe`, and the minimize and maximize buttons. Testing them would take the focus away from the person at the computer.
+
+To measure the coverage:
+
+```powershell
+dotnet test --coverage --coverage-output-format cobertura --results-directory TestResults
+```
+
+On 2027-01-01, 190 tests covered 93% of the lines, without generated code: `Core` 99.7%, `Data` 100%, interface 95%, agent 85%.
+
 Tests run on Microsoft.Testing.Platform, which `global.json` selects: xunit.v3 4.x does not support the older VSTest runner on current SDKs.
 
 ### Build tools

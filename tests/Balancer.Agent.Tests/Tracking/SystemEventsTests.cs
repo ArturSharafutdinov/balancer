@@ -6,6 +6,7 @@ using Windows.Win32.Foundation;
 
 namespace Balancer.Agent.Tests.Tracking;
 
+[Collection(SingleInstance.Name)]
 public class SystemEventsTests
 {
     [Fact]

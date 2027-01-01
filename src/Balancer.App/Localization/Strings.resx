@@ -30,28 +30,32 @@
     <value>Hide</value>
   </data>
   <data name="Blocked_Schedule" xml:space="preserve">
-    <value>Steam closed, outside schedule</value>
+    <value>{0} closed, outside schedule</value>
+    <comment>{0} is Steam or the name of a program.</comment>
   </data>
   <data name="Blocked_DailyLimit" xml:space="preserve">
-    <value>Steam closed, daily limit reached</value>
+    <value>{0} closed, daily limit reached</value>
+    <comment>{0} is Steam or the name of a program.</comment>
   </data>
   <data name="Blocked_WeeklyLimit" xml:space="preserve">
-    <value>Steam closed, weekly limit reached</value>
+    <value>{0} closed, weekly limit reached</value>
+    <comment>{0} is Steam or the name of a program.</comment>
   </data>
   <data name="Blocked_TimeUp" xml:space="preserve">
-    <value>Steam closed, time's up</value>
+    <value>{0} closed, time's up</value>
+    <comment>{0} is Steam or the name of a program.</comment>
   </data>
   <data name="Blocked_UnlocksToday" xml:space="preserve">
-    <value>Steam unlocks {0}</value>
-    <comment>{0} is the time.</comment>
+    <value>{1} unlocks {0}</value>
+    <comment>{0} is the time, {1} is Steam or the name of a program.</comment>
   </data>
   <data name="Blocked_UnlocksTomorrow" xml:space="preserve">
-    <value>Steam unlocks tomorrow {0}</value>
-    <comment>{0} is the time.</comment>
+    <value>{1} unlocks tomorrow {0}</value>
+    <comment>{0} is the time, {1} is Steam or the name of a program.</comment>
   </data>
   <data name="Blocked_UnlocksLater" xml:space="preserve">
-    <value>Steam unlocks {1} {0}</value>
-    <comment>{0} is the time, {1} is the day of the week or the date.</comment>
+    <value>{2} unlocks {1} {0}</value>
+    <comment>{0} is the time, {1} is the day of the week or the date, {2} is Steam or the name of a program.</comment>
   </data>
   <data name="Blocked_LeftToday" xml:space="preserve">
     <value>{0} left today</value>
@@ -85,23 +89,5 @@
   </data>
   <data name="Settings_Version" xml:space="preserve">
     <value>Version {0}, open source, MIT license</value>
-  </data>
-  <data name="Sample_ScheduleWhy" xml:space="preserve">
-    <value>You set this schedule with a clear head. Trust it.</value>
-  </data>
-  <data name="Sample_ScheduleInstead" xml:space="preserve">
-    <value>Go for a ten-minute walk.</value>
-  </data>
-  <data name="Sample_LimitWhy" xml:space="preserve">
-    <value>Enough for today, just as planned.</value>
-  </data>
-  <data name="Sample_LimitInstead" xml:space="preserve">
-    <value>Stretch for five minutes.</value>
-  </data>
-  <data name="Sample_TimeUpWhy" xml:space="preserve">
-    <value>Session over, right on schedule.</value>
-  </data>
-  <data name="Sample_TimeUpInstead" xml:space="preserve">
-    <value>Turn off your monitor and stand up.</value>
   </data>
 </root>

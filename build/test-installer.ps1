@@ -26,7 +26,7 @@ function Invoke-Setup([string]$path, [string[]]$arguments) {
     Assert ($process.ExitCode -eq 0) "$(Split-Path $path -Leaf) finished"
 }
 
-# The agent needs the key that Steam creates. There is no Steam on CI, so this one is made up.
+# The agent reads the key that Steam creates. There is no Steam on CI, so this one is made up.
 New-Item 'HKCU:\Software\Valve\Steam' -Force | New-ItemProperty -Name SteamPath -Value 'C:\Steam' | Out-Null
 
 # Twice: the second run is an update over a running agent.

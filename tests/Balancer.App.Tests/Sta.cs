@@ -13,6 +13,9 @@ internal static class Sta
 
     public static void Run(Action action) => s_dispatcher.Value.Invoke(action);
 
+    /// <summary>Runs asynchronous code. It continues on the same thread after every await, as in the app.</summary>
+    public static Task RunAsync(Func<Task> action) => s_dispatcher.Value.InvokeAsync(action).Task.Unwrap();
+
     /// <summary>Shows a window outside the screen, so the tests do not disturb the person at the computer.</summary>
     public static void ShowHidden(Window window)
     {

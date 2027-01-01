@@ -31,3 +31,12 @@ WM_ENDSESSION
 PBT_APMSUSPEND
 PBT_APMRESUMEAUTOMATIC
 SendMessage
+EnumWindows
+IsWindowVisible
+PostMessage
+TerminateProcess
+WM_CLOSE
+WTSQuerySessionInformation
+WTSFreeMemory
+WTSINFOW
+WTS_CURRENT_SESSION

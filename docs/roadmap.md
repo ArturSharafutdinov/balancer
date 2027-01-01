@@ -28,8 +28,9 @@ A console program that prints Steam and game events. It does not close anything.
 ## Stage 2. Rules and blocking
 
 - [x] `Core`: schedule, limits, extensions, delayed loosening, all with tests
-- [ ] `Agent`: warning, closing the game and Steam, named pipe
-- [x] Block and warning windows, with sample data until the agent opens them
+- [x] `Agent`: warning, closing the game and Steam, named pipe
+- [x] Block and warning windows with real data
+- [x] Neutral messages in English and Russian
 - [ ] Personal message pack
 
 **Done when** all scenarios from sections 3–6 of the [requirements](requirements.md) work with a real game. Until the interface exists, rules are set by a command through the named pipe.

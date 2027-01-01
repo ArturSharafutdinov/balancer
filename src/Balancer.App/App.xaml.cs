@@ -3,12 +3,13 @@ using System.Windows;
 using Balancer.App.Localization;
 using Balancer.App.Popups;
 using Balancer.App.Settings;
+using Balancer.Core.Commands;
 
 namespace Balancer.App;
 
 public partial class App : Application
 {
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         string preferencesPath = Preferences.DefaultPath;
@@ -20,7 +21,22 @@ public partial class App : Application
             return;
         }
 
-        Window window = e.Args is ["--popup", string name, ..] ? SamplePopups.Create(name) : new MainWindow(new SettingsViewModel(preferencesPath));
+        Window? window = e.Args switch
+        {
+            [] => new MainWindow(new SettingsViewModel(preferencesPath)),
+            // The agent opens these two.
+            ["--popup", "warning"] => await AgentPopups.CreateWarningAsync(AgentClient.Default, TimeProvider.System),
+            ["--popup", "closed", "--reason", string reason] when Enum.TryParse(reason, out BlockReason value) => AgentPopups.CreateClosed(value, null),
+            ["--popup", "closed", "--reason", string reason, "--program", string program] when Enum.TryParse(reason, out BlockReason value) => AgentPopups.CreateClosed(value, program),
+            ["--sample", string name] => SamplePopups.Create(name),
+            _ => null,
+        };
+        if (window is null)
+        {
+            Shutdown(2);
+            return;
+        }
+
         window.Show();
     }
 

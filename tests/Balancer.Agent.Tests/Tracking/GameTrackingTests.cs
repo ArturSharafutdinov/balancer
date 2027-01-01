@@ -1,22 +1,20 @@
 using Balancer.Agent.Tracking;
 using Balancer.Core.Monitoring;
 using Balancer.Core.Sessions;
-using Balancer.Core.Steam;
 
 namespace Balancer.Agent.Tests.Tracking;
 
 public class GameTrackingTests
 {
-    private static readonly SteamApp s_app = new(440, "Team Fortress 2", @"C:\Games\TF2");
     private readonly MemoryStore _store = new();
-    private readonly FakeEnvironment _environment = new();
+    private readonly FakeComputer _environment = new();
 
     [Fact]
     public void A_game_closed_by_the_user_is_recorded()
     {
         GameTracking tracking = Create();
         List<bool> running = [];
-        tracking.RunningChanged += running.Add;
+        tracking.SessionChanged += running.Add;
 
         tracking.OnSteamEvent(new SteamEvent.GameStarted(440));
         _environment.Pass(30);
@@ -42,7 +40,7 @@ public class GameTrackingTests
     [Fact]
     public void A_game_that_is_not_installed_is_recorded_without_a_name()
     {
-        GameTracking tracking = new(_store, _ => null, _environment);
+        GameTracking tracking = Create();
         tracking.OnSteamEvent(new SteamEvent.GameStarted(999));
 
         Assert.Equal(new Game(GameSource.Steam, "999", null), Assert.Single(_store.Sessions).Game);
@@ -52,14 +50,14 @@ public class GameTrackingTests
     public void Foreground_time_counts_only_programs_from_the_game_folder()
     {
         GameTracking tracking = Create();
-        _environment.ForegroundPath = @"C:\Games\TF2\bin\tf.exe";
+        _environment.ForegroundProcessId = _environment.Start(@"C:\Games\TF2\bin\tf.exe");
         tracking.OnSteamEvent(new SteamEvent.GameStarted(440));
         _environment.Pass(10);
-        tracking.OnForegroundChanged(@"C:\Games\TF2 Tools\tool.exe");
+        tracking.OnForegroundChanged(_environment.Start(@"C:\Games\TF2 Tools\tool.exe"));
         _environment.Pass(5);
-        tracking.OnForegroundChanged(null);
+        tracking.OnForegroundChanged(0);
         _environment.Pass(5);
-        tracking.OnForegroundChanged(@"c:\games\tf2\tf.exe");
+        tracking.OnForegroundChanged(_environment.Start(@"c:\games\tf2\tf.exe"));
         _environment.Pass(1);
         tracking.OnSteamEvent(new SteamEvent.GameStopped(440));
 
@@ -70,9 +68,9 @@ public class GameTrackingTests
     public void A_missed_change_of_the_active_window_is_noticed_at_the_next_save()
     {
         GameTracking tracking = Create();
-        _environment.ForegroundPath = @"C:\Games\TF2\tf.exe";
+        _environment.ForegroundProcessId = _environment.Start(FakeComputer.Tf2Path);
         tracking.OnSteamEvent(new SteamEvent.GameStarted(440));
-        _environment.ForegroundPath = @"C:\Windows\System32\PickerHost.exe";
+        _environment.ForegroundProcessId = _environment.Start(@"C:\Windows\System32\PickerHost.exe");
         _environment.Pass(5);
         tracking.Save();
         _environment.Pass(20);
@@ -85,7 +83,7 @@ public class GameTrackingTests
     public void After_a_restart_the_running_game_keeps_its_session()
     {
         GameTracking tracking = Create();
-        _environment.ProcessStartUtc = _environment.Now.Wall.UtcDateTime;
+        _environment.Start(FakeComputer.Tf2Path);
         _environment.Pass(1);
         tracking.OnSteamEvent(new SteamEvent.GameStarted(440));
         _environment.Pass(10);
@@ -112,7 +110,7 @@ public class GameTrackingTests
         tracking.Save();
 
         _environment.RestartWindows();
-        _environment.ProcessStartUtc = _environment.Now.Wall.UtcDateTime;
+        _environment.Start(FakeComputer.Tf2Path);
         _environment.Pass(1);
         GameTracking restarted = Create();
         restarted.OnSteamEvent(new SteamEvent.GameStarted(440));
@@ -134,22 +132,133 @@ public class GameTrackingTests
         Assert.Equal(SessionEndReason.Unknown, Assert.Single(_store.Sessions).EndReason);
     }
 
-    private GameTracking Create() => new(_store, id => id == s_app.AppId ? s_app : null, _environment);
-
-    private sealed class FakeEnvironment : IGameEnvironment
+    [Fact]
+    public void A_blocked_program_is_recorded_from_its_first_active_window_until_it_exits()
     {
-        public Moment Now { get; private set; } = new(new DateTimeOffset(2027, 1, 14, 20, 0, 0, TimeSpan.Zero), TimeSpan.FromHours(3));
+        _environment.BlockedPrograms.Add(FakeComputer.MinecraftPath);
+        GameTracking tracking = Create();
+        int id = _environment.Start(FakeComputer.MinecraftPath);
 
-        public string? ForegroundPath { get; set; }
+        tracking.OnForegroundChanged(id);
+        Assert.Equal("Minecraft", Assert.Single(tracking.Running).DisplayName);
+        _environment.Pass(10);
+        tracking.OnForegroundChanged(0);
+        _environment.Pass(5);
+        _environment.Exit(id);
+        _environment.Pass(0);
 
-        public DateTime? ProcessStartUtc { get; set; }
-
-        public DateTime? FindOldestStartUtc(string directory) => directory == s_app.InstallDirectory ? ProcessStartUtc : null;
-
-        public void Pass(int minutes) => Now = new Moment(Now.Wall.AddMinutes(minutes), Now.Awake + TimeSpan.FromMinutes(minutes));
-
-        public void RestartWindows() => Now = new Moment(Now.Wall.AddMinutes(5), TimeSpan.FromMinutes(1));
+        Session session = Assert.Single(_store.Sessions);
+        Assert.Equal(new Game(GameSource.Executable, FakeComputer.MinecraftPath, "Minecraft"), session.Game);
+        Assert.Equal(TimeSpan.FromMinutes(15), session.Duration);
+        Assert.Equal(TimeSpan.FromMinutes(10), session.Foreground);
+        Assert.Equal(SessionEndReason.User, session.EndReason);
+        Assert.Empty(tracking.Running);
     }
+
+    [Fact]
+    public void A_steam_game_started_without_steam_is_recorded_as_the_same_game()
+    {
+        GameTracking tracking = Create();
+        int id = _environment.Start(FakeComputer.Tf2Path);
+        tracking.OnForegroundChanged(id);
+        _environment.Pass(1);
+
+        // Some games start Steam themselves.
+        tracking.OnSteamEvent(new SteamEvent.GameStarted(440));
+        _environment.Pass(1);
+        tracking.OnSteamEvent(new SteamEvent.GameStopped(440));
+        Assert.NotNull(tracking.Current);
+        _environment.Exit(id);
+        _environment.Pass(0);
+
+        Session session = Assert.Single(_store.Sessions);
+        Assert.Equal(new Game(GameSource.Steam, "440", "Team Fortress 2"), session.Game);
+        Assert.Equal(TimeSpan.FromMinutes(2), session.Duration);
+    }
+
+    [Fact]
+    public void A_launcher_that_exits_does_not_end_the_session()
+    {
+        GameTracking tracking = Create();
+        int launcher = _environment.Start(@"C:\Games\TF2\launcher.exe");
+        tracking.OnForegroundChanged(launcher);
+        _environment.Pass(1);
+        int game = _environment.Start(FakeComputer.Tf2Path);
+        _environment.Exit(launcher);
+        _environment.Pass(9);
+        Assert.Null(Assert.Single(_store.Sessions).EndReason);
+        _environment.Exit(game);
+        _environment.Pass(0);
+
+        Assert.Equal(TimeSpan.FromMinutes(10), Assert.Single(_store.Sessions).Duration);
+        Assert.Equal(SessionEndReason.User, _store.Sessions[0].EndReason);
+    }
+
+    [Fact]
+    public void A_second_game_gets_its_session_when_the_first_one_ends()
+    {
+        _environment.BlockedPrograms.Add(FakeComputer.MinecraftPath);
+        GameTracking tracking = Create();
+        tracking.OnSteamEvent(new SteamEvent.GameStarted(440));
+        tracking.OnForegroundChanged(_environment.Start(FakeComputer.MinecraftPath));
+        _environment.Pass(3);
+        tracking.OnSteamEvent(new SteamEvent.GameStopped(440));
+        _environment.Pass(2);
+        tracking.Save();
+
+        Assert.Equal(["Team Fortress 2", "Minecraft"], _store.Sessions.Select(s => s.Game.Name));
+        Assert.Equal([3, 2], _store.Sessions.Select(s => s.Duration.TotalMinutes));
+    }
+
+    [Fact]
+    public void After_a_restart_a_running_program_is_found_by_its_process()
+    {
+        _environment.BlockedPrograms.Add(FakeComputer.MinecraftPath);
+        int id = _environment.Start(FakeComputer.MinecraftPath);
+        _environment.Pass(1);
+        GameTracking tracking = Create();
+        tracking.OnForegroundChanged(id);
+        _environment.Pass(5);
+        tracking.Save();
+
+        GameTracking restarted = Create();
+        restarted.CloseAbandoned();
+        _environment.Pass(5);
+        restarted.Save();
+
+        Assert.Equal(TimeSpan.FromMinutes(10), Assert.Single(_store.Sessions).Duration);
+        Assert.Null(_store.Sessions[0].EndReason);
+    }
+
+    [Fact]
+    public void A_game_that_may_not_be_played_has_no_session()
+    {
+        bool mayPlay = false;
+        GameTracking tracking = Create();
+        tracking.MayPlay = () => mayPlay;
+        tracking.OnSteamEvent(new SteamEvent.GameStarted(440));
+        Assert.Empty(_store.Sessions);
+        Assert.Single(tracking.Running);
+
+        mayPlay = true;
+        tracking.EnsureSession();
+        Assert.Single(_store.Sessions);
+    }
+
+    [Fact]
+    public void A_game_closed_by_the_agent_keeps_the_reason()
+    {
+        GameTracking tracking = Create();
+        tracking.OnSteamEvent(new SteamEvent.GameStarted(440));
+        tracking.EndReason = SessionEndReason.DailyLimit;
+        tracking.OnSteamEvent(new SteamEvent.GameStopped(440, ClientLost: true));
+        tracking.OnSteamEvent(new SteamEvent.GameStarted(440));
+        tracking.OnSteamEvent(new SteamEvent.GameStopped(440));
+
+        Assert.Equal([SessionEndReason.DailyLimit, SessionEndReason.User], _store.Sessions.Select(s => s.EndReason!.Value));
+    }
+
+    private GameTracking Create() => new(_store, _environment, _environment);
 
     private sealed class MemoryStore : ISessionStore
     {

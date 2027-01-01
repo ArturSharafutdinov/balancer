@@ -1,25 +1,30 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using Balancer.Agent.Enforcement;
 using Microsoft.Win32.SafeHandles;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 
 namespace Balancer.Agent.Tracking;
 
-/// <summary>Wakes the event loop while a game is running, so that a power failure loses only a few minutes.</summary>
-internal sealed unsafe class SaveTimer : IDisposable
+/// <summary>Wakes the event loop regularly or once. Time asleep does not count.</summary>
+internal sealed unsafe class WakeTimer : IAlarm, IDisposable
 {
     private readonly TimerHandle _handle = new();
 
     public WaitHandle Elapsed => _handle;
 
-    public void Start(TimeSpan period)
+    /// <summary>Signals regularly. Windows may delay a signal by a tenth of the period to combine it with other wake-ups.</summary>
+    public void Repeat(TimeSpan period) => Start(period, (int)period.TotalMilliseconds, (uint)(period.TotalMilliseconds / 10));
+
+    /// <summary>Signals once and replaces the time that was set before.</summary>
+    public void Set(TimeSpan due) => Start(due, 0, 0);
+
+    private void Start(TimeSpan due, int period, uint tolerance)
     {
-        // Windows may delay the signal by a tenth of the period to combine it with other wake-ups.
-        uint tolerance = (uint)(period.TotalMilliseconds / 10);
         // A negative time is relative.
-        long due = -period.Ticks;
-        if (!PInvoke.SetWaitableTimerEx(_handle.Value, &due, (int)period.TotalMilliseconds, null, null, null, tolerance))
+        long time = -due.Ticks;
+        if (!PInvoke.SetWaitableTimerEx(_handle.Value, &time, period, null, null, null, tolerance))
         {
             throw new Win32Exception(Marshal.GetLastPInvokeError());
         }

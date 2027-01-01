@@ -40,6 +40,18 @@ public sealed class BlockedTests : IDisposable
         Assert.Equal(expected, new BlockedViewModel(Content(reason)).Cause);
     }
 
+    [Theory]
+    [InlineData("en", "Minecraft closed, outside schedule", "Minecraft unlocks 18:30")]
+    [InlineData("ru", "Minecraft закрыт: время вне расписания", "Minecraft доступен с 18:30")]
+    public void Program_IsNamedInsteadOfSteam(string language, string cause, string unlocks)
+    {
+        Localizer.Current.Language = Language.All.Single(l => l.Code == language);
+        BlockedViewModel model = new(Content(BlockReason.Schedule) with { Program = "Minecraft", UnlocksAt = s_now.Date.AddHours(18.5) });
+
+        Assert.Equal(cause, model.Cause);
+        Assert.Equal(unlocks, model.Unlocks);
+    }
+
     [Fact]
     public void Today_ShowsTimeLeftOrElseTimePlayed()
     {

@@ -15,7 +15,10 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
     <ProjectReference Include="..\Balancer.Core\Balancer.Core.csproj" />
+    <ProjectReference Include="..\Balancer.Data\Balancer.Data.csproj" />
     <InternalsVisibleTo Include="Balancer.App.Tests" />
     <Resource Include="Assets\*.ico" />
+    <!-- WithCulture is off: the folders are languages, but the files must stay in the main library. -->
+    <EmbeddedResource Include="Messages\*\*.txt" WithCulture="false" LogicalName="Messages.$([System.String]::Copy(%(RecursiveDir)).TrimEnd('\')).%(Filename).txt" />
   </ItemGroup>
 </Project>

@@ -15,6 +15,9 @@ public sealed class SessionTracker(ISessionStore store)
     /// <summary>The ID of the running session in the store, or null if no game is running.</summary>
     public long? CurrentId => Current is null ? null : _id;
 
+    /// <summary>Returns the running session as it is at a moment, without changing or saving it.</summary>
+    public Session? At(Moment now) => Current is null ? null : Advance(Current, now);
+
     /// <summary>Starts a session. A session that is still running is finished first.</summary>
     public void Start(Game game, Moment now, bool isForeground)
     {

@@ -4,18 +4,19 @@ namespace Balancer.Agent.Monitoring;
 
 internal static unsafe class GameProcesses
 {
-    /// <summary>Takes one snapshot of the processes whose executable lies inside a directory.</summary>
-    public static IReadOnlyList<(int ProcessId, string Path)> FindInDirectory(string directory)
+    /// <summary>Takes one snapshot of the processes of a program, or of all programs inside a directory.</summary>
+    /// <param name="path">The path of the executable or of the directory.</param>
+    public static IReadOnlyList<int> Find(string path)
     {
-        string prefix = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)) + Path.DirectorySeparatorChar;
-        var found = new List<(int, string)>();
+        string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path)), prefix = full + Path.DirectorySeparatorChar;
+        List<int> found = [];
         foreach (uint processId in GetProcessIds())
         {
             if (processId != 0
-                && ProcessInfo.GetExecutablePath((int)processId) is { } path
-                && path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                && ProcessInfo.GetExecutablePath((int)processId) is { } executable
+                && (executable.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || executable.Equals(full, StringComparison.OrdinalIgnoreCase)))
             {
-                found.Add(((int)processId, path));
+                found.Add((int)processId);
             }
         }
 

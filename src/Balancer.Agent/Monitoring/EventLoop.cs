@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Windows.Win32;
@@ -13,12 +14,14 @@ namespace Balancer.Agent.Monitoring;
 internal sealed class EventLoop : IDisposable
 {
     private readonly List<(WaitHandle Handle, Action Callback)> _sources = [];
-    private readonly AutoResetEvent _stop = new(false);
+    private readonly AutoResetEvent _stop = new(false), _posted = new(false);
+    private readonly ConcurrentQueue<Action> _actions = new();
     private bool _running;
 
     public EventLoop()
     {
         _sources.Add((_stop, () => _running = false));
+        _sources.Add((_posted, RunPosted));
     }
 
     /// <summary>How many times the thread woke up. Idle agents should keep this flat.</summary>
@@ -27,6 +30,13 @@ internal sealed class EventLoop : IDisposable
     public void Add(WaitHandle handle, Action callback) => _sources.Add((handle, callback));
 
     public void Remove(WaitHandle handle) => _sources.RemoveAll(source => ReferenceEquals(source.Handle, handle));
+
+    /// <summary>Runs an action on the thread of the loop. Safe to call from any thread.</summary>
+    public void Post(Action action)
+    {
+        _actions.Enqueue(action);
+        _posted.Set();
+    }
 
     /// <summary>Safe to call from any thread, before or during <see cref="Run"/>.</summary>
     public void Stop() => _stop.Set();
@@ -60,7 +70,19 @@ internal sealed class EventLoop : IDisposable
         }
     }
 
-    public void Dispose() => _stop.Dispose();
+    public void Dispose()
+    {
+        _stop.Dispose();
+        _posted.Dispose();
+    }
+
+    private void RunPosted()
+    {
+        while (_actions.TryDequeue(out Action? action))
+        {
+            action();
+        }
+    }
 
     private static void DispatchMessages()
     {

@@ -59,6 +59,12 @@ internal static unsafe class ProcessInfo
         return handle is null ? null : new ProcessWaitHandle(handle);
     }
 
+    public static bool Terminate(int processId)
+    {
+        using SafeProcessHandle? handle = Open(processId, PROCESS_ACCESS_RIGHTS.PROCESS_TERMINATE);
+        return handle is not null && PInvoke.TerminateProcess((HANDLE)handle.DangerousGetHandle(), 1);
+    }
+
     public static bool IsSteamClient(int processId) =>
         string.Equals(Path.GetFileName(GetExecutablePath(processId)), "steam.exe", StringComparison.OrdinalIgnoreCase);
 

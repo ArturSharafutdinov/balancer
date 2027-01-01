@@ -121,9 +121,9 @@ internal sealed class Probe(EventLoop loop, SteamLibraryCatalog catalog, TextWri
             return;
         }
 
-        foreach ((int processId, string path) in GameProcesses.FindInDirectory(app.InstallDirectory))
+        foreach (int processId in GameProcesses.Find(app.InstallDirectory))
         {
-            Write($"  process {processId} {Path.GetFileName(path)}{DescribeAge(processId)}");
+            Write($"  process {processId} {Path.GetFileName(ProcessInfo.GetExecutablePath(processId))}{DescribeAge(processId)}");
         }
     }
 

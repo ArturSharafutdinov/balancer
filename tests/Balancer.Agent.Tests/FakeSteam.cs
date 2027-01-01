@@ -1,5 +1,5 @@
 using Balancer.Agent.Tests.Monitoring;
-using Balancer.Core.Sessions;
+using Balancer.Core.Commands;
 using Balancer.Data;
 using Microsoft.Data.Sqlite;
 
@@ -24,10 +24,15 @@ internal sealed class FakeSteam : IDisposable
         _registry.Key.SetValue("SteamPath", Path.Combine(_folder, "Steam"));
         _registry.SetSteam(ClientId, 0);
         Settings = new AgentSettings(
-            $@"Local\Balancer.Tests.{Guid.NewGuid():N}", Path.Combine(_folder, "Data"), _registry.Path, id => id == ClientId, _ => null, TimeSpan.FromSeconds(10));
+            $@"Local\Balancer.Tests.{Guid.NewGuid():N}", $"Balancer.Tests.{Guid.NewGuid():N}", Path.Combine(_folder, "Data"), _registry.Path,
+            id => id == ClientId, _ => null, TimeSpan.FromSeconds(10), (_, _) => Desktop);
     }
 
     public AgentSettings Settings { get; }
+
+    public FakeComputer Desktop { get; } = new();
+
+    public AgentClient Client => new(Settings.PipeName, s_timeout);
 
     public string Log => File.ReadAllText(Path.Combine(Settings.Folder, "agent.log"));
 
@@ -36,6 +41,8 @@ internal sealed class FakeSteam : IDisposable
     public void StartGame() => _registry.SetSteam(ClientId, GameId);
 
     public void StopGame() => _registry.SetSteam(ClientId, 0);
+
+    public void StopSteam() => _registry.SetSteam(0, 0);
 
     public void Uninstall() => _registry.Key.DeleteValue("SteamPath");
 

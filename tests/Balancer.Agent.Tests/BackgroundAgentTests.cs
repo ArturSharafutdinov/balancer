@@ -1,3 +1,7 @@
+using System.IO.Pipes;
+using Balancer.Core.Commands;
+using Balancer.Core.Rules;
+
 namespace Balancer.Agent.Tests;
 
 [Collection(SingleInstance.Name)]
@@ -59,14 +63,57 @@ public sealed class BackgroundAgentTests : IDisposable
     }
 
     [Fact]
-    public async Task Without_steam_it_exits_and_creates_no_database()
+    public async Task Without_steam_it_still_accepts_rules()
     {
         _steam.Uninstall();
+        Task<int> agent = Start();
 
-        Assert.Equal(0, await Start());
+        AgentReply? reply = await _steam.Client.SendAsync(new AgentRequest(AgentCommand.Save, new RuleSet(), new RuleSet { DailyLimit = TimeSpan.FromHours(1) }));
 
+        Assert.NotNull(reply);
+        Assert.Null(reply.Problem);
         Assert.Contains("Steam is not installed", _steam.Log, StringComparison.Ordinal);
-        Assert.False(File.Exists(_steam.Settings.DatabasePath));
+        new BackgroundAgent(_steam.Settings).Stop();
+        await agent;
+    }
+
+    [Fact]
+    public async Task Rules_from_the_interface_close_steam_and_the_game()
+    {
+        _steam.Desktop.SteamAskedToExit = _steam.StopSteam;
+        _steam.StartGame();
+        Task<int> agent = Start();
+        FakeSteam.WaitFor(() => _steam.Sessions() is [""], "a running session");
+
+        await _steam.Client.SendAsync(new AgentRequest(AgentCommand.Save, new RuleSet(), new RuleSet { Schedule = [] }));
+        Assert.Equal(["window TimeUp Steam", "exit steam"], _steam.Desktop.Log);
+        _steam.Desktop.Pass(0);
+
+        FakeSteam.WaitFor(() => _steam.Sessions() is ["Schedule"], "a finished session");
+        new BackgroundAgent(_steam.Settings).Stop();
+        await agent;
+    }
+
+    [Fact]
+    public async Task Broken_requests_and_clients_do_not_stop_the_agent()
+    {
+        Task<int> agent = Start();
+        foreach (string text in new[] { "", "\n", "nonsense\n", "null\n", "{\"command\":\"fly\"}\n" })
+        {
+            await using NamedPipeClientStream pipe = new(".", _steam.Settings.PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
+            await pipe.ConnectAsync(10_000, TestContext.Current.CancellationToken);
+            await pipe.WriteAsync(System.Text.Encoding.UTF8.GetBytes(text), TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal(new AgentReply(), await _steam.Client.SendAsync(new AgentRequest(AgentCommand.Status)));
+        new BackgroundAgent(_steam.Settings).Stop();
+        Assert.Equal(0, await agent);
+    }
+
+    [Fact]
+    public async Task Without_an_agent_a_command_gives_no_reply()
+    {
+        Assert.Null(await new AgentClient(_steam.Settings.PipeName, TimeSpan.FromMilliseconds(100)).SendAsync(new AgentRequest(AgentCommand.Status)));
     }
 
     [Fact]

@@ -6,7 +6,7 @@
 |---|---|---|---|
 | **Agent** | Always | Tracking, rules, closing games, writing to the database | C#, .NET 10, Native AOT, Win32 |
 | **App** | While the user has it open | Statistics and settings | C#, .NET 10, WPF |
-| **App `--popup`** | A few seconds | Block or warning window | The same `App`, started by the agent |
+| **App `--popup`** | While the window is open | Block or warning window | The same `App`, started by the agent |
 | **Service** (stage 4) | Always | Restarting the agent, storing the rules | Windows service |
 
 The agent has no interface, so memory is spent on WPF only while a window is open.
@@ -33,13 +33,13 @@ The agent waits in a single `MsgWaitForMultipleObjectsEx` loop. There is no peri
 | Game process exited | Waiting on the process handle |
 | Schedule or limit boundary | One waitable timer set to the nearest deadline |
 | Sleep, lock, clock change | `WM_POWERBROADCAST`, `WM_WTSSESSION_CHANGE`, `WM_TIMECHANGE` |
-| Command from `App` | Named pipe |
+| Command from `App` | Named pipe, carried out in the same loop |
 
-**Checked on the development machine on 2027-01-01 by reading the registry:** the values exist; `ActiveProcess\pid` matched the PID of the running `steam.exe`; `RunningAppID` is 0 when no game is running; `Apps\<id>` keys have `Running`, but only some games have `Name`. Behaviour when a game starts and closes **has not been checked yet**. Valve does not document these keys, so only `SteamRegistry` reads them.
+**Checked on the development machine on 2027-01-01 by reading the registry:** the values exist; `ActiveProcess\pid` matched the PID of the running `steam.exe`; `RunningAppID` is 0 when no game is running; `Apps\<id>` keys have `Running`, but only some games have `Name`. Valve does not document these keys, so only `SteamRegistry` reads them.
 
 **Crashes.** A Steam client that crashes may leave its values in the registry. The agent therefore ignores them unless the stored PID belongs to a running `steam.exe`, and it also waits on that process.
 
-**Idle cost of the prototype,** measured on 2027-01-01 next to a running Steam client without a game: no wake-ups and no measurable CPU time in 30 seconds, 9.3 MB working set, 2.9 MB private memory, 1.5 MB executable. With SQLite and session recording: no CPU time in 30 seconds, 11.7 MB working set, 3.5 MB private memory, 2.6 MB executable and a 2.0 MB SQLite library.
+**Idle cost of the prototype,** measured on 2027-01-01 next to a running Steam client without a game: no wake-ups and no measurable CPU time in 30 seconds, 9.3 MB working set, 2.9 MB private memory, 1.5 MB executable. With SQLite and session recording: no CPU time in 30 seconds, 11.7 MB working set, 3.5 MB private memory, 2.6 MB executable and a 2.0 MB SQLite library. With the rules and the named pipe: no CPU time in 5 seconds, 14.5 MB working set, 4.7 MB private memory, 4.1 MB executable. The agent answers a command in 1 to 4 ms.
 
 **Game processes.** The agent uses the AppID to find `appmanifest_<id>.acf` and reads `installdir` and `name` from it. It then takes one snapshot of the process list and selects the processes whose path is inside the game folder. All libraries are listed in `steamapps\libraryfolders.vdf`.
 
@@ -52,6 +52,8 @@ The agent waits in a single `MsgWaitForMultipleObjectsEx` loop. There is no peri
 **Active window.** Windows does not report every change of the active window. In a test, a firewall prompt took the foreground back from a starting game without an event. The agent therefore looks at the active window again on every save, so a missed change distorts the foreground time by 5 minutes at most. The duration of the session does not depend on it.
 
 **Checked with a real game** on 2027-01-01 with S.T.A.L.K.E.R. 2 in full screen: the agent noticed the start at once and the end 2 seconds after the process had ended, when Steam updated its state. The session continued after the agent was restarted during the game.
+
+**Programs that Steam does not report.** When a window becomes active, the agent compares its process with the blocked programs and with the folders of Steam games. If it matches, the agent waits on the process handle until it exits. When a launcher exits but the game has another process, the agent waits on that one. A game that runs both ways is one session. If two games run at once, only the first one is recorded until it ends, so time is never counted twice. A program that is added to the rules while it is open is noticed right away if it is in front, otherwise when its window becomes active.
 
 **Agent commands.** `Balancer.Agent.exe` without arguments runs in the background, and a second copy exits at once. `--stop` asks the running agent to stop and waits for it. `--probe` opens a console that prints what the agent sees and records nothing. Starts, stops and errors are written to `agent.log` in the data folder, without names of games.
 
@@ -70,7 +72,26 @@ extension:  extended_until = deadline + M minutes, if a game is running and exte
 - `RuleBook` holds the rules in force and the changes that wait for 24 hours. A change is stored as the rules before and after it, and only the difference is applied. So a window that was opened earlier cannot undo a newer change, and changes of different settings wait independently. A new change of a setting replaces the waiting one.
 - The schedules are compared minute by minute over the week, so splitting or joining intervals is not a loosening.
 
-**Closing a game:** `WM_CLOSE` to the game's windows → 30 seconds → `TerminateProcess`. **Closing Steam:** `steam.exe -shutdown` → wait → `TerminateProcess`.
+### Enforcement
+
+`RuleEnforcer` in the agent compares what is running with the rules. It does so when Steam or a game starts or stops, when a command arrives, after sleep and clock changes, and at a time it chooses itself. One waitable timer is set to the nearest of these moments: the warning, the deadline, a waiting change that takes effect, the next step of closing. The timer is off when nothing of this is expected, so the agent still does not wake up when idle.
+
+**Closing.** Games are closed first: `WM_CLOSE` to their windows → 30 seconds → `TerminateProcess`. Then Steam: `steam.exe -shutdown` → 30 seconds → `TerminateProcess`. A program started during blocked time has nothing to save, so it gets 10 seconds. A game that Steam starts in the meantime is closed too. If something cannot be closed, for example because it runs as administrator, the agent writes that to the log and tries again only when something changes.
+
+**Windows.** An attempt to play during blocked time opens the block window at once and is recorded. When time runs out, the window appears after the game has closed. A game that is blocked at its start has no session. If Steam started within two minutes after the user signed in to Windows, it is closed silently.
+
+**Commands.** `App` connects to the pipe `Balancer.Agent.<Windows session>`, sends one line of JSON and receives one line. Only processes of the same user can connect.
+
+| Command | What the agent does |
+|---|---|
+| `status` | Returns the deadline of the running game and the extensions that are left. Every other command returns the same |
+| `extend` | Extends the running session, if its warning is due and extensions are left |
+| `save` | Takes the rules before and after the change, checks them and applies or delays the difference |
+| `cancel` | Cancels a waiting change by its ID |
+
+The types are in `Balancer.Core/Commands`, together with the client.
+
+**Autostart** is the value `Balancer` of the `Run` registry key. The installer creates it. The agent changes it when the rule changes and removes it at its start if the rules turn it off, because an update of the app creates it again.
 
 **Warning over a game:** the card is a topmost window with `WS_EX_NOACTIVATE`. It is shown with `SW_SHOWNOACTIVATE` and answers `WM_MOUSEACTIVATE` with `MA_NOACTIVATE`, so a click on its buttons leaves the game active and the game is not minimized. The card updates the number with a timer that fires once a minute, only while the card is open and only in `App`.
 
@@ -98,7 +119,15 @@ End reasons: `User` (the user stopped on their own), `Schedule`, `DailyLimit`, `
 
 Rules are stored as versions, so past statistics can be compared with the limit that applied at the time.
 
+**Checked with a real game** on 2027-01-01 with S.T.A.L.K.E.R. 2 in full screen, a limit of 45 seconds and an extension of 15 seconds. The card appeared on time, a click extended the session and left the game active, the game closed by itself within 4 seconds after the deadline, and the window followed. The next start of the game was recorded as an attempt and opened the window about 9 seconds after the request, when the game showed its own window. The game did not react to `WM_CLOSE` while it was loading and was terminated. Steam was left out of this check, so closing the real Steam client is still open, see risk 9.
+
+### Messages
+
+The app comes with neutral messages in `src/Balancer.App/Messages/<language>/<set>.txt`. The format is the one for imported files: two lines for each message, the reason and the activity, and an empty line between messages. The block window shows a random message from the set: `OutsideSchedule`, `LimitReached` or `EndOfSession`. Editing and importing messages is planned.
+
 ### Message pack format
+
+This format with all the sets in one file is a proposal.
 
 ```json
 {
@@ -136,7 +165,6 @@ tests/Balancer.Agent.Tests    tests for the agent
 tests/Balancer.App.Tests      tests for the interface
 build/                        scripts that publish the agent, build the installer and test it
 design/                       mockups of the interface and their sources
-messages/                     neutral message packs (planned)
 docs/                         documentation
 .github/workflows/            CI and release pipelines
 ```
@@ -169,7 +197,7 @@ Test libraries, which are not shipped with the app:
 
 - **Agent.** `AgentSettings` contains everything the agent shares with the computer: its instance name, data folder, Steam registry key and the functions that look at the Steam process. Tests replace all of it, so the whole agent runs in them without the real Steam client and without disturbing an installed agent.
 - **Interface.** Windows open outside the screen, and the tests check their texts, buttons and the colours of the timeline. The tests share one WPF application and run one after another.
-- **Not covered by tests:** real changes of the foreground window, the console of `--probe`, and the minimize and maximize buttons. Testing them would take the focus away from the person at the computer.
+- **Not covered by tests:** real changes of the foreground window, the console of `--probe`, the minimize and maximize buttons, and closing the window of another program. Testing them would take the focus away from the person at the computer.
 
 To measure the coverage:
 
@@ -177,7 +205,7 @@ To measure the coverage:
 dotnet test --coverage --coverage-output-format cobertura --results-directory TestResults
 ```
 
-On 2027-01-01, 264 tests covered 94% of the lines, without generated code: `Core` 99.8%, `Data` 100%, interface 95%, agent 84%.
+On 2027-01-01, 323 tests covered 94% of the lines, without generated code: `Core` 99%, `Data` 100%, interface 93%, agent 89%.
 
 Tests run on Microsoft.Testing.Platform, which `global.json` selects: xunit.v3 4.x does not support the older VSTest runner on current SDKs.
 
@@ -214,7 +242,8 @@ Before it replaces files, the installer stops the agent with `--stop`. It also s
 | 2 | Do old values stay in the registry after Steam crashes? | Check the PID and the process start time |
 | 3 | Is the warning visible on top of a full-screen game, can its buttons be clicked while the game controls the cursor, and does the game stay open after a click? **Partly answered:** yes on the loading screens of S.T.A.L.K.E.R. 2, not checked while the game controls the cursor | A sound; the buttons are used from the game's menu or pause screen |
 | 4 | Can a game that runs as administrator be closed? Probably not | The service from stage 4 |
-| 5 | How much memory does the agent use together with SQLite? **Answered:** 11.7 MB, see [Tracking](#tracking) | The system `winsqlite3.dll` |
+| 5 | How much memory does the agent use together with SQLite? **Answered:** 14.5 MB with the rules, see [Tracking](#tracking) | The system `winsqlite3.dll` |
 | 6 | Can a sign-in task that restarts on failure be created without administrator rights? Not checked: the installer uses the `Run` registry key | — |
 | 7 | How do antivirus software and SmartScreen react? | Code signing before publication |
 | 8 | Bypassing the rules by changing the clock | Comparison with a monotonic clock, stage 4 |
+| 9 | Does the real Steam client react to `-shutdown`, also while it is starting? | It is terminated after the waiting time |

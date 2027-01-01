@@ -31,7 +31,7 @@ public class SystemEventsTests
     public void The_timer_wakes_the_loop_until_it_is_stopped()
     {
         using EventLoop loop = new();
-        using SaveTimer timer = new();
+        using WakeTimer timer = new();
         int ticks = 0;
         loop.Add(timer.Elapsed, () =>
         {
@@ -43,11 +43,23 @@ public class SystemEventsTests
         });
 
         using Timer watchdog = new(_ => loop.Stop(), null, TimeSpan.FromSeconds(10), Timeout.InfiniteTimeSpan);
-        timer.Start(TimeSpan.FromMilliseconds(50));
+        timer.Repeat(TimeSpan.FromMilliseconds(50));
         loop.Run();
 
         Assert.Equal(2, ticks);
         Assert.False(timer.Elapsed.WaitOne(200));
+    }
+
+    [Fact]
+    public void An_alarm_rings_once_and_the_last_time_counts()
+    {
+        using WakeTimer timer = new();
+        timer.Set(TimeSpan.FromMilliseconds(10));
+        timer.Set(TimeSpan.FromMilliseconds(300));
+
+        Assert.False(timer.Elapsed.WaitOne(100));
+        Assert.True(timer.Elapsed.WaitOne(TimeSpan.FromSeconds(5)));
+        Assert.False(timer.Elapsed.WaitOne(400));
     }
 
     [Fact]

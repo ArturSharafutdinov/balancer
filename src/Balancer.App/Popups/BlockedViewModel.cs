@@ -20,14 +20,18 @@ public enum BlockReason
 /// <param name="UnlocksAt">When playing is allowed again, or null if the schedule is empty.</param>
 /// <param name="LeftToday">Time left today, or null if there is none or no limit.</param>
 /// <param name="PlayedToday">Time played today.</param>
+/// <param name="Program">What was closed, or null for Steam.</param>
 public sealed record BlockedContent(
-    BlockReason Reason, string Why, string Instead, TimelineContent Timeline, DateTime? UnlocksAt, TimeSpan? LeftToday, TimeSpan PlayedToday);
+    BlockReason Reason, string Why, string Instead, TimelineContent Timeline, DateTime? UnlocksAt, TimeSpan? LeftToday, TimeSpan PlayedToday,
+    string? Program = null);
 
 public sealed class BlockedViewModel(BlockedContent content)
 {
     private static Localizer Texts => Localizer.Current;
 
-    public string Cause => Texts["Blocked_" + content.Reason];
+    private string Program => content.Program ?? "Steam";
+
+    public string Cause => Texts.Format("Blocked_" + content.Reason, Program);
 
     public string Why => content.Why;
 
@@ -47,10 +51,10 @@ public sealed class BlockedViewModel(BlockedContent content)
             string clock = Localizer.Time(time);
             return (time.Date - content.Timeline.Now.Date).Days switch
             {
-                0 => Texts.Format("Blocked_UnlocksToday", clock),
-                1 => Texts.Format("Blocked_UnlocksTomorrow", clock),
-                < 7 => Texts.Format("Blocked_UnlocksLater", clock, time.ToString("dddd", Texts.Culture)),
-                _ => Texts.Format("Blocked_UnlocksLater", clock, time.ToString("d MMMM", Texts.Culture)),
+                0 => Texts.Format("Blocked_UnlocksToday", clock, Program),
+                1 => Texts.Format("Blocked_UnlocksTomorrow", clock, Program),
+                < 7 => Texts.Format("Blocked_UnlocksLater", clock, time.ToString("dddd", Texts.Culture), Program),
+                _ => Texts.Format("Blocked_UnlocksLater", clock, time.ToString("d MMMM", Texts.Culture), Program),
             };
         }
     }

@@ -1,5 +1,7 @@
+using Balancer.Agent.Enforcement;
 using Balancer.Agent.Monitoring;
 using Balancer.Agent.Tracking;
+using Balancer.Core.Monitoring;
 using Balancer.Core.Sessions;
 using Balancer.Core.Steam;
 using Balancer.Data;
@@ -8,7 +10,7 @@ using Microsoft.Win32;
 
 namespace Balancer.Agent;
 
-/// <summary>The background process: records game sessions until the user signs out or the agent is told to stop.</summary>
+/// <summary>The background process: records game sessions and applies the rules until the user signs out or the agent is told to stop.</summary>
 internal sealed class BackgroundAgent(AgentSettings settings)
 {
     private static readonly TimeSpan s_savePeriod = TimeSpan.FromMinutes(5);
@@ -73,46 +75,76 @@ internal sealed class BackgroundAgent(AgentSettings settings)
     private void Track()
     {
         using RegistryKey? key = Registry.CurrentUser.OpenSubKey(settings.SteamKeyPath);
-        if (key?.GetValue("SteamPath") is not string steamPath)
+        string? steamPath = key?.GetValue("SteamPath") as string;
+        if (steamPath is null)
         {
+            // Programs that the user has added are still watched. Steam is found at the next start.
             _log.Write("Steam is not installed for this user");
-            return;
         }
 
         using SqliteConnection database = Database.OpenForWriting(settings.DatabasePath);
         using EventLoop loop = new();
         using EventWaitHandle stop = new(initialState: false, EventResetMode.AutoReset, settings.StopEventName);
-        using SaveTimer timer = new();
+        using WakeTimer saveTimer = new(), alarm = new();
+        IDesktop desktop = settings.CreateDesktop(steamPath, _log);
+        using IDisposable? disposable = desktop as IDisposable;
 
-        GameTracking tracking = new(new SafeSessionStore(new SessionStore(database), _log), new SteamLibraryCatalog(steamPath).FindApp, new WindowsGameEnvironment());
-        tracking.RunningChanged += isRunning =>
+        SessionStore sessions = new(database);
+        RuleEnforcer? enforcer = null;
+        GameCatalog catalog = new(steamPath is null ? null : new SteamLibraryCatalog(steamPath), path => enforcer!.IsBlockedProgram(path));
+        GameTracking tracking = new(new SafeSessionStore(sessions, _log), catalog, new WindowsGameEnvironment(loop));
+        enforcer = new RuleEnforcer(new RuleStore(database), sessions.FindBetween, tracking, desktop, alarm, () => SystemClock.Now, _log);
+        tracking.MayPlay = enforcer.MayPlay;
+
+        tracking.Changed += enforcer.Update;
+        tracking.SessionChanged += isRunning =>
         {
             if (isRunning)
             {
-                timer.Start(s_savePeriod);
+                saveTimer.Repeat(s_savePeriod);
             }
             else
             {
-                timer.Stop();
+                saveTimer.Stop();
             }
         };
         loop.Add(stop, loop.Stop);
-        loop.Add(timer.Elapsed, tracking.Save);
+        loop.Add(saveTimer.Elapsed, tracking.Save);
+        loop.Add(alarm.Elapsed, enforcer.Update);
 
-        using SystemWindow window = new(tracking.Save, () => tracking.Stop(SessionEndReason.User));
-        using SteamMonitor steam = new(loop, key, settings.IsSteamClient, settings.OpenExitHandle, tracking.OnSteamEvent);
-        using ForegroundWatcher foreground = new(processId =>
+        void OnTimeChanged()
         {
-            // Outside a session nothing depends on the active window.
-            if (tracking.Current is not null)
+            TimeZoneInfo.ClearCachedData();
+            tracking.Save();
+            enforcer.Update();
+        }
+
+        using SystemWindow window = new(OnTimeChanged, () => tracking.Stop(SessionEndReason.User));
+        using SteamMonitor? steam = steamPath is null ? null : new(loop, key!, settings.IsSteamClient, settings.OpenExitHandle, steamEvent =>
+        {
+            tracking.OnSteamEvent(steamEvent);
+            switch (steamEvent)
             {
-                tracking.OnForegroundChanged(ProcessInfo.GetExecutablePath(processId));
+                case SteamEvent.ClientStarted started:
+                    enforcer.OnSteamStarted(started.ProcessId);
+                    break;
+                case SteamEvent.ClientStopped:
+                    // A game that outlives Steam has to be noticed again.
+                    tracking.CheckForeground();
+                    enforcer.OnSteamStopped();
+                    break;
             }
         });
+        using ForegroundWatcher foreground = new(tracking.OnForegroundChanged);
 
-        steam.Refresh();
+        steam?.Refresh();
         tracking.CloseAbandoned();
-        loop.Run();
+        tracking.CheckForeground();
+        enforcer.Start();
+        using (new CommandServer(settings.PipeName, loop, enforcer.Execute, _log))
+        {
+            loop.Run();
+        }
 
         // The session stays open: after an update the agent starts again and continues it.
         tracking.Save();

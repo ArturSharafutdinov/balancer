@@ -44,11 +44,12 @@ public sealed class ProcessInfoTests
     }
 
     [Fact]
-    public void Processes_are_found_by_directory()
+    public void Processes_are_found_by_their_path_or_directory()
     {
         string directory = Path.GetDirectoryName(Environment.ProcessPath)!;
 
-        Assert.Contains(GameProcesses.FindInDirectory(directory), process => process.ProcessId == Environment.ProcessId);
-        Assert.Empty(GameProcesses.FindInDirectory(Path.Combine(directory, "missing")));
+        Assert.Contains(GameProcesses.Find(directory), id => id == Environment.ProcessId);
+        Assert.Contains(GameProcesses.Find(Environment.ProcessPath!.ToUpperInvariant()), id => id == Environment.ProcessId);
+        Assert.Empty(GameProcesses.Find(Path.Combine(directory, "missing")));
     }
 }

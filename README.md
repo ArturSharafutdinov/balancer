@@ -28,12 +28,12 @@ for the impulse to pass.
 | | Feature | Status |
 |---|---|---|
 | 🎮 | Record game sessions without polling | Works |
-| 📅 | Allow Steam and games only during the hours you choose | Planned |
-| ⏳ | Daily and weekly limits | Planned |
-| 🔔 | Warn 10 minutes before the end, then close the game | Planned |
-| ➕ | A limited number of session extensions | Planned |
-| 💬 | Show your own reasons and something else to do instead of a blocked game | Planned |
-| 🔒 | Apply looser rules only after 24 hours, and stricter ones at once | Planned |
+| 📅 | Allow Steam and games only during the hours you choose | Needs testing, no settings window yet |
+| ⏳ | Daily and weekly limits | Works, no settings window yet |
+| 🔔 | Warn 10 minutes before the end, then close the game | Works |
+| ➕ | A limited number of session extensions | Works |
+| 💬 | Show a reason and something else to do instead of a blocked game | Works with neutral messages, your own are planned |
+| 🔒 | Apply looser rules only after 24 hours, and stricter ones at once | Works, no settings window yet |
 | 📊 | Statistics per game, including how often you stopped on your own | Planned |
 
 The full list is in the [requirements](docs/requirements.md), and the order of work is in the [roadmap](docs/roadmap.md).
@@ -53,7 +53,7 @@ See the [architecture](docs/architecture.md) for details and the [decisions](doc
 
 ## Tests
 
-Every change is tested on GitHub: 264 automated tests, then a real installation, update and removal on a clean
+Every change is tested on GitHub: 323 automated tests, then a real installation, update and removal on a clean
 Windows machine. The tests use a made-up Steam client and never touch the real one. They run 94% of the code,
 without counting generated code.
 
@@ -84,8 +84,8 @@ The interface is at an early stage. These commands open it, and the warning and 
 
 ```powershell
 dotnet run --project src/Balancer.App
-dotnet run --project src/Balancer.App -- --popup warning
-dotnet run --project src/Balancer.App -- --popup schedule
+dotnet run --project src/Balancer.App -- --sample warning
+dotnet run --project src/Balancer.App -- --sample schedule
 ```
 
 Other sample windows are `limit` and `time-up`.

@@ -29,25 +29,25 @@
     <value>Скрыть</value>
   </data>
   <data name="Blocked_Schedule" xml:space="preserve">
-    <value>Steam закрыт: время вне расписания</value>
+    <value>{0} закрыт: время вне расписания</value>
   </data>
   <data name="Blocked_DailyLimit" xml:space="preserve">
-    <value>Steam закрыт: дневной лимит исчерпан</value>
+    <value>{0} закрыт: дневной лимит исчерпан</value>
   </data>
   <data name="Blocked_WeeklyLimit" xml:space="preserve">
-    <value>Steam закрыт: недельный лимит исчерпан</value>
+    <value>{0} закрыт: недельный лимит исчерпан</value>
   </data>
   <data name="Blocked_TimeUp" xml:space="preserve">
-    <value>Steam закрыт: время вышло</value>
+    <value>{0} закрыт: время вышло</value>
   </data>
   <data name="Blocked_UnlocksToday" xml:space="preserve">
-    <value>Steam доступен с {0}</value>
+    <value>{1} доступен с {0}</value>
   </data>
   <data name="Blocked_UnlocksTomorrow" xml:space="preserve">
-    <value>Steam доступен завтра с {0}</value>
+    <value>{1} доступен завтра с {0}</value>
   </data>
   <data name="Blocked_UnlocksLater" xml:space="preserve">
-    <value>Steam доступен с {0}, {1}</value>
+    <value>{2} доступен с {0}, {1}</value>
   </data>
   <data name="Blocked_LeftToday" xml:space="preserve">
     <value>Сегодня осталось {0}</value>
@@ -78,23 +78,5 @@
   </data>
   <data name="Settings_Version" xml:space="preserve">
     <value>Версия {0}, открытый код, лицензия MIT</value>
-  </data>
-  <data name="Sample_ScheduleWhy" xml:space="preserve">
-    <value>Это расписание составлено на ясную голову.</value>
-  </data>
-  <data name="Sample_ScheduleInstead" xml:space="preserve">
-    <value>Выйди на прогулку на десять минут.</value>
-  </data>
-  <data name="Sample_LimitWhy" xml:space="preserve">
-    <value>На сегодня хватит, как и планировалось.</value>
-  </data>
-  <data name="Sample_LimitInstead" xml:space="preserve">
-    <value>Разомнись пять минут.</value>
-  </data>
-  <data name="Sample_TimeUpWhy" xml:space="preserve">
-    <value>Сессия закончилась точно по расписанию.</value>
-  </data>
-  <data name="Sample_TimeUpInstead" xml:space="preserve">
-    <value>Выключи монитор и встань из-за стола.</value>
   </data>
 </root>

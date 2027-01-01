@@ -1,0 +1,60 @@
+<div style="flex: none; min-height: 92px; display: flex; justify-content: space-between; gap: 40px">
+<div>
+<h1 style="margin: 0; font-weight: 400; font-size: 20px; line-height: 28px"><span style="display: flex; gap: 12px; font-family: Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif; font-size: 52px; line-height: 56px; white-space: nowrap"><sc-for list="{{ big }}" as="b" hint-placeholder-count="2"><span>{{ b.n }}<span style="font-size: 20px; margin-left: 4px; color: #a3adb1">{{ b.u }}</span></span></sc-for></span><span style="display: block">{{ caption }}</span></h1>
+
+</div>
+<dl style="margin: 0; flex: none; display: flex">
+<sc-for list="{{ stats }}" as="s" hint-placeholder-count="3">
+<div style="width: 140px; padding: 2px 0 2px 20px; border-left: 1px solid #30383c">
+<dt style="font-size: 12px; line-height: 16px; color: #a3adb1">{{ s.name }}</dt>
+<dd style="margin: 4px 0 0"><span style="display: block; font-family: Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif; font-size: 20px; line-height: 24px">{{ s.value }}</span>
+<span style="display: block; margin-top: 8px; width: 112px; height: 4px; border-radius: 2px; background: {{ s.track }}"><span style="display: block; width: {{ s.fill }}; height: 4px; border-radius: 2px; background: #e3b94f"></span></span>
+<span style="display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: #a3adb1">{{ s.of }}</span></dd>
+</div>
+</sc-for>
+</dl>
+</div>
+
+<section aria-label="Chart" style="flex: none; margin-top: 24px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 38px">
+<div><h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600">Time played</h2>
+<p style="margin: 2px 0 0; font-size: 12px; line-height: 16px; color: #a3adb1">{{ key }}</p></div>
+<div role="group" aria-label="Period" style="display: flex; padding: 3px; border-radius: 8px; background: #121618"><sc-for list="{{ periods }}" as="p" hint-placeholder-count="2"><button type="button" class="seg" aria-pressed="{{ p.on }}" onClick="{{ p.pick }}" style="height: 28px; padding: 0 14px; border: 0; border-radius: 6px; background: {{ p.bg }}; color: {{ p.color }}">{{ p.text }}</button></sc-for></div>
+</div>
+<div class="days" style="margin-top: 20px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr)">
+<sc-for list="{{ columns }}" as="c" hint-placeholder-count="7">
+<div class="{{ c.kind }}" style="position: relative; display: flex; flex-direction: column; align-items: center; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums">
+<span style="height: 20px; white-space: nowrap">{{ c.value }}</span>
+<sc-if value="{{ c.month }}" hint-placeholder-val="{{ false }}"><span class="tip" aria-hidden="true" style="position: absolute; z-index: 2; top: -12px; left: {{ c.left }}; right: {{ c.right }}; transform: {{ c.shift }}; display: flex; gap: 10px; box-sizing: border-box; height: 28px; padding: 5px 12px; border: 1px solid #59656b; border-radius: 8px; background: #2b3439; white-space: nowrap; pointer-events: none"><span style="color: #c3cbce">{{ c.date }}</span><span style="font-weight: 600">{{ c.time }}</span></span></sc-if>
+<span class="bar" role="img" aria-label="{{ c.label }}" style="position: relative; width: {{ c.width }}; height: 128px; border-radius: {{ c.radius }}; background: #121618"><span style="position: absolute; left: {{ c.gap }}; right: {{ c.gap }}; bottom: {{ c.gap }}; height: {{ c.height }}; border-radius: {{ c.inner }}; background: #e3b94f"></span></span>
+<span style="margin-top: 8px; height: 16px; color: {{ c.color }}; font-weight: {{ c.weight }}; white-space: nowrap">{{ c.name }}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="games" style="flex: 1; min-height: 0; margin-top: 26px; display: flex; flex-direction: column">
+<h2 id="games" style="flex: none; margin: 0 0 4px; font-size: 14px; line-height: 20px; font-weight: 600">Games</h2>
+<div class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 12px">
+<table class="ses" style="width: 100%; table-layout: fixed; text-align: left">
+<thead><tr>
+<th scope="col" style="width: 40%; padding: 4px 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; color: #a3adb1">Game</th>
+<th scope="col" style="width: 17%; padding: 4px 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; color: #a3adb1">Played</th>
+<th scope="col" style="width: 12%; padding: 4px 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; color: #a3adb1">Sessions</th>
+<th scope="col" style="width: 16%; padding: 4px 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; color: #a3adb1">Average</th>
+<th scope="col" style="width: 15%; padding: 4px 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; color: #a3adb1">Ended by you</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ games }}" as="g" hint-placeholder-count="3">
+<tr>
+<th scope="row" style="height: 37px; padding: 0; font-weight: 400; border-top: 1px solid #293034; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ g.name }}</th>
+<td style="height: 37px; padding: 0; border-top: 1px solid #293034; font-variant-numeric: tabular-nums">{{ g.played }}</td>
+<td style="height: 37px; padding: 0; border-top: 1px solid #293034; font-variant-numeric: tabular-nums">{{ g.count }}</td>
+<td style="height: 37px; padding: 0; border-top: 1px solid #293034; font-variant-numeric: tabular-nums">{{ g.average }}</td>
+<td style="height: 37px; padding: 0; border-top: 1px solid #293034; font-variant-numeric: tabular-nums">{{ g.own }}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>

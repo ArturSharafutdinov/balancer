@@ -1,0 +1,31 @@
+<div class="bl" style="width: 100%; height: 660px; display: flex; flex-direction: column; background: #27343b; color: #ecefef; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 20px">
+<div style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ hidden }}" hint-placeholder-val="{{ false }}"><button type="button" class="quiet" onClick="{{ show }}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 4px; background: #1a1f22">Show window again</button></sc-if>
+<sc-if value="{{ shown }}" hint-placeholder-val="{{ true }}">
+<section role="dialog" aria-labelledby="why" aria-describedby="instead" style="width: 560px; border-radius: 8px; overflow: hidden; background: #121618; box-shadow: 0 0 0 1px #30383c, 0 16px 40px rgba(0,0,0,.5)">
+<div style="height: 36px; display: flex; align-items: center"><div style="flex: 1; display: flex; padding-left: 23px">__LOGO28__</div><button type="button" class="cap x" aria-label="Close" onClick="{{ hide }}" style="width: 46px; height: 36px; border: 0; background: transparent"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0.5 0.5l9 9M9.5 0.5l-9 9" stroke="currentColor"></path></svg></button></div>
+<div style="background: #1a1f22; padding: 20px 24px">
+<div style="color: #a3adb1">{{ cause }}</div>
+<h1 id="why" style="margin: 8px 0 0; font-size: 20px; line-height: 28px; font-weight: 600">{{ why }}</h1>
+<div id="instead" style="margin-top: 0; font-size: 20px; line-height: 28px; color: #e3b94f">{{ instead }}</div>
+<div role="img" aria-label="{{ label }}" style="position: relative; height: 100px; margin-top: 20px; font-size: 12px; line-height: 16px">
+<span style="position: absolute; top: 0; left: {{ now }}; transform: translateX(-50%); white-space: nowrap">{{ nowText }}</span>
+<span style="position: absolute; top: 20px; left: 0; right: 0; height: 36px; border-radius: 12px; background: #121618"></span>
+<sc-for list="{{ zones }}" as="z" hint-placeholder-count="2"><span style="position: absolute; top: {{ z.top }}; height: {{ z.height }}; line-height: {{ z.height }}; left: {{ z.left }}; width: {{ z.width }}; background: {{ z.bg }}; color: {{ z.color }}; border-radius: {{ z.radius }}; box-sizing: border-box; padding: 0 {{ z.pad }}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ z.text }}</span></sc-for>
+<span style="position: absolute; top: 17px; height: 48px; left: {{ now }}; margin-left: -1px; width: 2px; background: #ecefef"></span>
+<sc-for list="{{ ticks }}" as="t" hint-placeholder-count="24"><span style="position: absolute; top: 62px; left: {{ t.left }}; width: 1px; height: {{ t.height }}; background: {{ t.color }}"></span></sc-for>
+<sc-for list="{{ hours }}" as="h" hint-placeholder-count="4"><span style="position: absolute; top: 83px; left: {{ h.left }}; transform: {{ h.shift }}; color: #a3adb1; font-variant-numeric: tabular-nums">{{ h.text }}</span></sc-for>
+</div>
+<div style="margin-top: 20px; display: flex; align-items: center; justify-content: space-between">
+<div><div style="font-weight: 600">{{ unlocks }}</div><div style="font-size: 12px; line-height: 16px; color: #a3adb1">{{ rest }}</div></div>
+<button type="button" class="main" onClick="{{ hide }}" style="height: 32px; padding: 0 20px; border: 0; border-radius: 4px; background: #e3b94f; color: #14181a; font-weight: 600">Close</button>
+</div>
+</div>
+</section>
+</sc-if>
+</div>
+<div style="flex: none; height: 48px; display: flex; align-items: center; justify-content: center; gap: 4px; position: relative; background: #1c2226; font-size: 12px; line-height: 16px">
+<sc-for list="{{ blanks }}" as="x" hint-placeholder-count="4"><span style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center"><span style="width: 24px; height: 24px; border-radius: 5px; background: #4a5960"></span></span></sc-for>
+<span style="position: absolute; right: 16px; top: 8px; text-align: right">{{ clock }}<br>{{ date }}</span>
+</div>
+</div>

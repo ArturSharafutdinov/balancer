@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blocked, outside schedule</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#e3b94f}a:hover{color:#f0cd72}
+.bl button{font:inherit;color:inherit}
+.bl button:focus-visible{outline:2px solid #ecefef;outline-offset:-2px}
+.bl .cap:hover{background:#262d31}
+.bl .cap.x:hover{background:#c42b1c;color:#fff}
+.bl .nav:hover{background:#1f262a}
+.bl a.nav{text-decoration:none}
+.bl a.nav:focus-visible{outline:2px solid #ecefef;outline-offset:-2px}
+.bl .quiet:hover{background:#333c41}
+.bl .act:hover{background:#262d31!important}
+.bl .seg:hover{color:#ecefef}
+.bl .step:hover{background:#262d31!important;color:#ecefef!important}
+.bl .step:disabled{opacity:.35;pointer-events:none}
+.bl .open{color:#ecefef;text-decoration:none}
+.bl .crumb:hover{color:#ecefef!important}
+.bl .msg:hover span:first-child{color:#f0cd72!important}
+.bl .undo:hover{color:#f0cd72!important}
+.bl main a:focus-visible{outline:2px solid #ecefef;outline-offset:2px}
+.bl .tip{opacity:0}
+.bl .pin .tip,.bl .day:hover .tip{opacity:1}
+.bl .days:hover .day:not(:hover) .tip{opacity:0}
+.bl .day:hover .bar,.bl .days:not(:hover) .pin .bar{background:#2b3439!important}
+.bl .win:hover{filter:brightness(1.15)}
+.bl input:focus-visible{outline:2px solid #ecefef;outline-offset:0}
+.bl .main:hover{background:#efc963}
+.bl .ses{border-collapse:separate;border-spacing:0}
+.bl .scroll{scrollbar-width:thin;scrollbar-color:#4a555b transparent}
+</style>
+</helmet>
+<div class="bl" style="width: 100%; height: 660px; display: flex; flex-direction: column; background: #27343b; color: #ecefef; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 20px">
+<div style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ hidden }}" hint-placeholder-val="{{ false }}"><button type="button" class="quiet" onClick="{{ show }}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 4px; background: #1a1f22">Show window again</button></sc-if>
+<sc-if value="{{ shown }}" hint-placeholder-val="{{ true }}">
+<section role="dialog" aria-labelledby="why" aria-describedby="instead" style="width: 560px; border-radius: 8px; overflow: hidden; background: #121618; box-shadow: 0 0 0 1px #30383c, 0 16px 40px rgba(0,0,0,.5)">
+<div style="height: 36px; display: flex; align-items: center"><div style="flex: 1; display: flex; padding-left: 23px"><svg width="98.4" height="24" viewBox="0 0 451 110" role="img" aria-label="Balancer">
+<g transform="scale(0.17656500802568217)">
+<g transform="translate(0 5.5)">
+<path fill="#DBAB50" fill-rule="evenodd" d="M315.5 36.17L312.93 51.5L312.29 52.5L312.05 55.5L307.99 71.5L304.04 83.5L299.97 91.5L296.5 95.09L287.5 100.01L272.5 104.96L263.5 107.09L259.5 107.44L258.45 108.5L270.5 111.06L284.5 116L292.5 119.96L299.07 125.5L301.96 130.5L304.82 137.5L308.92 152.5L314.5 178.96L315.5 179.25L319.19 160.5L323.07 145.5L325.97 136.5L330.85 126.5L337.5 120.12L345.5 116.03L356.5 112.1L371.69 108.5L370.3 107.5L366.5 107.05L350.5 102.96L342.5 99.99L333.5 94.97L331.07 92.5L327.08 84.5L323.04 72.5L318.92 55.5Z M269.5 37.35L248.5 41.25L225.5 47.42L203.61 55.5L184.5 64.15L164.5 75.36L141.5 91.11L124.5 105.16L106.5 123.09L90.22 142.5L82.28 153.5L73.42 167.5L68.2 176.5L60.33 192.5L50.18 218.5L43.34 242.5L43.29 245.5L58.78 264.5L59.5 265.13L59.93 264.5L59.95 261.5L61.92 250.5L66.97 230.5L72.95 213.5L78.04 201.5L86.05 185.5L97.06 167.5L107.12 153.5L116.97 141.5L126.5 131.35L138.5 119.92L151.5 108.97L174.5 92.97L188.5 84.99L211.5 74.12L231.5 66.95L249.5 62.08L273.5 57.63L273.56 37.5Z M356.5 37.32L356.5 58.02L372.5 61.03L394.5 66.98L413.5 73.98L432.5 82.99L454.5 95.94L472.5 108.98L487.5 121.97L499.88 134.5L512.03 148.5L521.13 160.5L532.12 177.5L542.12 196.5L547.94 209.5L555.1 229.5L560 248.5L561.99 259.5L562.42 265.5L563.5 265.43L576.1 248.5L578.91 245.5L576.83 234.5L571.59 216.5L562.66 193.5L550.66 169.5L536.74 147.5L527.65 135.5L516.63 122.5L500.5 106.23L481.5 90.22L458.5 74.25L441.5 64.49L422.5 55.48L397.5 46.35L374.5 40.27Z M140.5 305.7L140.5 314.94L140.94 313.5Z M272.5 342.21L272.5 349.81L272.95 343.5L273.49 342.5Z M71.5 448.64L71.11 449.5L75.4 456.5L86.24 472.5L97.11 486.5L110.41 501.5L130.5 520.7L145.5 532.78L156.5 540.67L174.5 551.77L187.5 558.61L210.5 568.72L231.5 575.88L245.5 579.74L265.5 583.79L272.01 584.5L272.05 564.5L245.5 558.93L223.5 552.04L201.5 542.85L182.5 532.93L162.5 520.11L150.5 511.05L133.5 496.08L111.91 473.5L91.5 463.05L79.5 454.97Z M313.5 450.26L309.5 457.63L304.89 468.5L298.25 481.5L297.35 484.5L303 497.5L310.86 518.5L312.35 524.5L313.5 526.04L313.9 523.5L321.05 504.5L329.86 484.5Z M546.5 456.4L540.5 460.89L530.5 467.01L514.5 475.09L508.5 477.38L488.5 498.07L473.5 511.07L454.5 525.13L436.5 536.02L416.5 546.12L396.5 554.04L376.5 560.09L355.5 564.17L355.24 584.5L361.5 583.86L384.5 578.69L395.5 575.63L412.5 569.86L429.5 562.63L445.5 554.63L469.5 539.8L490.5 523.68L501.5 513.83L513.75 501.5L525.76 487.5L535.72 474.5L547.79 456.5L547.5 455.99Z"></path>
+<path fill="#FEF3DF" fill-rule="evenodd" d="M280.5 129.45L272.5 133.99L260.5 138.93L214.87 152.5L196.23 160.5L182.4 168.5L171.44 176.5L162.5 184.48L155.5 191.98L147.5 202.16L138.5 217.35L132.5 231.38L128.5 245.37L126.48 259.5L126.4 270.5L128.13 284.5L131.5 296.69L134.87 281.5L139.1 270.5L145.76 258.5L154.15 247.5L165.5 236.15L180.5 225.07L194.5 217.32L217.98 206.5L232.75 198.5L245.59 189.5L253.49 182.5L263.5 171.54L273.5 156L276.5 149.55L279.5 140.75L281.64 129.5Z M348.5 129.38L351.5 143.97L356.5 156.92L365.5 171.4L376.25 183.5L385.5 191.52L397.09 199.5L411.68 207.5L433.5 217.8L450.5 227.96L460.5 235.66L471.25 246.5L478.82 256.5L484.92 267.5L489.92 280.5L493.5 296.62L497.5 281.15L498.7 269.5L498.55 255.5L496.5 241.63L493.5 230.86L487.5 216.12L479.5 202.2L470.5 190.58L461.55 181.5L449.56 171.5L431.56 160.5L413.37 152.5L369.5 138.91L356.5 133.21L349.5 129.3Z M298.5 154.73L290.81 170.5L282.97 182.5L271.81 195.5L261.5 205.03L249.5 213.89L235.5 222.08L220.5 229.33L194.13 240.5L179.34 248.5L167.12 257.5L158.5 266.07L151.5 275.45L147.5 282.64L144.5 289.75L142.5 296.58L140.85 306.5L140.89 312.5L141.5 318.38L143.88 325.5L160.5 336.99L161.73 325.5L165.7 312.5L169.65 304.5L173.97 297.5L182 287.5L190.5 279.15L198.5 272.62L210.5 264.22L239.47 246.5L251.29 238.5L264.03 228.5L272.5 220.44L279.5 212.56L286.5 202.6L289.5 197.53L294.5 186.6L297.5 177.62L299.46 167.5L299.5 159.34Z M331.5 155.07L330.5 159.31L330.42 167.5L333.5 182.78L339.5 197.38L345.5 207.56L353.5 217.94L364.86 229.5L373.36 236.5L384.46 244.5L422.5 269.03L433.5 278L441.27 285.5L450.98 297.5L458.02 310.5L461.74 321.5L462.96 327.5L463.71 336.5L464.5 337.27L480.9 325.5L483.37 317.5L483.75 312.5L483.8 306.5L482.5 296.86L477.5 282.5L471.5 272.44L466.5 265.99L456.81 256.5L447.41 249.5L431.27 240.5L403.5 228.1L395.5 223.97L380.5 215.13L369.5 207.1L357.95 196.5L347.07 183.5L338.71 170.5L333.13 159.5Z M308.5 190.83L307.5 191.95L304.01 200.5L299.14 209.5L288.97 223.5L275.5 236.94L265.5 244.87L254.39 252.5L258.49 254.5L263.5 255.98L270.25 259.5L277.5 261.49L283.5 261.57L290.5 260.59L293.5 261.14L297.76 264.5L299.49 267.5L299.33 268.5L296.5 268.7L285.5 273.22L281.5 274.06L276.5 274.16L268.5 272.05L261.5 267.89L257.07 263.5L251.5 254.96L247.01 257.5L246.38 258.5L248.5 275.17L252.5 290.32L258.5 304.84L265.5 316.52L275.61 328.5L283.39 335.5L290.27 340.5L296.91 344.5L303.46 347.5L307.5 348.6L313.5 349.13L322.71 347.5L329.5 344.52L334.31 341.5L345.88 332.5L353.5 324.93L359.5 317.54L363.5 311.45L368.5 302.13L374.5 286.43L378.5 270.66L379.79 258.5L375.5 255.49L369.09 264.5L364.5 268.99L359.5 271.89L352.5 274.03L346.5 274.08L342.5 273.33L330.81 268.5L328.21 268.5L328.01 267.5L329.97 264.5L333.5 261.71L337.5 260.92L345.5 261.88L351.55 261.5L357.62 259.5L371.88 252.5L355.5 239.91L341.98 226.5L330.14 210.5L325.78 202.5L321.11 191.5L320.5 191.06L314.5 203.26L312.96 201.5Z M39.5 262.16L37.5 270.68L35.5 284.12L34.24 303.5L34.5 325.13L37.5 348.14L42.5 368.61L47.5 382.62L56.5 400.68L66.5 415.33L75.5 425.93L86.47 436.5L98.18 445.5L111.13 453.5L125.47 460.5L140.87 466.5L156.4 471.5L183.5 479.03L200.5 485.02L217.5 493.12L231.5 501.89L231.5 500.69L225.1 486.5L219.91 470.5L212.5 435.67L207.5 418.74L201.5 404.72L196.5 395.17L185.5 379.17L178.5 371.18L168.53 361.5L150.69 348.5L134.31 339.5L97.5 322.85L85.5 315.93L73.5 307.32L61.88 296.5L54.29 287.5L46.23 275.5Z M582.5 263.08L579.98 269.5L576.28 276.5L569.04 287.5L557.85 300.5L548.5 308.89L538.5 315.91L529.5 321.13L493.23 337.5L483.46 342.5L471.71 349.5L464.51 354.5L453.58 363.5L445.5 371.47L440.5 377.47L434.5 385.57L428.5 395.1L424.5 402.49L418.5 416.42L413.5 432.47L405.89 469.5L401.18 484.5L393.85 502.5L408.5 493.01L423.5 485.73L444.5 478.71L481.75 468.5L498.2 462.5L510.99 456.5L523.22 449.5L536.97 439.5L547.5 429.64L555.5 420.59L565.5 406.51L573.5 391.62L580.5 373.54L585.5 352.67L588.53 329.5L588.67 304.5L585.62 275.5L583.5 263.88Z M273.5 343.22L272.95 343.5L271.84 359.5L269.86 369.5L267.06 377.5L262.85 384.5L257.5 388.86L250.5 392.29L238.5 396.31L217.5 401.07L217.5 402.35L220.56 408.5L233.5 411.09L249.5 416L262.5 421.19L271.5 425.95L281.5 432.67L288.5 438.7L296.08 446.5L302.5 454.98L303.5 454.76L311.1 439.5L313.5 436.26L316.82 441.5L323.5 454.66L324.5 455.6L331.16 446.5L335.5 441.8L344.5 433.74L355.5 426.05L366.5 420.12L376.5 416.12L388.5 412.2L405.5 408.12L408.17 401.5L407.5 401.05L390.5 397.21L376.5 392.92L371.5 390.92L366.5 388.06L361.81 383.5L357.67 376.5L354.89 367.5L353.05 355.5L352.5 344.71L342.35 356.5L331.5 367.88L322.5 376.07L313.5 382.68L304.5 375.91L295.5 368.06L285.17 357.5Z M540.5 359.24L527.5 374.39L515.5 385.5L502.54 394.5L472.5 412.09L463.5 418.71L452.5 428.52L443.14 438.5L432.01 452.5L424.07 464.5L419.05 473.5L416.01 479.5L415.76 480.5L416.5 481.31L440.48 458.5L457.63 443.5L469.52 434.5L499.5 415.01L514.5 402.37L523.3 392.5L531.09 381.5L538.22 367.5L540.86 360.5Z M84.5 359.73L84.11 361.5L86.29 367.5L94.09 382.5L99.05 389.5L108.5 400.36L115.5 406.95L125.5 414.73L148.61 429.5L167.92 443.5L185.05 458.5L209.5 481.46L210.22 480.5L208.28 476.5L195.07 454.5L186.84 443.5L175.5 430.77L163.5 419.77L153.5 412.35L123.44 394.5L107.51 383.5L96.5 373.24L89.5 365.64L85.5 360.28Z M225.5 421.8L224.88 422.5L229.24 437.5L233.5 461.79L235.5 470.05L238.5 479.22L242.5 487.81L247.5 495.52L252.5 501.27L275.99 522.5L290.76 539.5L296.87 548.5L302.06 557.5L306.98 567.5L312.5 582.9L313.5 583.68L315.22 577.5L320.64 564.5L327.03 552.5L334.96 540.5L342.23 531.5L350.61 522.5L374.5 500.51L379.5 494.5L382.5 489.59L386.5 480.94L389.5 471.96L396.24 438.5L399.5 427.38L400.5 421.67L391.38 424.5L381.93 428.5L372.31 433.5L363.2 439.5L356.74 444.5L349.5 451.32L342.5 459.06L336.5 467.08L333.28 472.5L337.35 483.5L337.22 485.5L330.5 500.32L313.5 544.14L311.98 542.5L305.5 524.11L290.02 485.5L289.97 483.5L294.49 472.5L288.5 463.42L279.5 453.15L272.55 446.5L257.32 435.5L239.56 426.5Z"></path>
+</g></g>
+<path fill="#FEF3DF" fill-rule="nonzero" transform="translate(126 23) scale(.85)" d="M 0 74.023 L 0 4.004 L 22.217 4.004 C 28.988 4.004 34.351 5.485 38.306 8.447 C 42.261 11.41 44.238 15.267 44.238 20.02 C 44.238 23.991 43.115 27.441 40.869 30.371 C 38.623 33.301 35.514 35.384 31.543 36.621 L 31.543 36.816 C 36.361 37.37 40.21 39.152 43.091 42.163 C 45.972 45.174 47.412 49.089 47.412 53.906 C 47.412 59.896 45.052 64.746 40.332 68.457 C 35.612 72.168 29.655 74.023 22.461 74.023 Z M 11.572 13.33 L 11.572 33.252 L 19.092 33.252 C 23.128 33.252 26.294 32.3 28.589 30.396 C 30.884 28.491 32.031 25.798 32.031 22.314 C 32.031 16.325 28.027 13.33 20.02 13.33 Z M 11.572 42.578 L 11.572 64.746 L 21.484 64.746 C 25.814 64.746 29.159 63.745 31.519 61.743 C 33.879 59.741 35.059 56.982 35.059 53.467 C 35.059 46.208 30.029 42.578 19.971 42.578 Z M 97.51 74.023 L 86.523 74.023 L 86.523 66.211 L 86.328 66.211 C 82.878 72.201 77.816 75.195 71.143 75.195 C 66.227 75.195 62.378 73.861 59.595 71.191 C 56.812 68.522 55.42 64.99 55.42 60.596 C 55.42 51.156 60.856 45.654 71.729 44.092 L 86.572 41.992 C 86.572 34.863 83.187 31.299 76.416 31.299 C 70.459 31.299 65.088 33.35 60.303 37.451 L 60.303 27.539 C 65.576 24.414 71.663 22.852 78.564 22.852 C 91.195 22.852 97.51 29.069 97.51 41.504 Z M 86.572 49.463 L 76.074 50.928 C 72.819 51.351 70.369 52.14 68.726 53.296 C 67.082 54.451 66.26 56.478 66.26 59.375 C 66.26 61.491 67.017 63.224 68.53 64.575 C 70.044 65.926 72.07 66.602 74.609 66.602 C 78.06 66.602 80.916 65.389 83.179 62.964 C 85.441 60.539 86.572 57.487 86.572 53.809 Z M 122.705 74.023 L 111.328 74.023 L 111.328 0 L 122.705 0 Z M 175.83 74.023 L 164.844 74.023 L 164.844 66.211 L 164.648 66.211 C 161.198 72.201 156.136 75.195 149.463 75.195 C 144.548 75.195 140.698 73.861 137.915 71.191 C 135.132 68.522 133.74 64.99 133.74 60.596 C 133.74 51.156 139.176 45.654 150.049 44.092 L 164.893 41.992 C 164.893 34.863 161.507 31.299 154.736 31.299 C 148.779 31.299 143.408 33.35 138.623 37.451 L 138.623 27.539 C 143.896 24.414 149.984 22.852 156.885 22.852 C 169.515 22.852 175.83 29.069 175.83 41.504 Z M 164.893 49.463 L 154.395 50.928 C 151.139 51.351 148.69 52.14 147.046 53.296 C 145.402 54.451 144.58 56.478 144.58 59.375 C 144.58 61.491 145.337 63.224 146.851 64.575 C 148.364 65.926 150.391 66.602 152.93 66.602 C 156.38 66.602 159.237 65.389 161.499 62.964 C 163.761 60.539 164.893 57.487 164.893 53.809 Z M 234.18 74.023 L 222.852 74.023 L 222.852 45.85 C 222.852 36.507 219.548 31.836 212.939 31.836 C 209.489 31.836 206.641 33.13 204.395 35.718 C 202.148 38.306 201.025 41.569 201.025 45.508 L 201.025 74.023 L 189.648 74.023 L 189.648 24.023 L 201.025 24.023 L 201.025 32.324 L 201.221 32.324 C 204.964 26.009 210.368 22.852 217.432 22.852 C 222.868 22.852 227.018 24.618 229.883 28.149 C 232.747 31.681 234.18 36.784 234.18 43.457 Z M 283.789 71.729 C 279.785 74.04 275.049 75.195 269.58 75.195 C 262.158 75.195 256.169 72.876 251.611 68.237 C 247.054 63.599 244.775 57.585 244.775 50.195 C 244.775 41.96 247.225 35.343 252.124 30.347 C 257.023 25.35 263.574 22.852 271.777 22.852 C 276.335 22.852 280.355 23.649 283.838 25.244 L 283.838 35.791 C 280.355 33.187 276.644 31.885 272.705 31.885 C 267.92 31.885 263.997 33.504 260.938 36.743 C 257.878 39.982 256.348 44.222 256.348 49.463 C 256.348 54.639 257.788 58.724 260.669 61.719 C 263.55 64.714 267.415 66.211 272.266 66.211 C 276.335 66.211 280.176 64.762 283.789 61.865 Z M 337.354 52.1 L 303.271 52.1 C 303.402 56.722 304.826 60.286 307.544 62.793 C 310.262 65.299 313.997 66.553 318.75 66.553 C 324.089 66.553 328.988 64.958 333.447 61.768 L 333.447 70.898 C 328.89 73.763 322.868 75.195 315.381 75.195 C 308.024 75.195 302.254 72.925 298.071 68.384 C 293.888 63.843 291.797 57.454 291.797 49.219 C 291.797 41.439 294.1 35.099 298.706 30.2 C 303.312 25.301 309.033 22.852 315.869 22.852 C 322.705 22.852 327.995 25.049 331.738 29.443 C 335.482 33.838 337.354 39.941 337.354 47.754 Z M 326.416 44.092 C 326.383 40.023 325.423 36.857 323.535 34.595 C 321.647 32.332 319.043 31.201 315.723 31.201 C 312.467 31.201 309.709 32.389 307.446 34.766 C 305.184 37.142 303.792 40.251 303.271 44.092 Z M 377.148 34.814 C 375.781 33.74 373.812 33.203 371.24 33.203 C 367.887 33.203 365.088 34.717 362.842 37.744 C 360.596 40.771 359.473 44.889 359.473 50.098 L 359.473 74.023 L 348.145 74.023 L 348.145 24.023 L 359.473 24.023 L 359.473 34.326 L 359.668 34.326 C 360.775 30.811 362.476 28.068 364.771 26.099 C 367.065 24.129 369.629 23.145 372.461 23.145 C 374.512 23.145 376.074 23.454 377.148 24.072 Z"></path>
+</svg></div><button type="button" class="cap x" aria-label="Close" onClick="{{ hide }}" style="width: 46px; height: 36px; border: 0; background: transparent"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0.5 0.5l9 9M9.5 0.5l-9 9" stroke="currentColor"></path></svg></button></div>
+<div style="background: #1a1f22; padding: 20px 24px">
+<div style="color: #a3adb1">{{ cause }}</div>
+<h1 id="why" style="margin: 8px 0 0; font-size: 20px; line-height: 28px; font-weight: 600">{{ why }}</h1>
+<div id="instead" style="margin-top: 0; font-size: 20px; line-height: 28px; color: #e3b94f">{{ instead }}</div>
+<div role="img" aria-label="{{ label }}" style="position: relative; height: 100px; margin-top: 20px; font-size: 12px; line-height: 16px">
+<span style="position: absolute; top: 0; left: {{ now }}; transform: translateX(-50%); white-space: nowrap">{{ nowText }}</span>
+<span style="position: absolute; top: 20px; left: 0; right: 0; height: 36px; border-radius: 12px; background: #121618"></span>
+<sc-for list="{{ zones }}" as="z" hint-placeholder-count="2"><span style="position: absolute; top: {{ z.top }}; height: {{ z.height }}; line-height: {{ z.height }}; left: {{ z.left }}; width: {{ z.width }}; background: {{ z.bg }}; color: {{ z.color }}; border-radius: {{ z.radius }}; box-sizing: border-box; padding: 0 {{ z.pad }}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ z.text }}</span></sc-for>
+<span style="position: absolute; top: 17px; height: 48px; left: {{ now }}; margin-left: -1px; width: 2px; background: #ecefef"></span>
+<sc-for list="{{ ticks }}" as="t" hint-placeholder-count="24"><span style="position: absolute; top: 62px; left: {{ t.left }}; width: 1px; height: {{ t.height }}; background: {{ t.color }}"></span></sc-for>
+<sc-for list="{{ hours }}" as="h" hint-placeholder-count="4"><span style="position: absolute; top: 83px; left: {{ h.left }}; transform: {{ h.shift }}; color: #a3adb1; font-variant-numeric: tabular-nums">{{ h.text }}</span></sc-for>
+</div>
+<div style="margin-top: 20px; display: flex; align-items: center; justify-content: space-between">
+<div><div style="font-weight: 600">{{ unlocks }}</div><div style="font-size: 12px; line-height: 16px; color: #a3adb1">{{ rest }}</div></div>
+<button type="button" class="main" onClick="{{ hide }}" style="height: 32px; padding: 0 20px; border: 0; border-radius: 4px; background: #e3b94f; color: #14181a; font-weight: 600">Close</button>
+</div>
+</div>
+</section>
+</sc-if>
+</div>
+<div style="flex: none; height: 48px; display: flex; align-items: center; justify-content: center; gap: 4px; position: relative; background: #1c2226; font-size: 12px; line-height: 16px">
+<sc-for list="{{ blanks }}" as="x" hint-placeholder-count="4"><span style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center"><span style="width: 24px; height: 24px; border-radius: 5px; background: #4a5960"></span></span></sc-for>
+<span style="position: absolute; right: 16px; top: 8px; text-align: right">{{ clock }}<br>{{ date }}</span>
+</div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scene":{"editor":"enum","options":["schedule","limit","end"],"default":"schedule"},"$preview":{"width":1200,"height":660}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { shown: true };
+  }
+  renderVals() {
+    const at = (h, m = 0) => h + m / 60, game = (text, a, b) => ({ text, a, b });
+    const s = {
+      schedule: { from: 17.5, to: 22, now: at(17, 50), date: '14 Jan 2027', cause: 'Steam closed, outside schedule', why: 'You set this schedule with a clear head. Trust it.', instead: 'Go for a ten-minute walk.',
+        open: [18.5, 21.5], openText: '18:30 – 21:30', games: [], unlocks: 'Steam unlocks 18:30', rest: '3 h left today' },
+      limit: { from: 13.5, to: 20.5, now: at(17, 50), date: '16 Jan 2027', cause: 'Steam closed, daily limit reached', why: 'Enough for today, just as planned.', instead: 'Stretch for five minutes.',
+        open: [14, 17.5], openText: '', blocked: 'Blocked', games: [game('Factorio', at(14, 10), at(15, 40)), game('Hades II', 16, 17.5)], unlocks: 'Steam unlocks tomorrow 14:00', rest: 'Played today 3 h' },
+      end: { from: 18.25, to: 21.75, now: 21.5, date: '14 Jan 2027', cause: 'Steam closed, time\'s up', why: 'Session over, right on schedule.', instead: 'Turn off your monitor and stand up.',
+        open: [18.5, 21.5], openText: '', games: [game('Stardew Valley', at(18, 40), at(19, 15)), game('Hades II', at(19, 25), 21.5)], unlocks: 'Steam unlocks tomorrow 18:30', rest: 'Played today 2 h 40 min' },
+    }[this.props.scene ?? 'schedule'];
+    const pct = (x) => (x / (s.to - s.from) * 100).toFixed(3) + '%', pos = (t) => pct(t - s.from);
+    const clock = (t) => { const m = Math.round(t * 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+    const zone = (a, b, text, bg, color, inside) => ({ left: pos(a), width: pct(b - a), text, bg, color, radius: inside ? '7px' : '12px', top: inside ? '24px' : '20px', height: inside ? '28px' : '36px', pad: inside ? '6px' : '12px' });
+    const tens = [], first = Math.ceil(s.from * 6 - 1e-6), last = Math.floor(s.to * 6 + 1e-6);
+    for (let i = first; i <= last; i++) tens.push(i);
+    const { shown } = this.state;
+    return {
+      shown, hidden: !shown, hide: () => this.setState({ shown: false }), show: () => this.setState({ shown: true }),
+      cause: s.cause, why: s.why, instead: s.instead, unlocks: s.unlocks, rest: s.rest, date: s.date, clock: clock(s.now), blanks: [1, 2, 3, 4],
+      now: pos(s.now), nowText: 'Now ' + clock(s.now),
+      label: 'Now ' + clock(s.now) + '. ' + s.unlocks + '. ' + s.games.map((g) => g.text + ' ' + clock(g.a) + ' to ' + clock(g.b)).join(', '),
+      zones: [zone(s.open[0], s.open[1], s.openText, '#40371f', '#ecefef'), ...s.games.map((g) => zone(g.a, g.b, g.text, '#e3b94f', '#14181a', true)), ...(s.blocked ? [zone(s.now, s.to, s.blocked, 'rgba(0,0,0,0)', '#a3adb1')] : [])],
+      ticks: tens.map((i) => ({ left: pos(i / 6), height: i % 6 ? '6px' : '16px', color: i % 6 ? '#59656b' : '#a3adb1' })),
+      hours: tens.filter((i) => i % 6 === 0).map((i) => ({ left: pos(i / 6), text: clock(i / 6), shift: i / 6 === s.to ? 'translateX(-100%)' : 'translateX(-50%)' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

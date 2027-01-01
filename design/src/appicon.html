@@ -1,0 +1,27 @@
+<div style="width: 100%; height: 660px; box-sizing: border-box; display: flex; flex-direction: column; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 12px; line-height: 16px; background: #1a1f22; color: #ecefef">
+<sc-for list="{{ themes }}" as="t" hint-placeholder-count="2">
+<div style="flex: none; height: 216px; display: flex; flex-direction: column; background: {{ t.desk }}">
+<div style="flex: 1; display: flex; align-items: flex-start; gap: 20px; padding: 24px 28px">
+<div style="width: 76px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: {{ t.ink }}"><img src="{{ t.icon }}" alt="Balancer shortcut" width="48" height="48"><span>Balancer</span></div>
+<sc-for list="{{ files }}" as="f" hint-placeholder-count="2"><div style="width: 76px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: {{ t.ink }}"><span style="width: 48px; height: 48px; border-radius: 8px; background: {{ t.blank }}"></span><span>{{ f }}</span></div></sc-for>
+<span style="margin-left: auto; color: {{ t.ink }}">{{ t.name }}</span>
+</div>
+<div style="flex: none; position: relative; height: 48px; display: flex; align-items: center; justify-content: center; gap: 4px; background: {{ t.bar }}; color: {{ t.ink }}">
+<sc-for list="{{ left }}" as="x" hint-placeholder-count="3"><span style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center"><span style="width: 24px; height: 24px; border-radius: 5px; background: {{ t.blank }}"></span></span></sc-for>
+<span style="position: relative; width: 40px; height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; background: {{ t.active }}"><img src="{{ t.icon }}" alt="Balancer on the taskbar" width="24" height="24"><span style="position: absolute; left: 12px; bottom: 0; width: 16px; height: 3px; border-radius: 2px; background: {{ t.mark }}"></span></span>
+<sc-for list="{{ right }}" as="x" hint-placeholder-count="2"><span style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center"><span style="width: 24px; height: 24px; border-radius: 5px; background: {{ t.blank }}"></span></span></sc-for>
+<div style="position: absolute; right: 16px; top: 0; height: 48px; display: flex; align-items: center; gap: 12px"><span style="text-align: right">20:20<br>14 Jan 2027</span></div>
+</div>
+</div>
+</sc-for>
+<div style="flex: 1; display: flex">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 28px; background: {{ g.bg }}; color: {{ g.ink }}">
+<div style="font-size: 14px; line-height: 20px; font-weight: 600">{{ g.name }}</div>
+<div style="display: flex; align-items: flex-end; gap: 24px">
+<sc-for list="{{ sizes }}" as="s" hint-placeholder-count="6"><div style="min-width: 40px; display: flex; flex-direction: column; align-items: center; gap: 8px"><img src="{{ g.src }}" alt="" width="{{ s }}" height="{{ s }}"><span style="font-variant-numeric: tabular-nums">{{ s }}</span></div></sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</div>

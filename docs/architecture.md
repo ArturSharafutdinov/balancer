@@ -125,6 +125,7 @@ tests/Balancer.Data.Tests     tests for the database
 tests/Balancer.Agent.Tests    tests for the agent
 tests/Balancer.App.Tests      tests for the interface
 build/                        scripts that publish the agent, build the installer and test it
+design/                       mockups of the interface and their sources
 messages/                     neutral message packs (planned)
 docs/                         documentation
 .github/workflows/            CI and release pipelines

@@ -1,0 +1,17 @@
+<div class="bl" style="position: relative; width: 100%; height: 660px; overflow: hidden; background: #8fb0b5; color: #ecefef; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 20px">
+<svg viewBox="0 0 1200 660" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><circle cx="820" cy="210" r="64" fill="#f3e3bd"></circle><path d="M0 400L190 250L330 360L520 190L720 380L880 290L1200 420V660H0z" fill="#6b8d95"></path><path d="M0 480L240 380L460 470L700 400L940 480L1200 400V660H0z" fill="#44656d"></path><path d="M0 570L300 500L620 560L900 510L1200 570V660H0z" fill="#25414a"></path></svg>
+<div style="position: absolute; left: 24px; bottom: 20px; display: flex; align-items: center; gap: 12px"><span>Full-screen game</span><sc-if value="{{ hidden }}" hint-placeholder-val="{{ false }}"><button type="button" class="quiet" onClick="{{ show }}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 4px; background: #293034">Show warning again</button></sc-if></div>
+<sc-if value="{{ shown }}" hint-placeholder-val="{{ true }}">
+<section role="status" aria-label="Warning" style="position: absolute; top: 24px; right: 24px; width: 256px; box-sizing: border-box; padding: 12px 16px 16px; border: 1px solid #30383c; border-radius: 8px; background: #1a1f22; box-shadow: 0 8px 24px rgba(0,0,0,.45)">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<div style="white-space: nowrap"><span style="font-family: Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif; font-size: 32px; line-height: 40px">{{ left }}</span><span style="margin-left: 6px">min left</span></div>
+<img src="__EMBLEM__" alt="Balancer" width="28" height="28">
+</div>
+<div style="margin-top: 4px; color: #e3b94f">Quit before time runs out.</div>
+<div style="margin-top: 16px; display: flex; gap: 8px">
+<sc-if value="{{ extend }}" hint-placeholder-val="{{ true }}"><button type="button" class="main" onClick="{{ extend }}" style="flex: 2; height: 32px; padding: 0; border: 0; border-radius: 4px; background: #e3b94f; color: #14181a; font-weight: 600">Extend 30 min</button></sc-if>
+<button type="button" class="quiet" onClick="{{ hide }}" style="flex: 1; height: 32px; padding: 0; border: 0; border-radius: 4px; background: #293034">Hide</button>
+</div>
+</section>
+</sc-if>
+</div>

@@ -1,0 +1,46 @@
+<h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 400">Schedule</h1>
+<p style="margin: 4px 0 0; color: #a3adb1">Games run only during these hours. Drag to add or resize.</p>
+
+<section aria-label="Week" style="flex: none; margin-top: 20px">
+<div aria-hidden="true" style="position: relative; height: 20px; margin-left: 76px; font-size: 12px; line-height: 16px; color: #a3adb1; font-variant-numeric: tabular-nums">
+<sc-for list="{{ hours }}" as="h" hint-placeholder-count="8"><span style="position: absolute; left: {{ h.left }}; transform: translateX(-50%)">{{ h.text }}</span></sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+<div style="display: flex; align-items: center; height: 40px">
+<span style="width: 76px; flex: none; color: {{ d.color }}; font-weight: {{ d.weight }}">{{ d.name }}</span>
+<div class="track" onPointerDown="{{ d.down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}" style="position: relative; flex: 1; height: 40px; border-radius: 12px; background: #121618; cursor: crosshair; touch-action: none; user-select: none">
+<sc-for list="{{ hours }}" as="h" hint-placeholder-count="8"><span style="position: absolute; top: 0; height: 40px; left: {{ h.left }}; width: 1px; background: {{ h.line }}"></span></sc-for>
+<sc-for list="{{ d.windows }}" as="w" hint-placeholder-count="1">
+<button type="button" class="win" aria-label="{{ w.label }}" aria-pressed="{{ w.on }}" onFocus="{{ w.pick }}" onKeyDown="{{ w.key }}" style="position: absolute; top: 0; height: 40px; left: {{ w.left }}; width: {{ w.width }}; box-sizing: border-box; padding: 0; border: 2px solid {{ w.line }}; border-radius: 12px; background: {{ w.bg }}; color: #ecefef; cursor: grab; overflow: hidden; white-space: nowrap; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; touch-action: none">
+<span class="grip" style="position: absolute; left: 0; top: 0; width: 12px; height: 36px; cursor: ew-resize"><span style="position: absolute; left: 4px; top: 10px; width: 3px; height: 16px; border-radius: 2px; background: {{ w.grip }}"></span></span>
+<span>{{ w.text }}</span>
+<span class="grip" style="position: absolute; right: 0; top: 0; width: 12px; height: 36px; cursor: ew-resize"><span style="position: absolute; right: 4px; top: 10px; width: 3px; height: 16px; border-radius: 2px; background: {{ w.grip }}"></span></span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<div style="flex: 1; min-height: 64px; margin-top: 20px; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px">
+<sc-if value="{{ picked }}" hint-placeholder-val="{{ false }}">
+<div style="flex: none; display: flex; align-items: center; gap: 8px; height: 40px">
+<span style="margin-right: 4px; font-weight: 600">{{ pick.day }}</span>
+<input aria-label="From" value="{{ pick.from }}" onChange="{{ pick.typeFrom }}" onBlur="{{ pick.commit }}" onKeyDown="{{ pick.enter }}" style="width: 60px; height: 32px; box-sizing: border-box; border: 1px solid #59656b; border-radius: 6px; background: #121618; color: #ecefef; font: inherit; text-align: center; font-variant-numeric: tabular-nums">
+<span style="color: #a3adb1">–</span>
+<input aria-label="To" value="{{ pick.to }}" onChange="{{ pick.typeTo }}" onBlur="{{ pick.commit }}" onKeyDown="{{ pick.enter }}" style="width: 60px; height: 32px; box-sizing: border-box; border: 1px solid #59656b; border-radius: 6px; background: #121618; color: #ecefef; font: inherit; text-align: center; font-variant-numeric: tabular-nums">
+<button type="button" class="quiet" onClick="{{ pick.remove }}" style="height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: #262d31">Remove</button>
+</div>
+</sc-if>
+<sc-if value="{{ bar }}" hint-placeholder-val="{{ false }}">
+<div aria-live="polite" style="flex: 0 1 auto; margin-left: auto; display: flex; align-items: center; min-height: 40px">
+<div style="text-align: right"><div style="font-weight: 600">{{ bar.title }}</div><div style="color: #a3adb1">{{ bar.note }}</div></div>
+<div style="flex: none; display: flex; gap: 8px">
+<sc-if value="{{ bar.undo }}" hint-placeholder-val="{{ true }}"><button type="button" class="quiet" onClick="{{ bar.undo }}" style="margin-left: 20px; height: 36px; padding: 0 16px; border: 0; border-radius: 6px; background: #262d31">{{ bar.undoText }}</button></sc-if>
+<sc-if value="{{ bar.save }}" hint-placeholder-val="{{ true }}"><button type="button" class="main" onClick="{{ bar.save }}" style="height: 36px; padding: 0 20px; border: 0; border-radius: 6px; background: #e3b94f; color: #14181a; font-weight: 600">Save</button></sc-if>
+</div>
+</div>
+</sc-if>
+</div>

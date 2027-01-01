@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overview while a game is running</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#e3b94f}a:hover{color:#f0cd72}
+.bl button{font:inherit;color:inherit}
+.bl button:focus-visible{outline:2px solid #ecefef;outline-offset:-2px}
+.bl .cap:hover{background:#262d31}
+.bl .cap.x:hover{background:#c42b1c;color:#fff}
+.bl .nav:hover{background:#1f262a}
+.bl .main:hover{background:#efc963}
+.bl .ses{border-collapse:separate;border-spacing:0}
+.bl .scroll{scrollbar-width:thin;scrollbar-color:#4a555b transparent}
+</style>
+</helmet>
+<div class="bl" style="width: 100%; min-width: 1040px; height: 100vh; min-height: 620px; box-sizing: border-box; display: flex; flex-direction: column; background: #121618; color: #ecefef; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 20px">
+
+<div style="flex: none; height: 40px; display: flex; align-items: center">
+<div style="width: 80px; flex: none; display: flex; justify-content: center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7.5l15-3" stroke="#ecefef" stroke-width="2" stroke-linecap="round"></path><path d="M9 6.9l4.5 9.6h-9z" fill="#e3b94f"></path></svg></div>
+<div style="flex: 1; font-size: 12px; line-height: 16px; color: #a3adb1">Balancer</div>
+<button type="button" class="cap" aria-label="Minimize" style="width: 46px; height: 40px; border: 0; background: transparent"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5.5h10" stroke="currentColor"></path></svg></button>
+<button type="button" class="cap" aria-label="Maximize" style="width: 46px; height: 40px; border: 0; background: transparent"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor"></rect></svg></button>
+<button type="button" class="cap x" aria-label="Close" style="width: 46px; height: 40px; border: 0; background: transparent"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0.5 0.5l9 9M9.5 0.5l-9 9" stroke="currentColor"></path></svg></button>
+</div>
+
+<div style="flex: 1; min-height: 0; display: flex">
+<nav aria-label="Sections" style="width: 80px; flex: none; box-sizing: border-box; padding: 4px 4px 8px; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+<button type="button" class="nav" aria-current="{{ n.current }}" style="position: relative; height: 60px; margin-top: {{ n.push }}; border: 0; border-radius: 4px; padding: 0; background: {{ n.bg }}; color: {{ n.color }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; line-height: 16px">
+<span style="position: absolute; left: 0; top: 18px; width: 3px; height: 24px; border-radius: 2px; background: {{ n.bar }}"></span>
+<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="{{ n.icon }}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span>{{ n.label }}</span>
+</button>
+</sc-for>
+</nav>
+
+<main style="flex: 1; min-width: 0; box-sizing: border-box; background: #1a1f22; border-radius: 8px 0 0 0; padding: 28px 36px 0; display: flex; flex-direction: column">
+
+<div style="flex: none; min-height: 92px; display: flex; justify-content: space-between; gap: 40px">
+<h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 400">
+<sc-if value="{{ rules }}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 12px; font-family: Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif; font-size: 52px; line-height: 56px; white-space: nowrap"><sc-for list="{{ big }}" as="b" hint-placeholder-count="2"><span>{{ b.n }}<span style="font-size: 20px; margin-left: 4px; color: #a3adb1">{{ b.u }}</span></span></sc-for></span></sc-if>
+<span style="display: block; font-size: 20px; line-height: 28px">{{ caption }}</span>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 4px; font-size: 14px; line-height: 20px; color: #a3adb1">Games aren't blocked, only play time is recorded</span></sc-if>
+</h1>
+<sc-if value="{{ rules }}" hint-placeholder-val="{{ true }}">
+<dl style="margin: 0; flex: none; display: flex">
+<sc-for list="{{ stats }}" as="s" hint-placeholder-count="3">
+<div style="width: 140px; padding: 2px 0 2px 20px; border-left: 1px solid #30383c">
+<dt style="font-size: 12px; line-height: 16px; color: #a3adb1">{{ s.name }}</dt>
+<dd style="margin: 4px 0 0"><span style="display: block; font-family: Bahnschrift, 'DIN Alternate', 'Segoe UI', sans-serif; font-size: 20px; line-height: 24px">{{ s.value }}</span>
+<span style="display: block; margin-top: 8px; width: 112px; height: 4px; border-radius: 2px; background: {{ s.track }}"><span style="display: block; width: {{ s.fill }}; height: 4px; border-radius: 2px; background: #e3b94f"></span></span>
+<span style="display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: #a3adb1">{{ s.of }}</span></dd>
+</div>
+</sc-for>
+</dl>
+</sc-if>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><button type="button" class="main" style="flex: none; align-self: flex-start; height: 40px; padding: 0 20px; border: 0; border-radius: 4px; background: #e3b94f; color: #14181a; font-weight: 600">Set schedule</button></sc-if>
+</div>
+
+<section aria-label="Today" style="flex: none; margin-top: 32px">
+<div role="img" aria-label="{{ rulerLabel }}" style="position: relative; height: 112px; font-size: 12px; line-height: 16px">
+<sc-for list="{{ marks }}" as="m" hint-placeholder-count="3"><span style="position: absolute; top: 0; left: {{ m.left }}; transform: {{ m.shift }}; white-space: nowrap; color: {{ m.color }}">{{ m.text }}</span></sc-for>
+<span style="position: absolute; top: 22px; left: 0; right: 0; height: 44px; border-radius: 12px; background: #121618"></span>
+<sc-for list="{{ zones }}" as="z" hint-placeholder-count="3"><span title="{{ z.tip }}" style="position: absolute; top: {{ z.top }}; height: {{ z.height }}; line-height: {{ z.height }}; left: {{ z.left }}; width: {{ z.width }}; background: {{ z.bg }}; color: {{ z.color }}; border-radius: {{ z.radius }}; box-sizing: border-box; padding: 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ z.text }}</span></sc-for>
+<sc-for list="{{ marks }}" as="m" hint-placeholder-count="3"><span style="position: absolute; top: 18px; height: {{ m.height }}; left: {{ m.left }}; margin-left: {{ m.nudge }}; width: {{ m.width }}; background: {{ m.line }}"></span></sc-for>
+<sc-for list="{{ ticks }}" as="t" hint-placeholder-count="28"><span style="position: absolute; top: 72px; left: {{ t.left }}; width: 1px; height: {{ t.height }}; background: {{ t.color }}"></span></sc-for>
+<sc-for list="{{ hours }}" as="h" hint-placeholder-count="5"><span style="position: absolute; top: 94px; left: {{ h.left }}; transform: {{ h.shift }}; color: #a3adb1; font-variant-numeric: tabular-nums">{{ h.text }}</span></sc-for>
+</div>
+</section>
+
+<section aria-labelledby="sessions" style="flex: 1; min-height: 0; margin-top: 36px; display: flex; flex-direction: column">
+<h2 id="sessions" style="flex: none; margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 600">Recent sessions</h2>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; max-width: 600px; color: #a3adb1">No sessions yet. Start a Steam game to see it here.</p></sc-if>
+<sc-if value="{{ rules }}" hint-placeholder-val="{{ true }}">
+<div class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 16px">
+<table class="ses" style="width: 100%; table-layout: fixed; text-align: left">
+<thead><tr>
+<th scope="col" style="width: 40%; padding: 4px 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; color: #a3adb1">Game</th>
+<th scope="col" style="width: 22%; padding: 4px 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; color: #a3adb1">Started</th>
+<th scope="col" style="width: 20%; padding: 4px 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; color: #a3adb1">Played</th>
+<th scope="col" style="width: 18%; padding: 4px 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; color: #a3adb1">Ended by</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+<tr>
+<th scope="row" style="height: 39px; padding: 0; font-weight: 400; border-top: 1px solid #293034">{{ r.game }}</th>
+<td style="height: 39px; padding: 0; border-top: 1px solid #293034; font-variant-numeric: tabular-nums">{{ r.when }}</td>
+<td style="height: 39px; padding: 0; border-top: 1px solid #293034; font-variant-numeric: tabular-nums">{{ r.played }}</td>
+<td style="height: 39px; padding: 0; border-top: 1px solid #293034; color: {{ r.endColor }}">{{ r.end }}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scene":{"editor":"enum","options":["playing","closed","empty"],"default":"playing"},"$preview":{"width":1200,"height":660}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const scene = this.props.scene ?? 'playing';
+    const playing = scene === 'playing', empty = scene === 'empty', closed = scene === 'closed';
+    const NO = 'rgba(0,0,0,0)';
+    const OPEN = 18.5, CLOSE = 21.5, FROM = 17.5, TO = 22;
+    const at = (h, m) => h + m / 60;
+    const pos = (t) => ((t - FROM) / (TO - FROM) * 100).toFixed(3) + '%';
+    const wide = (a, b) => ((b - a) / (TO - FROM) * 100).toFixed(3) + '%';
+    const clock = (t) => { const m = Math.round(t * 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+    const dur = (m) => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') + ' min' : '') : m + ' min');
+
+    const icons = {
+      Overview: 'M10 3a7 7 0 1 0 0 14a7 7 0 0 0 0-14M10 6v4l2.5 2',
+      Statistics: 'M4 16v-5M8 16V5M12 16V8M16 16v-3',
+      Schedule: 'M4 5h12v11H4zM4 8.5h12M7 3v3M13 3v3',
+      Rules: 'M10 2.5l6.5 2.3v4.7c0 3.9-2.6 6.6-6.5 8c-3.9-1.4-6.5-4.1-6.5-8V4.8zM7.2 9.9l2 2l3.6-3.8',
+      Settings: 'M2.5 4.5h8.5M15 4.5h2.5M11 4.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M2.5 10h2.5M9 10h8.5M5 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0M2.5 15.5h8.5M15 15.5h2.5M11 15.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+    };
+    const nav = Object.keys(icons).map((label, i) => ({
+      label, icon: icons[label], current: i === 0 ? 'page' : 'false',
+      bg: i === 0 ? '#1f262a' : NO, color: i === 0 ? '#ecefef' : '#a3adb1',
+      bar: i === 0 ? '#e3b94f' : NO, push: label === 'Settings' ? 'auto' : '0',
+    }));
+
+    const now = playing ? at(20, 20) : at(17, 50);
+    const today = playing ? [
+      { game: 'Stardew Valley', a: at(18, 40), m: 35 },
+      { game: 'Hades II', a: at(19, 25), m: 55, live: true },
+    ] : [];
+    const end = (s) => s.a + s.m / 60;
+    const mark = (t, text, side, strong) => ({
+      left: pos(t), text, color: strong ? '#ecefef' : '#a3adb1', line: strong ? '#ecefef' : NO,
+      width: strong ? '2px' : '1px', nudge: strong ? '-1px' : '0', height: strong ? '58px' : '48px',
+      shift: side === 'left' ? 'translateX(-100%)' : side === 'mid' ? 'translateX(-50%)' : 'none',
+    });
+    const WARN = CLOSE - 1 / 6;
+    const marks = [mark(now, 'Now ' + clock(now), 'mid', true)];
+    if (closed) marks.push(mark(OPEN, 'Steam unlocks 18:30', 'right'));
+    if (playing) marks.push({ ...mark(WARN, 'Warning 21:20', 'left'), line: '#a3adb1' });
+    if (!empty) marks.push(mark(CLOSE, 'Steam closes 21:30', 'right'));
+    const zone = (a, b, text, bg, color, radius, tip) => ({ left: pos(a), width: wide(a, b), text, bg, color, radius: radius ?? '0', tip: tip ?? text, top: tip ? '27px' : '22px', height: tip ? '34px' : '44px' });
+    const zones = empty ? [] : [
+      zone(FROM, OPEN, playing ? 'Blocked' : '', NO, '#a3adb1'),
+      zone(OPEN, CLOSE, playing ? '' : 'Allowed', '#40371f', '#ecefef', '12px'),
+      ...today.map((s) => zone(s.a, end(s), s.game, '#e3b94f', '#14181a', s.live ? '7px 0 0 7px' : '7px',
+        s.game + ', ' + clock(s.a) + ' to ' + (s.live ? 'now' : clock(end(s))) + ', ' + dur(s.m))),
+      ...(playing ? [zone(now, WARN, 'Allowed', NO, '#ecefef')] : []),
+      zone(CLOSE, TO, 'Blocked', NO, '#a3adb1'),
+    ];
+    const ticks = Array.from({ length: 28 }, (_, i) => { const t = FROM + i / 6, full = (i + 3) % 6 === 0; return { left: pos(t), height: full ? '16px' : '6px', color: full ? '#a3adb1' : '#59656b' }; });
+
+    const list = [
+      { day: 'Today', start: '19:25', game: 'Hades II', m: 55, end: 'Playing', today: true, live: true },
+      { day: 'Today', start: '18:40', game: 'Stardew Valley', m: 35, end: 'You', today: true },
+      { day: 'Wed', start: '20:05', game: 'Stardew Valley', m: 40, end: 'You' },
+      { day: 'Wed', start: '18:45', game: 'Factorio', m: 70, end: 'You' },
+      { day: 'Mon', start: '19:00', game: 'Hades II', m: 150, end: 'Schedule' },
+      { day: 'Sun', start: '16:20', game: 'Factorio', m: 180, end: 'Daily limit' },
+      { day: 'Sat', start: '14:40', game: 'Hades II', m: 85, end: 'You' },
+    ].filter((s) => playing || !s.today).slice(0, 5);
+    const rows = list.map((s) => ({
+      when: s.day + ', ' + s.start, game: s.game, played: dur(s.m), end: s.end,
+      endColor: s.live ? '#e3b94f' : s.end === 'You' ? '#ecefef' : '#a3adb1',
+    }));
+
+    const hours = [18, 19, 20, 21, 22].map((t) => ({ left: pos(t), text: clock(t), shift: t === TO ? 'translateX(-100%)' : 'translateX(-50%)' }));
+
+    const TRACK = '#343d42';
+    return {
+      nav, rows, hours, marks, zones, ticks, empty, rules: !empty,
+      rulerLabel: playing ? 'Allowed today: 18:30 to 21:30. Stardew Valley 18:40 to 19:15, Hades II since 19:25. Now 20:20, warning 21:20.'
+        : empty ? 'No schedule. Now 17:50.' : 'Allowed today: 18:30 to 21:30. Now 17:50.',
+      big: playing ? [{ n: '1', u: 'h' }, { n: '10', u: 'min' }] : [{ n: '40', u: 'min' }],
+      caption: playing ? 'left today' : empty ? 'No schedule yet' : 'until games unlock',
+      stats: [
+        { name: 'Played today', value: playing ? '1 h 30 min' : '0 min', of: 'of 3 h', fill: playing ? '50%' : '0%', track: TRACK },
+        { name: 'This week', value: playing ? '5 h 50 min' : '4 h 20 min', of: 'of 12 h', fill: playing ? '48.6%' : '36.1%', track: TRACK },
+        { name: 'Extensions', value: '1 left', of: '30 min each', fill: '0%', track: NO },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

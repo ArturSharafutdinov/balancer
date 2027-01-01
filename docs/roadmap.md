@@ -35,7 +35,7 @@ A console program that prints Steam and game events. It does not close anything.
 
 ## Stage 3. Interface
 
-- [x] Screen mockups
+- [x] [Screen mockups](../design/README.md)
 - [x] App shell, English and Russian with a switch in Settings
 - [ ] Schedule, rules, messages
 - [ ] Overview and statistics

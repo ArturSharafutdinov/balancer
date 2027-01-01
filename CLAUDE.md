@@ -15,6 +15,11 @@ Balancer is a Windows app that limits and tracks gaming time. Before working, re
 - Tests and documentation go into the same commit as the behaviour they describe. Record decisions in `docs/decisions.md`.
 - The repository is public. Keep the owner's goals, profile, messages and statistics in `personal/`, which git ignores.
 
+## Design
+
+- The approved mockups are in [design](design/README.md). Look at the screen there before changing the interface.
+- When a feature changes a window, change its mockup too: edit `design/src`, rebuild, update the canvas and commit the result.
+
 ## Engineering rules
 
 - The agent does not poll when idle. Justify any new periodic timer in `docs/architecture.md`.

@@ -119,7 +119,9 @@ End reasons: `User` (the user stopped on their own), `Schedule`, `DailyLimit`, `
 
 Rules are stored as versions, so past statistics can be compared with the limit that applied at the time.
 
-**Checked with a real game** on 2027-01-01 with S.T.A.L.K.E.R. 2 in full screen, a limit of 45 seconds and an extension of 15 seconds. The card appeared on time, a click extended the session and left the game active, the game closed by itself within 4 seconds after the deadline, and the window followed. The next start of the game was recorded as an attempt and opened the window about 9 seconds after the request, when the game showed its own window. The game did not react to `WM_CLOSE` while it was loading and was terminated. Steam was left out of this check, so closing the real Steam client is still open, see risk 9.
+**Checked with a real game** on 2027-01-01 with S.T.A.L.K.E.R. 2 in full screen, a limit of 45 seconds and an extension of 15 seconds. The card appeared on time, a click extended the session and left the game active, the game closed by itself within 4 seconds after the deadline, and the window followed. The next start of the game was recorded as an attempt and opened the window about 9 seconds after the request, when the game showed its own window. The game did not react to `WM_CLOSE` while it was loading and was terminated.
+
+**Checked with the real Steam client** on the same day, with the published agent and rules that allow no time at all. A running client closed about 4 seconds after the rules were saved. A client started during blocked time was recorded as an attempt and closed about 2 seconds after its start. Both times `-shutdown` was enough, nothing was terminated. Afterwards Steam started and signed in as usual. Not checked: a client that is downloading or updating itself.
 
 ### Messages
 
@@ -248,4 +250,4 @@ Before it replaces files, the installer stops the agent with `--stop`. It also s
 | 6 | Can a sign-in task that restarts on failure be created without administrator rights? Not checked: the installer uses the `Run` registry key | — |
 | 7 | How do antivirus software and SmartScreen react? | Code signing before publication |
 | 8 | Bypassing the rules by changing the clock | Comparison with a monotonic clock, stage 4 |
-| 9 | Does the real Steam client react to `-shutdown`, also while it is starting? | It is terminated after the waiting time |
+| 9 | Does the real Steam client react to `-shutdown`, also while it is starting? | **Answered:** yes, within 2 to 4 seconds, see [Enforcement](#enforcement). Open for a client that is updating itself: it is terminated after the waiting time |

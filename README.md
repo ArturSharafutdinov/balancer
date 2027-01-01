@@ -28,7 +28,7 @@ for the impulse to pass.
 | | Feature | Status |
 |---|---|---|
 | 🎮 | Record game sessions without polling | Works |
-| 📅 | Allow Steam and games only during the hours you choose | Needs testing, no settings window yet |
+| 📅 | Allow Steam and games only during the hours you choose | Works, no settings window yet |
 | ⏳ | Daily and weekly limits | Works, no settings window yet |
 | 🔔 | Warn 10 minutes before the end, then close the game | Works |
 | ➕ | A limited number of session extensions | Works |

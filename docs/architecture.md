@@ -39,11 +39,17 @@ The agent waits in a single `MsgWaitForMultipleObjectsEx` loop. There is no peri
 
 **Crashes.** A Steam client that crashes may leave its values in the registry. The agent therefore ignores them unless the stored PID belongs to a running `steam.exe`, and it also waits on that process.
 
-**Idle cost of the prototype,** measured on 2027-01-01 next to a running Steam client without a game: no wake-ups and no measurable CPU time in 30 seconds, 9.3 MB working set, 2.9 MB private memory, 1.5 MB executable. SQLite is not included yet.
+**Idle cost of the prototype,** measured on 2027-01-01 next to a running Steam client without a game: no wake-ups and no measurable CPU time in 30 seconds, 9.3 MB working set, 2.9 MB private memory, 1.5 MB executable. With SQLite and session recording: no CPU time in 30 seconds, 11.7 MB working set, 3.5 MB private memory, 2.6 MB executable and a 2.0 MB SQLite library.
 
 **Game processes.** The agent uses the AppID to find `appmanifest_<id>.acf` and reads `installdir` and `name` from it. It then takes one snapshot of the process list and selects the processes whose path is inside the game folder. All libraries are listed in `steamapps\libraryfolders.vdf`.
 
-**Time.** Durations are measured with `QueryUnbiasedInterruptTime`, which is not affected by clock changes and does not include sleep. While a game is running, the agent saves the current session every 5 minutes. This is the only periodic timer.
+**Time.** Durations are measured with `QueryUnbiasedInterruptTime`, which is not affected by clock changes and does not include sleep. While a game is running, the agent saves the current session every 5 minutes. This is the only periodic timer. Windows may delay it by 30 seconds to combine it with other wake-ups.
+
+**Sessions.** A session consists of segments, periods without sleep or clock changes. On every save the agent compares how far the wall clock and the sleep-free clock have moved. If they differ by more than 2 seconds, it starts a new segment. It also saves right before sleep, right after waking up and after a clock change, so no special cases are needed. Segments make it possible to divide play time between days correctly even if the computer slept during the game or the start of the day is changed later.
+
+**Restarts.** If the agent stops during a game, the session stays unfinished in the database. When the agent starts again, it continues the session if the same game process is still running. The sleep-free clock also covers the time without the agent. Otherwise the session ends at its last save with the reason `Unknown`. Signing out or shutting down during a game ends the session with the reason `User`.
+
+**Agent commands.** `Balancer.Agent.exe` without arguments runs in the background, and a second copy exits at once. `--stop` asks the running agent to stop and waits for it. `--probe` opens a console that prints what the agent sees and records nothing. Starts, stops and errors are written to `agent.log` in the data folder, without names of games.
 
 ## Rules
 
@@ -68,14 +74,17 @@ Data is stored in `%LOCALAPPDATA%\Balancer\`. For development, the `BALANCER_DAT
 | Table | Contents |
 |---|---|
 | `games` | Source (Steam or exe), AppID or path, name |
-| `sessions` | Game, start and end in UTC, time zone offset, duration, foreground time, end reason |
+| `sessions` | Game, start and last save in UTC, time zone offset, sleep-free clock at the last save, duration, foreground time, end reason (empty while the game is running) |
+| `session_segments` | Session, number, start in UTC, duration |
 | `block_events` | Time, what was launched, block reason, message shown |
 | `extensions` | Time, session, minutes |
 | `rule_sets` | Version of the rules as JSON, time created, time effective, time cancelled |
 | `messages` | Pack, language, situation type, reason, activity, enabled |
 | `settings` | Everything else |
 
-End reasons: `user` (the user stopped on their own), `schedule`, `daily_limit`, `weekly_limit`, `crash_or_unknown`. If the game is closed after the warning but before the deadline, the reason is `user`.
+`games`, `sessions` and `session_segments` exist, the other tables are planned. `Balancer.Data` contains the only code that works with the database. The schema version is in `PRAGMA user_version`, and each new version is a new migration step.
+
+End reasons: `User` (the user stopped on their own), `Schedule`, `DailyLimit`, `WeeklyLimit`, `Unknown` (Steam crashed or the agent was not running). If the game is closed after the warning but before the deadline, the reason is `User`.
 
 Rules are stored as versions, so past statistics can be compared with the limit that applied at the time.
 
@@ -108,9 +117,11 @@ All texts are in `src/Balancer.App/Localization/Strings.resx` (English) and `Str
 
 ```
 src/Balancer.Core             rules, models, VDF parsing; no Windows dependencies
+src/Balancer.Data             SQLite database, shared by the agent and the interface
 src/Balancer.Agent            background process
 src/Balancer.App              WPF interface: settings, warning and block windows
 tests/Balancer.Core.Tests     tests for Core
+tests/Balancer.Data.Tests     tests for the database
 tests/Balancer.Agent.Tests    tests for the agent
 tests/Balancer.App.Tests      tests for the interface
 build/                        publish script for the agent
@@ -161,7 +172,7 @@ As of 2027-01-01, the development machine has SDK 11.0.101, runtime 10.0.16, MSV
 | 2 | Do old values stay in the registry after Steam crashes? | Check the PID and the process start time |
 | 3 | Is the warning visible on top of a full-screen game, can its buttons be clicked while the game controls the cursor, and does the game stay open after a click? | A sound; the buttons are used from the game's menu or pause screen |
 | 4 | Can a game that runs as administrator be closed? Probably not | The service from stage 4 |
-| 5 | How much memory does the agent use together with SQLite? | The system `winsqlite3.dll` |
+| 5 | How much memory does the agent use together with SQLite? **Answered:** 11.7 MB, see [Tracking](#tracking) | The system `winsqlite3.dll` |
 | 6 | Can a sign-in task that restarts on failure be created without administrator rights? | The `Run` registry key |
 | 7 | How do antivirus software and SmartScreen react? | Code signing before publication |
 | 8 | Bypassing the rules by changing the clock | Comparison with a monotonic clock, stage 4 |

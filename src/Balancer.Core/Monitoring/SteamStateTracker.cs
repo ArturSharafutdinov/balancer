@@ -29,7 +29,7 @@ public sealed class SteamStateTracker
 
         if (gameChanged && previous.RunningAppId != 0)
         {
-            events.Add(new SteamEvent.GameStopped(previous.RunningAppId));
+            events.Add(new SteamEvent.GameStopped(previous.RunningAppId, clientChanged));
         }
 
         if (clientChanged && previous.ClientProcessId != 0)

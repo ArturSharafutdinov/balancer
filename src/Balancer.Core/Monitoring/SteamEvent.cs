@@ -13,5 +13,7 @@ public abstract record SteamEvent
 
     public sealed record GameStarted(uint AppId) : SteamEvent;
 
-    public sealed record GameStopped(uint AppId) : SteamEvent;
+    /// <param name="AppId">The game.</param>
+    /// <param name="ClientLost">True if the Steam client disappeared together with the game.</param>
+    public sealed record GameStopped(uint AppId, bool ClientLost = false) : SteamEvent;
 }

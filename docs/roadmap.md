@@ -17,9 +17,10 @@ A console program that prints Steam and game events. It does not close anything.
 
 ## Stage 1. Time tracking
 
-- [ ] `Core`: session models
-- [ ] `Agent`: sessions, SQLite, autostart, crash recovery
-- [ ] Tests: midnight, sleep, clock changes
+- [x] `Core`: session models
+- [x] `Agent`: sessions, SQLite, crash recovery
+- [ ] One installer with everything inside, autostart
+- [x] Tests: midnight, sleep, clock changes
 
 **Done when** the agent has run unattended for a week and its times match Steam to within a couple of minutes.
 

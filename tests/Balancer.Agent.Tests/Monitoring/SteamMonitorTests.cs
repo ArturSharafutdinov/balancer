@@ -41,7 +41,7 @@ public sealed class SteamMonitorTests : IDisposable
             // The crash leaves the registry untouched: only the process handle tells.
             _clientAlive = false;
             _clientExit.Set();
-            Assert.Equal(new SteamEvent.GameStopped(440), Next());
+            Assert.Equal(new SteamEvent.GameStopped(440, ClientLost: true), Next());
             Assert.Equal(new SteamEvent.ClientStopped(10), Next());
             Assert.Empty(_events);
         }

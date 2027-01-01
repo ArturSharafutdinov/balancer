@@ -51,7 +51,7 @@ public sealed class SteamStateTrackerTests
         _tracker.Update(new SteamSnapshot(10, 440));
 
         Assert.Equal(
-            [new SteamEvent.GameStopped(440), new SteamEvent.ClientStopped(10)],
+            [new SteamEvent.GameStopped(440, ClientLost: true), new SteamEvent.ClientStopped(10)],
             _tracker.Update(new SteamSnapshot(0, 440)));
         Assert.Equal(SteamSnapshot.Stopped, _tracker.Current);
     }
@@ -63,7 +63,7 @@ public sealed class SteamStateTrackerTests
 
         Assert.Equal(
             [
-                new SteamEvent.GameStopped(440),
+                new SteamEvent.GameStopped(440, ClientLost: true),
                 new SteamEvent.ClientStopped(10),
                 new SteamEvent.ClientStarted(20),
                 new SteamEvent.GameStarted(440),

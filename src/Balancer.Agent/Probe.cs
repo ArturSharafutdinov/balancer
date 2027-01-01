@@ -3,6 +3,8 @@ using Balancer.Agent.Monitoring;
 using Balancer.Core.Monitoring;
 using Balancer.Core.Steam;
 using Microsoft.Win32;
+using Windows.Win32;
+using Windows.Win32.System.Console;
 
 namespace Balancer.Agent;
 
@@ -14,6 +16,25 @@ internal sealed class Probe(EventLoop loop, SteamLibraryCatalog catalog, TextWri
 {
     private uint _runningAppId;
     private int _reportedProcessId;
+
+    /// <summary>Opens a console window, unless the output is redirected to a file.</summary>
+    public static int RunInConsole()
+    {
+        bool isRedirected = !PInvoke.GetStdHandle(STD_HANDLE.STD_OUTPUT_HANDLE).IsNull;
+        if (!isRedirected)
+        {
+            PInvoke.AllocConsole();
+        }
+
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        int result = Run(Console.Out);
+        if (!isRedirected && result != 0)
+        {
+            Console.ReadKey(intercept: true);
+        }
+
+        return result;
+    }
 
     public static int Run(TextWriter output)
     {

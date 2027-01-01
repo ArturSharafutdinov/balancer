@@ -3,10 +3,12 @@
     <Project Path="src/Balancer.Agent/Balancer.Agent.csproj" />
     <Project Path="src/Balancer.App/Balancer.App.csproj" />
     <Project Path="src/Balancer.Core/Balancer.Core.csproj" />
+    <Project Path="src/Balancer.Data/Balancer.Data.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Balancer.Agent.Tests/Balancer.Agent.Tests.csproj" />
     <Project Path="tests/Balancer.App.Tests/Balancer.App.Tests.csproj" />
     <Project Path="tests/Balancer.Core.Tests/Balancer.Core.Tests.csproj" />
+    <Project Path="tests/Balancer.Data.Tests/Balancer.Data.Tests.csproj" />
   </Folder>
 </Solution>

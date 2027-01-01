@@ -14,8 +14,8 @@ Play when you planned to, stop when you meant to, and see where the hours go.
 </div>
 
 > [!NOTE]
-> Balancer is in early development. There is nothing to install yet: the repository contains a prototype
-> that detects Steam and its games, and the first windows of the interface. Screenshots will appear here together with the interface.
+> Balancer is in early development. There is nothing to install yet: the repository contains
+> a background agent that records game sessions, and the first windows of the interface. Screenshots will appear here together with the interface.
 
 ## Why
 
@@ -27,7 +27,7 @@ for the impulse to pass.
 
 | | Feature | Status |
 |---|---|---|
-| 🎮 | Detect Steam and its games without polling | Prototype |
+| 🎮 | Record game sessions without polling | Works, needs testing |
 | 📅 | Allow Steam and games only during the hours you choose | Planned |
 | ⏳ | Daily and weekly limits | Planned |
 | 🔔 | Warn 10 minutes before the end, then close the game | Planned |
@@ -62,10 +62,10 @@ dotnet test
 ./build/publish-agent.ps1
 ```
 
-Run the prototype, then start and close a Steam game. It only prints what it sees and closes nothing:
+To see what the agent sees, run it with `--probe`, then start and close a Steam game. It records and closes nothing:
 
 ```powershell
-./artifacts/agent/Balancer.Agent.exe
+./artifacts/agent/Balancer.Agent.exe --probe
 ```
 
 The interface is at an early stage. These commands open it, and the warning and block windows with sample data:

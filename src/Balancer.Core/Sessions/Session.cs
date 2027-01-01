@@ -1,0 +1,53 @@
+namespace Balancer.Core.Sessions;
+
+public enum GameSource
+{
+    Steam,
+    Executable,
+}
+
+/// <summary>A game as the statistics know it.</summary>
+/// <param name="Source">Where the game comes from.</param>
+/// <param name="SourceId">The Steam application ID or the path of the executable.</param>
+/// <param name="Name">The display name, or null if it is not known.</param>
+public sealed record Game(GameSource Source, string SourceId, string? Name)
+{
+    public bool IsSameAs(Game other) => other is not null && Source == other.Source && SourceId == other.SourceId;
+}
+
+/// <summary>Why a session ended.</summary>
+public enum SessionEndReason
+{
+    /// <summary>The user closed the game.</summary>
+    User,
+    Schedule,
+    DailyLimit,
+    WeeklyLimit,
+
+    /// <summary>The agent was not running or Steam crashed, so nobody saw how the game was closed.</summary>
+    Unknown,
+}
+
+/// <summary>A moment on two clocks.</summary>
+/// <param name="Wall">The date and time. The user, Windows and time servers can change it.</param>
+/// <param name="Awake">Time since Windows started, without sleep. It only moves forward, so durations are measured with it.</param>
+public readonly record struct Moment(DateTimeOffset Wall, TimeSpan Awake);
+
+/// <summary>Play time without interruptions: inside a segment the computer did not sleep and the clock was not changed.</summary>
+public sealed record PlaySegment(DateTimeOffset Start, TimeSpan Duration)
+{
+    public DateTimeOffset End => Start + Duration;
+}
+
+/// <summary>One run of a game.</summary>
+/// <param name="Game">The game.</param>
+/// <param name="Segments">Play time in order. There is always at least one segment.</param>
+/// <param name="Foreground">How long the game window was active.</param>
+/// <param name="LastSeen">When the session was last updated. For a finished session this is the end.</param>
+/// <param name="EndReason">Why the session ended, or null while the game is running.</param>
+public sealed record Session(Game Game, IReadOnlyList<PlaySegment> Segments, TimeSpan Foreground, Moment LastSeen, SessionEndReason? EndReason)
+{
+    public DateTimeOffset Start => Segments[0].Start;
+
+    public TimeSpan Duration => Segments.Aggregate(TimeSpan.Zero, (sum, segment) => sum + segment.Duration);
+}

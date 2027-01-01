@@ -82,7 +82,7 @@ A session ends at whichever comes first: the end of the interval, the end of the
 **[A]** Required:
 
 - time per game, number of sessions, average session;
-- **share of sessions the user ended on their own**: the main measure of the ability to stop. It is the number of sessions with the end reason `user` divided by all sessions except `crash_or_unknown`;
+- **share of sessions the user ended on their own**: the main measure of the ability to stop. It is the number of sessions with the end reason `User` divided by all sessions except `Unknown`;
 - attractive charts. The first version has one chart, time played per day, for this week or the last 30 days. Pointing at a day shows its date and time played.
 
 **[P]** Additional:

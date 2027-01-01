@@ -19,7 +19,7 @@ Steam / game ──Windows events──► Agent ──writes──► SQLite
                                  App ◄───reads───────┘
 ```
 
-**Single-writer rule:** only the agent writes to the database. `App` reads it directly and sends changes as commands over a named pipe. This means the delay on loosening the rules cannot be bypassed from the interface, and in stage 4 the rules can move to the service without reworking `App`.
+**Single-writer rule:** only the agent writes to the database. `App` reads it directly and sends changes as commands over a named pipe. This means the delay on loosening the rules cannot be bypassed from the interface, and in stage 4 the rules can move to the service without reworking `App`. The one thing `App` stores itself is `app.json` with settings of the interface that do not affect the rules, such as the language.
 
 ## Tracking
 
@@ -57,7 +57,9 @@ extension:  extended_until = deadline + M minutes, if a game is running and exte
 
 **Closing a game:** `WM_CLOSE` to the game's windows → 30 seconds → `TerminateProcess`. **Closing Steam:** `steam.exe -shutdown` → wait → `TerminateProcess`.
 
-**Warning over a game:** the card is a topmost window with `WS_EX_NOACTIVATE`. It is shown with `SW_SHOWNOACTIVATE` and answers `WM_MOUSEACTIVATE` with `MA_NOACTIVATE`, so a click on its buttons leaves the game active and the game is not minimized.
+**Warning over a game:** the card is a topmost window with `WS_EX_NOACTIVATE`. It is shown with `SW_SHOWNOACTIVATE` and answers `WM_MOUSEACTIVATE` with `MA_NOACTIVATE`, so a click on its buttons leaves the game active and the game is not minimized. The card updates the number with a timer that fires once a minute, only while the card is open and only in `App`.
+
+Checked on 2027-01-01 with real mouse clicks over a borderless full-screen test window: the window stayed active when the card appeared and after both buttons, and it kept receiving key presses. Real games still have to be checked, see risk 3. A debug build shows the card in about 0.65 seconds and uses 53 MB of private memory while the card is open.
 
 ## Data
 
@@ -98,14 +100,19 @@ Rules are stored as versions, so past statistics can be compared with the limit 
 
 `trigger` values: `outside_schedule`, `limit_reached`, `session_end`.
 
+## Interface texts
+
+All texts are in `src/Balancer.App/Localization/Strings.resx` (English) and `Strings.<language>.resx`. Bindings made with `{l:Text Key}` update when the language changes, so no restart is needed. To add a language, translate the file and add a line to `Language.All`. A test checks that every translation has the same texts and placeholders as English.
+
 ## Repository structure
 
 ```
 src/Balancer.Core             rules, models, VDF parsing; no Windows dependencies
 src/Balancer.Agent            background process
-src/Balancer.App              WPF interface (planned)
+src/Balancer.App              WPF interface: settings, warning and block windows
 tests/Balancer.Core.Tests     tests for Core
 tests/Balancer.Agent.Tests    tests for the agent
+tests/Balancer.App.Tests      tests for the interface
 build/                        publish script for the agent
 messages/                     neutral message packs (planned)
 docs/                         documentation

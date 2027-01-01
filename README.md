@@ -15,7 +15,7 @@ Play when you planned to, stop when you meant to, and see where the hours go.
 
 > [!NOTE]
 > Balancer is in early development. There is nothing to install yet: the repository contains a prototype
-> that detects Steam and its games. Screenshots will appear here together with the interface.
+> that detects Steam and its games, and the first windows of the interface. Screenshots will appear here together with the interface.
 
 ## Why
 
@@ -67,6 +67,16 @@ Run the prototype, then start and close a Steam game. It only prints what it see
 ```powershell
 ./artifacts/agent/Balancer.Agent.exe
 ```
+
+The interface is at an early stage. These commands open it, and the warning and block windows with sample data:
+
+```powershell
+dotnet run --project src/Balancer.App
+dotnet run --project src/Balancer.App -- --popup warning
+dotnet run --project src/Balancer.App -- --popup schedule
+```
+
+Other sample windows are `limit` and `time-up`.
 
 ## License
 

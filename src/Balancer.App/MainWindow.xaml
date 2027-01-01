@@ -1,0 +1,52 @@
+<Window x:Class="Balancer.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:Balancer.App.Controls"
+        xmlns:l="clr-namespace:Balancer.App.Localization"
+        Style="{StaticResource AppWindow}" Title="Balancer" Width="1200" Height="660" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="36" ResizeBorderThickness="4" GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False" />
+  </WindowChrome.WindowChrome>
+  <Grid x:Name="Root">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="40" />
+      <RowDefinition />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="80" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+
+    <c:TitleBar Grid.ColumnSpan="2" />
+
+    <!-- Each section gets its place here together with its page. -->
+    <Border Grid.Row="1" Width="72" Height="60" Margin="4,0,4,8" VerticalAlignment="Bottom" Background="{StaticResource SelectedBrush}" CornerRadius="4">
+      <Grid>
+        <Border Width="3" Height="24" HorizontalAlignment="Left" Background="{StaticResource AccentBrush}" CornerRadius="1.5" />
+        <StackPanel VerticalAlignment="Center">
+          <Path Width="20" Height="20" Stroke="{StaticResource TextBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                Data="M2.5 4.5h8.5M15 4.5h2.5M11 4.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M2.5 10h2.5M9 10h8.5M5 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0M2.5 15.5h8.5M15 15.5h2.5M11 15.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0" />
+          <TextBlock Style="{StaticResource NoteText}" Foreground="{StaticResource TextBrush}" Margin="0,4,0,0" HorizontalAlignment="Center" Text="{l:Text Section_Settings}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource ContentBrush}" CornerRadius="8,0,0,0" Padding="36,28,36,0">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource TitleText}" Margin="0,0,0,16" Text="{l:Text Section_Settings}" AutomationProperties.HeadingLevel="Level1" />
+        <Border DockPanel.Dock="Top" Height="65" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1">
+          <DockPanel>
+            <ComboBox DockPanel.Dock="Right" Width="144" VerticalAlignment="Center" ItemsSource="{Binding Languages}" DisplayMemberPath="Name"
+                      SelectedItem="{Binding SelectedLanguage}" AutomationProperties.Name="{l:Text Settings_Language}" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Style="{StaticResource BodyText}" Text="{l:Text Settings_Language}" />
+              <TextBlock Style="{StaticResource NoteText}" Text="{l:Text Settings_LanguageNote}" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <TextBlock x:Name="VersionText" DockPanel.Dock="Bottom" Style="{StaticResource NoteText}" Margin="0,0,0,28" VerticalAlignment="Bottom" />
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

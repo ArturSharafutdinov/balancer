@@ -1,0 +1,10 @@
+GetForegroundWindow
+GetWindowLong
+SetWindowLong
+GetMonitorInfo
+MonitorFromWindow
+SetWindowPos
+DwmSetWindowAttribute
+WM_MOUSEACTIVATE
+MA_NOACTIVATE
+WINDOW_EX_STYLE

@@ -27,7 +27,7 @@ A console program that prints Steam and game events. It does not close anything.
 
 - [ ] `Core`: schedule, limits, extensions, delayed loosening, all with tests
 - [ ] `Agent`: warning, closing the game and Steam, named pipe
-- [ ] Block and warning windows
+- [x] Block and warning windows, with sample data until the agent opens them
 - [ ] Personal message pack
 
 **Done when** all scenarios from sections 3–6 of the [requirements](requirements.md) work with a real game. Until the interface exists, rules are set in a file.
@@ -35,7 +35,7 @@ A console program that prints Steam and game events. It does not close anything.
 ## Stage 3. Interface
 
 - [x] Screen mockups
-- [ ] App shell, English and Russian with a switch in Settings
+- [x] App shell, English and Russian with a switch in Settings
 - [ ] Schedule, rules, messages
 - [ ] Overview and statistics
 - [ ] Light and dark themes

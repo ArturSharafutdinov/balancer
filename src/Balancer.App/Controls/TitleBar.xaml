@@ -1,0 +1,15 @@
+<UserControl x:Class="Balancer.App.Controls.TitleBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Balancer.App.Localization"
+             Focusable="False">
+  <DockPanel Background="Transparent">
+    <Button x:Name="CloseButton" DockPanel.Dock="Right" Style="{StaticResource CloseCaptionButton}" Height="Auto"
+            Tag="{StaticResource CloseGlyph}" Click="OnClose" AutomationProperties.Name="{l:Text App_Close}" />
+    <Button x:Name="MaximizeButton" DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Height="Auto"
+            Tag="{StaticResource MaximizeGlyph}" Click="OnMaximize" AutomationProperties.Name="{l:Text App_Maximize}" />
+    <Button x:Name="MinimizeButton" DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" Height="Auto"
+            Tag="{StaticResource MinimizeGlyph}" Click="OnMinimize" AutomationProperties.Name="{l:Text App_Minimize}" />
+    <Image x:Name="Logo" Source="{StaticResource Logo}" Height="28" Margin="26,0,0,0" HorizontalAlignment="Left" AutomationProperties.Name="Balancer" />
+  </DockPanel>
+</UserControl>

@@ -51,6 +51,7 @@ The technical decisions were proposed by Claude, and the project owner did not o
 | 2027-01-02 | The first setup without waiting is possible only for 24 hours after the very first rules | Owner's choice: an unused page could otherwise turn off autostart at once months later | No time limit |
 | 2027-01-02 | Launches shorter than a minute do not count as sessions in Statistics | Owner's choice: nobody has played, but they would lower the average and raise the share of sessions the user ended | Counting every launch |
 | 2027-01-02 | Changes of messages are saved at once, every language has its own messages, and deleting can be undone | Technical choice: messages do not affect the rules, and a neutral message in another language is not the same message | A Save button, one set of messages for all languages |
+| 2027-01-02 | A message does not come back until half of the others in its set have been shown | Owner's choice: the same text soon stops working | A random message every time |
 
 ## Open questions
 

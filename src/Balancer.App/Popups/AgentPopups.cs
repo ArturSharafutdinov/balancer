@@ -41,8 +41,10 @@ internal static class AgentPopups
     /// <param name="now">The current time.</param>
     /// <param name="zone">The time zone of the schedule.</param>
     /// <param name="databasePath">The database of the agent.</param>
+    /// <param name="recent">The messages shown before. The new one is added to them.</param>
     /// <param name="random">Chooses the message.</param>
-    public static BlockedContent CreateContent(BlockReason reason, string? program, DateTimeOffset now, TimeZoneInfo zone, string databasePath, Random random)
+    public static BlockedContent CreateContent(
+        BlockReason reason, string? program, DateTimeOffset now, TimeZoneInfo zone, string databasePath, RecentMessages recent, Random random)
     {
         RuleSet rules = new();
         IReadOnlyList<Session> sessions = [];
@@ -55,7 +57,7 @@ internal static class AgentPopups
                 sessions = new SessionStore(database).FindBetween(RuleEngine.WeekStart(rules, now, zone), now.AddDays(1));
             }
 
-            messages = [.. MessageLibrary.Read(database, ToSet(reason), Localizer.Current.Language).Where(message => message.IsEnabled)];
+            messages = MessageLibrary.Read(database, ToSet(reason), Localizer.Current.Language);
         }
 
         // The agent has just closed the game, so an extension is over even if its last second still lasts.
@@ -64,11 +66,16 @@ internal static class AgentPopups
         // Time left is of no use if nothing opens before the day ends.
         TimeSpan? left = state.LeftToday > TimeSpan.Zero && day.UnlocksAt is not null ? state.LeftToday : null;
         // The user can turn off all messages. The window then shows only when playing is possible again.
-        Message message = messages.Count > 0 ? messages[random.Next(messages.Count)] : new Message("", "");
+        Message? message = MessageRotation.Pick(messages, recent.Read(ToSet(reason)), random);
+        if (message is not null)
+        {
+            recent.Add(ToSet(reason), message);
+        }
+
         return new BlockedContent(
             reason,
-            message.Reason,
-            message.Activity,
+            message?.Reason ?? "",
+            message?.Activity ?? "",
             TimelineContent.Create(day, sessions, now, zone) with { IsBlockedAfterNow = day.IsLimitReached },
             state.UnlocksAt is { } unlocksAt ? TimeZoneInfo.ConvertTime(unlocksAt, zone).DateTime : null,
             left,
@@ -77,7 +84,7 @@ internal static class AgentPopups
     }
 
     public static Window CreateClosed(BlockReason reason, string? program) => new BlockedWindow(new BlockedViewModel(
-        CreateContent(reason, program, DateTimeOffset.Now, TimeZoneInfo.Local, DataFolder.Database, Random.Shared)));
+        CreateContent(reason, program, DateTimeOffset.Now, TimeZoneInfo.Local, DataFolder.Database, new RecentMessages(DataFolder.RecentMessages), Random.Shared)));
 
     private static SessionLimit? ToLimit(AgentReply? reply) =>
         reply?.Deadline is { } deadline ? new SessionLimit(deadline, reply.ExtensionsLeft, reply.ExtensionLength) : null;

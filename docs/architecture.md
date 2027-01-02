@@ -19,7 +19,7 @@ Steam / game ──Windows events──► Agent ──writes──► SQLite
                                  App ◄───reads───────┘
 ```
 
-**Single-writer rule:** only the agent writes to the database. `App` reads it directly and sends changes as commands over a named pipe. This means the delay on loosening the rules cannot be bypassed from the interface, and in stage 4 the rules can move to the service without reworking `App`. The one thing `App` stores itself is `app.json` with settings of the interface that do not affect the rules, such as the language.
+**Single-writer rule:** only the agent writes to the database. `App` reads it directly and sends changes as commands over a named pipe. This means the delay on loosening the rules cannot be bypassed from the interface, and in stage 4 the rules can move to the service without reworking `App`. `App` itself stores only two files that do not affect the rules: `app.json` with settings of the interface, such as the language, and `recent-messages.json` with the messages shown last.
 
 ## Tracking
 
@@ -131,7 +131,7 @@ Rules are stored as versions, so past statistics can be compared with the limit 
 The app comes with neutral messages in `src/Balancer.App/Messages/<language>/<set>.txt`. The format is the one for imported files: two lines for each message, the reason and the activity, and an empty line between messages. The sets are `OutsideSchedule`, `LimitReached` and `EndOfSession`.
 
 - **Storage.** Until the user changes a set, it has the neutral messages and is not in the database. The first change saves the whole set, and from then on an update of the app does not change it. Every language has its own sets, so after a switch of the language the messages of that language are shown.
-- **Block window.** It shows a random message from those that are on. If there are none, it shows only the cause, the timeline and the time.
+- **Block window.** It shows a random message from those that are on, except for the ones shown last: `MessageRotation` leaves out half of the set. If there are none, it shows only the cause, the timeline and the time.
 - **Messages page.** It opens from Settings. There is no Save button: a switch, a deletion and an import are sent to the agent at once, and a text when its editor closes. The changes of a set wait for each other, and the page shows only what the agent has saved. If that fails, the editor stays open or the switch returns. Messages are not rules, so nothing waits 24 hours.
 - **Unsaved text.** If a message is open and its text has changed, the window asks about it before closing, as it does for the rules.
 - **Undo.** Deleting and importing can be undone until the next change.

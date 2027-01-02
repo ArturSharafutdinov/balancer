@@ -18,4 +18,7 @@ public static class DataFolder
     }
 
     public static string Database => System.IO.Path.Combine(Path, DatabaseFile);
+
+    /// <summary>The messages that the block window has shown lately. The interface writes this file.</summary>
+    public static string RecentMessages => System.IO.Path.Combine(Path, "recent-messages.json");
 }

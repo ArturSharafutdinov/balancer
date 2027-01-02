@@ -1,6 +1,7 @@
 using System.IO;
 using System.IO.Pipes;
 using System.Text.Json;
+using Balancer.App.Messages;
 using Balancer.App.Popups;
 using Balancer.Core.Commands;
 using Balancer.Core.Messages;
@@ -24,6 +25,8 @@ public sealed class AgentPopupTests : IDisposable
     private readonly string _folder = Directory.CreateTempSubdirectory("balancer-tests-").FullName;
 
     private string DatabasePath => Path.Combine(_folder, "balancer.db");
+
+    private string RecentPath => Path.Combine(_folder, "recent-messages.json");
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
@@ -145,6 +148,31 @@ public sealed class AgentPopupTests : IDisposable
         });
     }
 
+    [Fact]
+    public void Message_IsNotRepeatedByNextWindow()
+    {
+        Save(s_evenings);
+        SaveMessages(new Message("One", ""), new Message("Two", ""));
+
+        string[] shown = [.. Enumerable.Range(0, 4).Select(_ => Create(BlockReason.DailyLimit, At(14, 21)).Why)];
+        Assert.Equal(2, shown.Take(2).Distinct().Count());
+        Assert.Equal(shown[..2], shown[2..]);
+        // Another set has its own order, and a damaged file is not a reason to show no window.
+        Assert.NotEmpty(Create(BlockReason.Schedule, At(14, 21)).Why);
+        File.WriteAllText(RecentPath, "nonsense");
+        Assert.Contains(Create(BlockReason.DailyLimit, At(14, 21)).Why, shown);
+        Assert.Single(new RecentMessages(RecentPath).Read(MessageSet.LimitReached));
+    }
+
+    [Fact]
+    public void Message_IsShownEvenIfItCannotBeRemembered()
+    {
+        Save(s_evenings);
+        Directory.CreateDirectory(RecentPath);
+
+        Assert.NotEmpty(Create(BlockReason.Schedule, At(14, 21)).Why);
+    }
+
     private void SaveMessages(params Message[] messages)
     {
         using SqliteConnection database = Database.OpenForWriting(DatabasePath);
@@ -178,7 +206,8 @@ public sealed class AgentPopupTests : IDisposable
         }
     }
 
-    private BlockedContent Create(BlockReason reason, DateTimeOffset now) => AgentPopups.CreateContent(reason, null, now, s_zone, DatabasePath, new Random(1));
+    private BlockedContent Create(BlockReason reason, DateTimeOffset now) => AgentPopups.CreateContent(
+        reason, null, now, s_zone, DatabasePath, new RecentMessages(RecentPath), new Random(1));
 
     private static Session Played(string name, DateTimeOffset start, int minutes)
     {

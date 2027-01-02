@@ -481,7 +481,7 @@ public sealed class MessagesTests : IDisposable
         Assert.Equal(MessagePack.Load(MessageSet.OutsideSchedule, Localizer.Current.Language), page.Selected.Items.Select(item => item.Saved));
     });
 
-    private MessagesViewModel Create() => new(_agent.Messages, new FileDialogs(() => null, () => _import, _ => _export));
+    private MessagesViewModel Create() => new(_agent.Messages, FakeAgent.NoDialogs with { PickMessages = () => _import, PickExport = _ => _export });
 
     private Message[]? Stored(MessageSet set = MessageSet.OutsideSchedule)
     {

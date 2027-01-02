@@ -26,9 +26,10 @@ public sealed class MainViewModel
         _rules = rules;
         Schedule = new ScheduleViewModel(rules);
         Rules = new RulesViewModel(rules, dialogs.PickProgram);
-        Settings = new SettingsViewModel(preferencesPath, rules);
+        Settings = new SettingsViewModel(preferencesPath, rules, dialogs);
         Messages = new MessagesViewModel(messages, dialogs);
         rules.Changed += (_, _) => UpdateHistory();
+        Settings.Data.Restored += (_, _) => Messages.Load();
         rules.Load();
     }
 
@@ -45,7 +46,7 @@ public sealed class MainViewModel
     public MessagesViewModel Messages { get; }
 
     /// <summary>A command was sent, and the agent has not answered yet.</summary>
-    public bool IsBusy => Pages.Any(page => page.IsBusy);
+    public bool IsBusy => Settings.Data.IsBusy || Pages.Any(page => page.IsBusy);
 
     /// <summary>The pages with changes that are not saved, in the order of the menu.</summary>
     public IReadOnlyList<IEditablePage> Unsaved => [.. Pages.Where(page => page.HasChanges)];
@@ -53,7 +54,7 @@ public sealed class MainViewModel
     private IEditablePage[] Pages => [Schedule, Rules, Settings, Messages];
 
     /// <summary>Waits until the agent has answered every command.</summary>
-    public Task FinishCommandsAsync() => Task.WhenAll(Pages.Select(page => page.LastCommand));
+    public Task FinishCommandsAsync() => Task.WhenAll([Settings.Data.LastCommand, .. Pages.Select(page => page.LastCommand)]);
 
     /// <summary>Saves the changes of all pages. Stops at the first page that could not be saved.</summary>
     public async Task SaveAllAsync()
@@ -94,6 +95,7 @@ public sealed class MainViewModel
         Schedule.Refresh();
         Rules.Refresh();
         Settings.Refresh();
+        Settings.Data.Refresh();
         Messages.Refresh();
     }
 }

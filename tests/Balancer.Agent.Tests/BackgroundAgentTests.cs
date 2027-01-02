@@ -2,6 +2,7 @@ using System.IO.Pipes;
 using Balancer.Core.Commands;
 using Balancer.Core.Messages;
 using Balancer.Core.Rules;
+using Balancer.Core.Sessions;
 using Balancer.Data;
 using Microsoft.Data.Sqlite;
 
@@ -111,6 +112,46 @@ public sealed class BackgroundAgentTests : IDisposable
         await agent;
         using SqliteConnection database = Database.OpenForReading(_steam.Settings.DatabasePath)!;
         Assert.Equal(list.Messages, new MessageStore(database).Find(MessageSet.LimitReached, "ru"));
+    }
+
+    [Fact]
+    public async Task A_restored_backup_brings_back_everything_but_looser_rules_wait()
+    {
+        string backup = Path.Combine(Path.GetDirectoryName(_steam.Settings.Folder)!, "old.balancer");
+        DateTimeOffset start = DateTimeOffset.Now.AddDays(-20);
+        RuleSet loose = new() { DailyLimit = TimeSpan.FromHours(3), WeeklyLimit = TimeSpan.FromHours(5) };
+        RuleSet strict = new() { DailyLimit = TimeSpan.FromHours(1), WeeklyLimit = TimeSpan.FromHours(9) };
+        CreateBackup(backup, loose, start);
+        byte[] before = await File.ReadAllBytesAsync(backup, TestContext.Current.CancellationToken);
+        Task<int> agent = Start();
+        await _steam.Client.SendAsync(new AgentRequest(AgentCommand.Save, new RuleSet(), strict));
+
+        Assert.Null((await _steam.Client.SendAsync(new AgentRequest(AgentCommand.Restore, Path: backup)))!.Problem);
+        Assert.NotNull((await _steam.Client.SendAsync(new AgentRequest(AgentCommand.Restore)))!.Problem);
+        Assert.NotNull((await _steam.Client.SendAsync(new AgentRequest(AgentCommand.Restore, Path: _steam.Settings.DatabasePath)))!.Problem);
+
+        new BackgroundAgent(_steam.Settings).Stop();
+        await agent;
+        using SqliteConnection database = Database.OpenForReading(_steam.Settings.DatabasePath)!;
+        RuleBook book = new RuleStore(database).Load();
+        // The whole change waits if any part of it is looser.
+        Assert.Equal((strict.DailyLimit, strict.WeeklyLimit), (book.Current!.DailyLimit, book.Current.WeeklyLimit));
+        Assert.Equal((loose.DailyLimit, loose.WeeklyLimit), (book.Planned!.DailyLimit, book.Planned.WeeklyLimit));
+        Assert.Equal("Restored", Assert.Single(new MessageStore(database).Find(MessageSet.EndOfSession, "en")!).Reason);
+        Assert.Equal("Old game", Assert.Single(new SessionStore(database).FindLatest(5)).Game.Name);
+        Assert.Equal(before, await File.ReadAllBytesAsync(backup, TestContext.Current.CancellationToken));
+        Assert.Empty(Directory.GetFiles(_steam.Settings.Folder, "restore*"));
+    }
+
+    private static void CreateBackup(string path, RuleSet rules, DateTimeOffset start)
+    {
+        string source = path + ".db";
+        using SqliteConnection database = Database.OpenForWriting(source);
+        new RuleStore(database).Save(new RuleBook(rules, []), start);
+        new MessageStore(database).Save(new MessageList("en", MessageSet.EndOfSession, [new Message("Restored", "")]));
+        new SessionStore(database).Add(new Session(
+            new Game(GameSource.Steam, "7", "Old game"), [new PlaySegment(start, TimeSpan.FromHours(1))], TimeSpan.Zero, new Moment(start.AddHours(1), TimeSpan.FromDays(1)), SessionEndReason.User));
+        BackupFile.Create(database, path, start.AddHours(2));
     }
 
     [Fact]

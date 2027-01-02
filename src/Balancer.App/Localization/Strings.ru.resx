@@ -609,4 +609,82 @@
   <data name="Messages_NotSaved" xml:space="preserve">
     <value>Не сохранено. {0}</value>
   </data>
+  <data name="Settings_Backup" xml:space="preserve">
+    <value>Резервная копия</value>
+  </data>
+  <data name="Settings_BackupNote" xml:space="preserve">
+    <value>Расписание, правила, сообщения и статистика в одном файле</value>
+  </data>
+  <data name="Backup_Make" xml:space="preserve">
+    <value>Сохранить копию</value>
+  </data>
+  <data name="Settings_Restore" xml:space="preserve">
+    <value>Восстановить</value>
+  </data>
+  <data name="Settings_Export" xml:space="preserve">
+    <value>Экспорт статистики</value>
+  </data>
+  <data name="Settings_ExportNote" xml:space="preserve">
+    <value>Все сессии в CSV</value>
+  </data>
+  <data name="Backup_SaveTitle" xml:space="preserve">
+    <value>Сохранение копии</value>
+    <comment>The title of a file dialog.</comment>
+  </data>
+  <data name="Backup_RestoreTitle" xml:space="preserve">
+    <value>Восстановление копии</value>
+    <comment>The title of a file dialog.</comment>
+  </data>
+  <data name="Backup_Filter" xml:space="preserve">
+    <value>Копии Balancer</value>
+  </data>
+  <data name="Backup_Saved" xml:space="preserve">
+    <value>Копия сохранена</value>
+  </data>
+  <data name="Backup_Restoring" xml:space="preserve">
+    <value>Восстановление…</value>
+  </data>
+  <data name="Backup_Restored" xml:space="preserve">
+    <value>Копия восстановлена</value>
+  </data>
+  <data name="Backup_RestoredLater" xml:space="preserve">
+    <value>Копия восстановлена. Послабления начнут действовать через 24 часа.</value>
+  </data>
+  <data name="Backup_NotRestored" xml:space="preserve">
+    <value>Не восстановлено. {0}</value>
+  </data>
+  <data name="Backup_Wrong" xml:space="preserve">
+    <value>Этот файл не похож на копию Balancer</value>
+  </data>
+  <data name="Backup_TooNew" xml:space="preserve">
+    <value>Копия сделана в более новой версии. Обнови Balancer.</value>
+  </data>
+  <data name="Restore_Title" xml:space="preserve">
+    <value>Восстановить копию?</value>
+  </data>
+  <data name="Restore_Made" xml:space="preserve">
+    <value>Сделана {0}, {1}</value>
+    <comment>{0} is a date, {1} is a time.</comment>
+  </data>
+  <data name="Restore_DateFormat" xml:space="preserve">
+    <value>d MMMM yyyy</value>
+  </data>
+  <data name="Restore_Note" xml:space="preserve">
+    <value>Правила и сообщения заменятся, недостающие сессии добавятся. Послабления начнут действовать через 24 часа.</value>
+  </data>
+  <data name="Export_Filter" xml:space="preserve">
+    <value>Таблицы CSV</value>
+  </data>
+  <data name="Export_Saved" xml:space="preserve">
+    <value>Статистика сохранена</value>
+  </data>
+  <data name="Export_NotRead" xml:space="preserve">
+    <value>Не удалось прочитать статистику</value>
+  </data>
+  <data name="Export_Ended" xml:space="preserve">
+    <value>Конец</value>
+  </data>
+  <data name="Export_Minutes" xml:space="preserve">
+    <value>Сыграно, мин</value>
+  </data>
 </root>

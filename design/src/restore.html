@@ -1,0 +1,19 @@
+<div class="bl" style="position: relative; width: 100%; height: 660px; background: #121618; color: #ecefef; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 20px">
+<div inert style="position: absolute; inset: 0"><dc-import name="Settings" scene="saved" hint-size="100%,660px"></dc-import></div>
+<div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ hidden }}" hint-placeholder-val="{{ false }}"><button type="button" class="quiet" onClick="{{ show }}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 4px; background: #262d31">Show question again</button></sc-if>
+<sc-if value="{{ shown }}" hint-placeholder-val="{{ true }}">
+<section role="alertdialog" aria-labelledby="ask" aria-describedby="pages" style="width: 440px; border-radius: 8px; overflow: hidden; background: #121618; box-shadow: 0 0 0 1px #30383c, 0 16px 40px rgba(0,0,0,.5)">
+<div style="height: 36px; display: flex; align-items: center"><div style="flex: 1; display: flex; padding-left: 23px">__LOGO28__</div><button type="button" class="cap x" aria-label="Close" onClick="{{ hide }}" style="width: 46px; height: 36px; border: 0; background: transparent"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0.5 0.5l9 9M9.5 0.5l-9 9" stroke="currentColor"></path></svg></button></div>
+<div style="background: #1a1f22; padding: 20px 24px">
+<h1 id="ask" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">Restore backup?</h1>
+<div id="pages"><div style="margin-top: 4px">Made January 14, 2027, 20:20</div><div style="margin-top: 12px; color: #a3adb1">Rules and messages will be replaced, missing sessions will be added. Looser rules start after 24 hours.</div></div>
+<div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px">
+<button type="button" class="main" onClick="{{ hide }}" style="height: 32px; padding: 0 20px; border: 0; border-radius: 4px; background: #e3b94f; color: #14181a; font-weight: 600">Restore</button>
+<button type="button" class="quiet" onClick="{{ hide }}" style="height: 32px; padding: 0 14px; border: 0; border-radius: 4px; background: #262d31">Cancel</button>
+</div>
+</div>
+</section>
+</sc-if>
+</div>
+</div>

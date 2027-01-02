@@ -10,10 +10,11 @@ public sealed class SettingsViewModel : RulesPage
 {
     private readonly string _preferencesPath;
 
-    public SettingsViewModel(string preferencesPath, AgentRules rules)
+    public SettingsViewModel(string preferencesPath, AgentRules rules, FileDialogs dialogs)
         : base(rules)
     {
         _preferencesPath = preferencesPath;
+        Data = new DataViewModel(rules, dialogs);
         DayStart = new StepperViewModel(
             () => (int)Draft.DayStart.TotalMinutes, value => Edit(Draft with { DayStart = TimeSpan.FromMinutes(value) }),
             value => Localizer.Clock(TimeSpan.FromMinutes(value ?? 0)), 60, 0, 12 * 60);
@@ -54,6 +55,8 @@ public sealed class SettingsViewModel : RulesPage
 
     /// <summary>When a new day starts for the limits.</summary>
     public StepperViewModel DayStart { get; }
+
+    public DataViewModel Data { get; }
 
     public override string Name => Texts["Section_Settings"];
 

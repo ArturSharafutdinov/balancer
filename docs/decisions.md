@@ -52,6 +52,8 @@ The technical decisions were proposed by Claude, and the project owner did not o
 | 2027-01-02 | Launches shorter than a minute do not count as sessions in Statistics | Owner's choice: nobody has played, but they would lower the average and raise the share of sessions the user ended | Counting every launch |
 | 2027-01-02 | Changes of messages are saved at once, every language has its own messages, and deleting can be undone | Technical choice: messages do not affect the rules, and a neutral message in another language is not the same message | A Save button, one set of messages for all languages |
 | 2027-01-02 | A message does not come back until half of the others in its set have been shown | Owner's choice: the same text soon stops working | A random message every time |
+| 2027-01-02 | Restoring a backup replaces rules and messages but only adds history | Technical choice: replacing the history would give back time that has already been played, and sessions recorded after the backup would be lost | Replacing everything, asking about every part |
+| 2027-01-02 | A backup is a copy of the database, made by the interface and restored by the agent | The interface may only read the database. A copy needs no second format, and an old backup is updated by the same migration steps | JSON with all tables |
 
 ## Open questions
 

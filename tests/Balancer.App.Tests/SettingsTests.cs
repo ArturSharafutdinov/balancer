@@ -78,7 +78,7 @@ public sealed class SettingsTests : IDisposable
     public async Task Autostart_TurningOffWaitsAndTurningOnDoesNot()
     {
         using FakeAgent agent = new(s_rules);
-        SettingsViewModel settings = new(FilePath, agent.Rules);
+        SettingsViewModel settings = new(FilePath, agent.Rules, FakeAgent.NoDialogs);
         agent.Rules.Load();
 
         settings.StartsWithWindows = false;
@@ -99,7 +99,7 @@ public sealed class SettingsTests : IDisposable
     public async Task DayStart_MovesByHoursAndWaits()
     {
         using FakeAgent agent = new(s_rules);
-        SettingsViewModel settings = new(FilePath, agent.Rules);
+        SettingsViewModel settings = new(FilePath, agent.Rules, FakeAgent.NoDialogs);
         agent.Rules.Load();
         Assert.Equal("05:00", settings.DayStart.Text);
 
@@ -140,5 +140,5 @@ public sealed class SettingsTests : IDisposable
         }
     }
 
-    private SettingsViewModel Settings() => new(FilePath, new AgentRules(FilePath, new AgentClient("unused", TimeSpan.FromSeconds(1)), TimeProvider.System));
+    private SettingsViewModel Settings() => new(FilePath, new AgentRules(FilePath, new AgentClient("unused", TimeSpan.FromSeconds(1)), TimeProvider.System), FakeAgent.NoDialogs);
 }

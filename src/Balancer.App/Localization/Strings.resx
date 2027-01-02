@@ -641,4 +641,82 @@ Tidy one shelf.</value>
     <value>Not saved. {0}</value>
     <comment>{0} is a sentence about the cause.</comment>
   </data>
+  <data name="Settings_Backup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="Settings_BackupNote" xml:space="preserve">
+    <value>Schedule, rules, messages and statistics in one file</value>
+  </data>
+  <data name="Backup_Make" xml:space="preserve">
+    <value>Back up</value>
+  </data>
+  <data name="Settings_Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Settings_Export" xml:space="preserve">
+    <value>Export statistics</value>
+  </data>
+  <data name="Settings_ExportNote" xml:space="preserve">
+    <value>All sessions as CSV</value>
+  </data>
+  <data name="Backup_SaveTitle" xml:space="preserve">
+    <value>Save backup</value>
+    <comment>The title of a file dialog.</comment>
+  </data>
+  <data name="Backup_RestoreTitle" xml:space="preserve">
+    <value>Restore backup</value>
+    <comment>The title of a file dialog.</comment>
+  </data>
+  <data name="Backup_Filter" xml:space="preserve">
+    <value>Balancer backups</value>
+  </data>
+  <data name="Backup_Saved" xml:space="preserve">
+    <value>Backup saved</value>
+  </data>
+  <data name="Backup_Restoring" xml:space="preserve">
+    <value>Restoring…</value>
+  </data>
+  <data name="Backup_Restored" xml:space="preserve">
+    <value>Backup restored</value>
+  </data>
+  <data name="Backup_RestoredLater" xml:space="preserve">
+    <value>Backup restored. Looser rules start after 24 hours.</value>
+  </data>
+  <data name="Backup_NotRestored" xml:space="preserve">
+    <value>Not restored. {0}</value>
+  </data>
+  <data name="Backup_Wrong" xml:space="preserve">
+    <value>This file isn't a Balancer backup</value>
+  </data>
+  <data name="Backup_TooNew" xml:space="preserve">
+    <value>This backup is from a newer version. Update Balancer.</value>
+  </data>
+  <data name="Restore_Title" xml:space="preserve">
+    <value>Restore backup?</value>
+  </data>
+  <data name="Restore_Made" xml:space="preserve">
+    <value>Made {0}, {1}</value>
+    <comment>{0} is a date, {1} is a time.</comment>
+  </data>
+  <data name="Restore_DateFormat" xml:space="preserve">
+    <value>MMMM d, yyyy</value>
+  </data>
+  <data name="Restore_Note" xml:space="preserve">
+    <value>Rules and messages will be replaced, missing sessions will be added. Looser rules start after 24 hours.</value>
+  </data>
+  <data name="Export_Filter" xml:space="preserve">
+    <value>CSV tables</value>
+  </data>
+  <data name="Export_Saved" xml:space="preserve">
+    <value>Statistics exported</value>
+  </data>
+  <data name="Export_NotRead" xml:space="preserve">
+    <value>Couldn't read statistics</value>
+  </data>
+  <data name="Export_Ended" xml:space="preserve">
+    <value>Ended</value>
+  </data>
+  <data name="Export_Minutes" xml:space="preserve">
+    <value>Minutes played</value>
+  </data>
 </root>

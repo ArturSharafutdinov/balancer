@@ -1,6 +1,8 @@
+using System.IO;
 using System.Text.Json;
 using Balancer.Core.Commands;
 using Balancer.Core.Rules;
+using Balancer.Core.Sessions;
 using Balancer.Data;
 using Microsoft.Data.Sqlite;
 
@@ -29,6 +31,8 @@ public sealed class AgentRules(string databasePath, AgentClient agent, TimeProvi
     public bool IsRead { get; private set; }
 
     public DateTimeOffset Now => time.GetLocalNow();
+
+    public TimeZoneInfo Zone => time.LocalTimeZone;
 
     public DateTime ToLocal(DateTimeOffset moment) => TimeZoneInfo.ConvertTime(moment, time.LocalTimeZone).DateTime;
 
@@ -70,6 +74,43 @@ public sealed class AgentRules(string databasePath, AgentClient agent, TimeProvi
             return null;
         }
     }
+
+    /// <summary>Returns all sessions, the oldest first, or null if the database could not be read.</summary>
+    public IReadOnlyList<Session>? ReadSessions()
+    {
+        try
+        {
+            using SqliteConnection? database = Database.OpenForReading(databasePath);
+            return database is null ? [] : new SessionStore(database).FindBetween(DateTimeOffset.MinValue, DateTimeOffset.MaxValue);
+        }
+        catch (SqliteException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Saves everything the agent has recorded to a file. Returns false if this is not possible.</summary>
+    public bool BackUp(string path)
+    {
+        try
+        {
+            using SqliteConnection? database = Database.OpenForReading(databasePath);
+            if (database is null)
+            {
+                return false;
+            }
+
+            BackupFile.Create(database, path, Now);
+            return true;
+        }
+        catch (Exception e) when (e is SqliteException or IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Asks the agent to restore a backup.</summary>
+    public Task<AgentAnswer> RestoreAsync(string path) => SendAsync(new AgentRequest(AgentCommand.Restore, Path: path));
 
     /// <summary>Tells whether the agent would apply a change only after 24 hours.</summary>
     public bool WouldWait(RuleSet before, RuleSet after) => Book.Save(before, after, Now).Pending.Any(change => Book.Pending.All(known => known.Id != change.Id));

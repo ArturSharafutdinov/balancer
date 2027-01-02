@@ -91,6 +91,7 @@ extension:  extended_until = deadline + M minutes, if a game is running and exte
 | `save` | Takes the rules before and after the change, checks them and applies or delays the difference |
 | `cancel` | Cancels a waiting change by its ID |
 | `saveMessages` | Replaces all messages of one set in one language after checking them. Returns only whether it worked |
+| `restore` | Restores a backup from a file, see [Backup and export](#backup-and-export). Returns only whether it worked |
 
 The types are in `Balancer.Core/Commands`, together with the client.
 
@@ -161,6 +162,19 @@ This format with all the sets in one file is a proposal.
 ```
 
 `trigger` values: `outside_schedule`, `limit_reached`, `session_end`.
+
+### Backup and export
+
+A backup (`.balancer`) is a copy of the database with one more table, `backup`, that tells when it was made. `BackupFile` makes, recognizes and restores it.
+
+- **Making.** The interface does this itself with `VACUUM INTO`, which only reads the database and works while the agent writes.
+- **Restoring.** The interface checks the file and asks the user, then sends the path to the agent. The agent works with its own copy of the file: it brings the copy to the current version of the tables and leaves the original as it is.
+- **Rules** go through `RuleBook.Save`, as if the user had changed them by hand, so a backup is no way around the delay. They also replace the changes that wait.
+- **Messages** are replaced. A set that is not in the backup had the neutral messages then and gets them back.
+- **Sessions, extensions and attempts** are only added. A session is known by its game and start, so restoring twice changes nothing more. A session that was running when the backup was made gets the end reason `Unknown`. Damaged rows and times in the future are left out.
+- **Export.** `SessionExport` writes CSV with the list and decimal separators from the regional settings of Windows, because spreadsheets expect them.
+
+Checked on 2027-01-02 with the real window and the published agent on a temporary data folder, in English and Russian: saving, exporting and restoring through the Windows file dialogs. Sessions deleted in between came back, and a looser limit waited. Restoring 8,000 sessions took less than 0.1 seconds.
 
 ## Editing the rules
 

@@ -142,7 +142,13 @@ internal sealed class BackgroundAgent(AgentSettings settings)
         tracking.CheckForeground();
         enforcer.Start();
         MessageKeeper messages = new(new MessageStore(database));
-        AgentReply Execute(AgentRequest request) => request.Command is AgentCommand.SaveMessages ? messages.Execute(request) : enforcer.Execute(request);
+        BackupKeeper backups = new(database, settings.Folder, enforcer, () => SystemClock.Now.Wall);
+        AgentReply Execute(AgentRequest request) => request.Command switch
+        {
+            AgentCommand.SaveMessages => messages.Execute(request),
+            AgentCommand.Restore => backups.Execute(request),
+            _ => enforcer.Execute(request),
+        };
         using (new CommandServer(settings.PipeName, loop, Execute, _log))
         {
             loop.Run();

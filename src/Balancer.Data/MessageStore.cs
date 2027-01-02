@@ -17,6 +17,26 @@ public sealed class MessageStore(SqliteConnection connection)
         return command.ExecuteScalar() is string json ? JsonSerializer.Deserialize(json, MessagesJson.Default.IReadOnlyListMessage) : null;
     }
 
+    /// <summary>Returns all sets that can be used. The data may come from a backup.</summary>
+    public IReadOnlyList<MessageList> FindAll()
+    {
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT language, name, messages FROM message_sets ORDER BY language, name";
+        List<MessageList> lists = [];
+        using SqliteDataReader row = command.ExecuteReader();
+        while (row.Read())
+        {
+            if (Enum.TryParse(row.GetString(1), out MessageSet set)
+                && JsonSerializer.Deserialize(row.GetString(2), MessagesJson.Default.IReadOnlyListMessage) is { } messages
+                && new MessageList(row.GetString(0), set, messages) is var list && list.IsValid(out _))
+            {
+                lists.Add(list);
+            }
+        }
+
+        return lists;
+    }
+
     public void Save(MessageList list)
     {
         ArgumentNullException.ThrowIfNull(list);

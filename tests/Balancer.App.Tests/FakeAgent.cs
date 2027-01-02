@@ -42,7 +42,7 @@ internal sealed class FakeAgent : IDisposable
     public static DateTimeOffset Now { get; } = new(2027, 1, 14, 20, 20, 0, TimeSpan.FromHours(3));
 
     /// <summary>Somebody who closes every file dialog.</summary>
-    public static FileDialogs NoDialogs { get; } = new(() => null, () => null, _ => null);
+    public static FileDialogs NoDialogs { get; } = new(() => null, () => null, _ => null, () => null, _ => null, _ => null, _ => false);
 
     public AgentRules Rules { get; }
 
@@ -143,6 +143,14 @@ internal sealed class FakeAgent : IDisposable
 
         RuleStore store = new(database);
         RuleBook book = store.Load();
+        if (request.Path is { } path)
+        {
+            // The real agent does more, and its own tests check that.
+            using SqliteConnection backup = Database.OpenForReading(path)!;
+            store.Save(book.Save(book.Planned ?? new RuleSet(), BackupFile.ReadContent(backup, _clock.Now).Rules!, _clock.Now), _clock.Now);
+            return new AgentReply();
+        }
+
         store.Save(request.Command is AgentCommand.Save ? book.Save(request.Before!, request.After!, _clock.Now) : book.Cancel(request.Change!.Value), _clock.Now);
         return new AgentReply();
     }

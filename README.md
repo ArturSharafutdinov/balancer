@@ -35,7 +35,8 @@ for the impulse to pass.
 | ➕ | A limited number of session extensions | Works |
 | 💬 | Show a reason and something else to do instead of a blocked game | Works, with your own messages or the ones included |
 | 🔒 | Apply looser rules only after 24 hours, and stricter ones at once | Works |
-| 📊 | Statistics per game, including how often you stopped on your own | Works |
+| 📊 | Statistics per game, including how often you stopped on your own | Works, with export to CSV |
+| 💾 | Back up and restore rules, messages and statistics in one file | Works |
 
 The full list is in the [requirements](docs/requirements.md), and the order of work is in the [roadmap](docs/roadmap.md).
 
@@ -54,7 +55,7 @@ See the [architecture](docs/architecture.md) for details and the [decisions](doc
 
 ## Tests
 
-Every change is tested on GitHub: 490 automated tests, then a real installation, update and removal on a clean
+Every change is tested on GitHub: 514 automated tests, then a real installation, update and removal on a clean
 Windows machine. The tests use a made-up Steam client and never touch the real one. They run 94% of the code,
 without counting generated code.
 

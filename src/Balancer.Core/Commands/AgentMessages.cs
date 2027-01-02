@@ -20,6 +20,9 @@ public enum AgentCommand
 
     /// <summary>Replaces the messages of one set. Needs <see cref="AgentRequest.Messages"/>.</summary>
     SaveMessages,
+
+    /// <summary>Restores a backup. Needs <see cref="AgentRequest.Path"/>.</summary>
+    Restore,
 }
 
 /// <summary>What the interface asks the agent to do.</summary>
@@ -28,7 +31,9 @@ public enum AgentCommand
 /// <param name="After">The rules the user saved.</param>
 /// <param name="Change">The ID of a waiting change.</param>
 /// <param name="Messages">All messages of a set.</param>
-public sealed record AgentRequest(AgentCommand Command, RuleSet? Before = null, RuleSet? After = null, Guid? Change = null, MessageList? Messages = null);
+/// <param name="Path">The full path of a backup.</param>
+public sealed record AgentRequest(
+    AgentCommand Command, RuleSet? Before = null, RuleSet? After = null, Guid? Change = null, MessageList? Messages = null, string? Path = null);
 
 /// <summary>The answer to every command.</summary>
 /// <param name="Problem">Why the command was not carried out, or null. It is meant for a log, not for the user.</param>

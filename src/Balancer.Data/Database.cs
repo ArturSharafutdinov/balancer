@@ -99,7 +99,10 @@ public static class Database
     /// <summary>Opens the database for the interface. Returns null if the agent has not created it yet.</summary>
     public static SqliteConnection? OpenForReading(string path) => File.Exists(path) ? Open(path, SqliteOpenMode.ReadOnly) : null;
 
-    private static SqliteConnection Open(string path, SqliteOpenMode mode)
+    /// <summary>Returns false if a newer Balancer has made the database.</summary>
+    internal static bool IsSupported(SqliteConnection connection) => GetVersion(connection) is var version && version > 0 && version <= s_migrations.Length;
+
+    internal static SqliteConnection Open(string path, SqliteOpenMode mode)
     {
         SqliteConnection connection = new(new SqliteConnectionStringBuilder { DataSource = path, Mode = mode, Pooling = false }.ToString());
         connection.Open();

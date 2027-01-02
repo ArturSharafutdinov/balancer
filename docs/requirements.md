@@ -115,6 +115,10 @@ A separate program that is opened a few times a week. **[A]** Requirements: a co
 | Settings | Autostart, start of the day, messages (viewing, editing, import and export), backup, CSV export, theme, language |
 
 - **[A]** The interface is available in English and Russian. The language is chosen in Settings and changes at once. More languages can be added later by translating one resource file.
+- **[A]** Settings can save a backup: one file with the schedule, rules, messages and statistics. The app asks before it restores one.
+  - Rules and messages are replaced. Looser rules wait 24 hours, as section 6 says.
+  - Statistics are not replaced: only missing sessions, extensions and attempts are added. Otherwise an old backup would give back time that has already been played.
+- **[A]** Settings can export all sessions as CSV: game, start, end, minutes played, who or what ended the session. Launches shorter than a minute are left out.
 - **[P]** On first launch the app uses the Windows language if it is supported, and English otherwise.
 - **[P]** Light and dark themes.
 

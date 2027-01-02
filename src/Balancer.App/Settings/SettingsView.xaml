@@ -20,44 +20,87 @@
       <c:ChangeBar VerticalAlignment="Center" />
     </DockPanel>
 
-    <Border Style="{StaticResource Row}">
-      <DockPanel>
-        <CheckBox x:Name="AutostartSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" IsEnabled="{Binding CanEdit}" IsChecked="{Binding StartsWithWindows}"
-                  AutomationProperties.Name="{l:Text Settings_Autostart}" />
-        <StackPanel VerticalAlignment="Center">
-          <TextBlock Style="{StaticResource BodyText}" Text="{l:Text Settings_Autostart}" />
-          <TextBlock Style="{StaticResource NoteText}" Text="{l:Text Settings_AutostartNote}" />
-        </StackPanel>
-      </DockPanel>
-    </Border>
-    <Border Style="{StaticResource Row}">
-      <DockPanel IsEnabled="{Binding CanEdit}">
-        <c:Stepper x:Name="DayStart" DockPanel.Dock="Right" DataContext="{Binding DayStart}" ValueWidth="64" Label="{l:Text Settings_DayStart}" />
-        <StackPanel VerticalAlignment="Center">
-          <TextBlock Style="{StaticResource BodyText}" Text="{l:Text Settings_DayStart}" />
-          <TextBlock Style="{StaticResource NoteText}" Text="{l:Text Settings_DayStartNote}" />
-        </StackPanel>
-      </DockPanel>
-    </Border>
-    <Border Style="{StaticResource Row}">
-      <DockPanel>
-        <ComboBox DockPanel.Dock="Right" Width="144" VerticalAlignment="Center" ItemsSource="{Binding Languages}" DisplayMemberPath="Name"
-                  SelectedItem="{Binding SelectedLanguage}" AutomationProperties.Name="{l:Text Settings_Language}" />
-        <StackPanel VerticalAlignment="Center">
-          <TextBlock Style="{StaticResource BodyText}" Text="{l:Text Settings_Language}" />
-          <TextBlock Style="{StaticResource NoteText}" Text="{l:Text Settings_LanguageNote}" />
-        </StackPanel>
-      </DockPanel>
-    </Border>
-    <Border Style="{StaticResource Row}" Height="65" BorderThickness="0,1">
-      <DockPanel>
-        <Button x:Name="MessagesButton" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{l:Text Settings_OpenMessages}" AutomationProperties.Name="{l:Text Section_Messages}" />
-        <StackPanel VerticalAlignment="Center">
-          <TextBlock Style="{StaticResource BodyText}" Text="{l:Text Section_Messages}" />
-          <TextBlock Style="{StaticResource NoteText}" Text="{l:Text Settings_MessagesNote}" />
-        </StackPanel>
-      </DockPanel>
-    </Border>
-    <Grid />
+    <!-- The scroll bar stands in the padding of the page. It appears only in a small window with several waiting changes. -->
+    <ScrollViewer Margin="0,0,-24,0" Padding="0,0,24,0" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel>
+        <Border Style="{StaticResource Row}">
+          <DockPanel>
+            <CheckBox x:Name="AutostartSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" IsEnabled="{Binding CanEdit}" IsChecked="{Binding StartsWithWindows}"
+                      AutomationProperties.Name="{l:Text Settings_Autostart}" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Style="{StaticResource BodyText}" Text="{l:Text Settings_Autostart}" />
+              <TextBlock Style="{StaticResource NoteText}" Text="{l:Text Settings_AutostartNote}" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <Border Style="{StaticResource Row}">
+          <DockPanel IsEnabled="{Binding CanEdit}">
+            <c:Stepper x:Name="DayStart" DockPanel.Dock="Right" DataContext="{Binding DayStart}" ValueWidth="64" Label="{l:Text Settings_DayStart}" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Style="{StaticResource BodyText}" Text="{l:Text Settings_DayStart}" />
+              <TextBlock Style="{StaticResource NoteText}" Text="{l:Text Settings_DayStartNote}" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <Border Style="{StaticResource Row}">
+          <DockPanel>
+            <ComboBox DockPanel.Dock="Right" Width="144" VerticalAlignment="Center" ItemsSource="{Binding Languages}" DisplayMemberPath="Name"
+                      SelectedItem="{Binding SelectedLanguage}" AutomationProperties.Name="{l:Text Settings_Language}" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Style="{StaticResource BodyText}" Text="{l:Text Settings_Language}" />
+              <TextBlock Style="{StaticResource NoteText}" Text="{l:Text Settings_LanguageNote}" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <Border Style="{StaticResource Row}">
+          <DockPanel>
+            <Button x:Name="MessagesButton" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{l:Text Settings_OpenMessages}" AutomationProperties.Name="{l:Text Section_Messages}" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Style="{StaticResource BodyText}" Text="{l:Text Section_Messages}" />
+              <TextBlock Style="{StaticResource NoteText}" Text="{l:Text Settings_MessagesNote}" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <Border Style="{StaticResource Row}">
+          <DockPanel DataContext="{Binding Data}">
+            <Button x:Name="BackUpButton" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center" Content="{l:Text Backup_Make}" Command="{Binding BackUpCommand}" />
+            <Button x:Name="RestoreButton" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{l:Text Settings_Restore}" Command="{Binding RestoreCommand}" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Style="{StaticResource BodyText}" Text="{l:Text Settings_Backup}" />
+              <TextBlock x:Name="BackupNote" Text="{Binding BackupNote, NotifyOnTargetUpdated=True}" TargetUpdated="AnnounceNote" AutomationProperties.LiveSetting="Polite">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock" BasedOn="{StaticResource NoteText}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding IsBackupNoteNew}" Value="True">
+                        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <Border Style="{StaticResource Row}" Height="65" BorderThickness="0,1">
+          <DockPanel DataContext="{Binding Data}">
+            <Button x:Name="ExportButton" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{l:Text Messages_Export}" Command="{Binding ExportCommand}" AutomationProperties.Name="{l:Text Settings_Export}" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Style="{StaticResource BodyText}" Text="{l:Text Settings_Export}" />
+              <TextBlock x:Name="ExportNote" Text="{Binding ExportNote, NotifyOnTargetUpdated=True}" TargetUpdated="AnnounceNote" AutomationProperties.LiveSetting="Polite">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock" BasedOn="{StaticResource NoteText}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding IsExportNoteNew}" Value="True">
+                        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
   </DockPanel>
 </UserControl>

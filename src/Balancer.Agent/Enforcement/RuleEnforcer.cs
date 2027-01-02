@@ -132,6 +132,9 @@ internal sealed class RuleEnforcer(
         }
     }
 
+    /// <summary>Replaces all rules, including the changes that wait, as if the user had changed them by hand.</summary>
+    public AgentReply Restore(RuleSet rules) => Execute(new AgentRequest(AgentCommand.Save, _book.Planned ?? new RuleSet(), rules));
+
     private bool IsPlaying => tracking.Running.Count > 0;
 
     private AgentReply Reply(string? problem = null)

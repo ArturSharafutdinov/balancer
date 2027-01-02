@@ -57,6 +57,16 @@ public sealed class OverviewViewModel : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
     }
 
+    /// <summary>Tells who or what has ended a session.</summary>
+    internal static string EndedBy(Session session, DateTimeOffset now) => session.IsRunning(now) ? Texts["Session_Playing"] : session.EndReason switch
+    {
+        SessionEndReason.User => Texts["Session_User"],
+        SessionEndReason.Schedule => Texts["Section_Schedule"],
+        SessionEndReason.DailyLimit => Texts["Rules_DailyLimit"],
+        SessionEndReason.WeeklyLimit => Texts["Rules_WeeklyLimit"],
+        _ => Texts["Session_Unknown"],
+    };
+
     private static SummaryContent Summarize(DayOverview day, RuleSet rules)
     {
         // Seconds are rounded up, so that the time left and the clock add up to the time on the timeline.
@@ -109,15 +119,7 @@ public sealed class OverviewViewModel : INotifyPropertyChanged
         string clock = Localizer.Time(start);
         string started = start.Date == today ? Texts.Format("Session_Today", clock)
             : $"{(start.Date > today.AddDays(-7) ? Texts.Capitalize(start.ToString("ddd", Texts.Culture)) : start.ToString("d MMM", Texts.Culture))}, {clock}";
-        bool isPlaying = session.IsRunning(history.Now);
-        string endedBy = isPlaying ? Texts["Session_Playing"] : session.EndReason switch
-        {
-            SessionEndReason.User => Texts["Session_User"],
-            SessionEndReason.Schedule => Texts["Section_Schedule"],
-            SessionEndReason.DailyLimit => Texts["Rules_DailyLimit"],
-            SessionEndReason.WeeklyLimit => Texts["Rules_WeeklyLimit"],
-            _ => Texts["Session_Unknown"],
-        };
-        return new SessionRow(session.Game.DisplayName, started, Texts.Duration(session.Duration), endedBy, isPlaying, session.EndReason is SessionEndReason.User);
+        return new SessionRow(
+            session.Game.DisplayName, started, Texts.Duration(session.Duration), EndedBy(session, history.Now), session.IsRunning(history.Now), session.EndReason is SessionEndReason.User);
     }
 }

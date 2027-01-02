@@ -72,6 +72,16 @@ public sealed class RuleStoreTests : IDisposable
     }
 
     [Fact]
+    public void Time_of_the_first_rules_is_remembered()
+    {
+        Assert.Null(_store.Load().FirstSavedAt);
+        _store.Save(new RuleBook(s_rules, []), s_now);
+        _store.Save(new RuleBook(s_rules with { DailyLimit = TimeSpan.FromHours(1) }, []), s_now.AddHours(30));
+
+        Assert.Equal(s_now, _store.Load().FirstSavedAt);
+    }
+
+    [Fact]
     public void Rules_that_were_set_up_once_are_remembered()
     {
         RuleSet schedule = new() { Schedule = [] };

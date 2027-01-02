@@ -33,7 +33,8 @@ public sealed class RuleStore(SqliteConnection connection) : IRuleStore
             }
         }
 
-        return new RuleBook(current, pending, setUp);
+        using SqliteCommand first = Command(null, "SELECT effective_utc FROM rule_sets ORDER BY id LIMIT 1");
+        return new RuleBook(current, pending, setUp, first.ExecuteScalar() is long time ? ToTime(time) : null);
     }
 
     public void Save(RuleBook book, DateTimeOffset now)

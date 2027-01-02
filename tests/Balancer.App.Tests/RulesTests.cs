@@ -153,6 +153,21 @@ public sealed class RulesTests : IDisposable
         Assert.Equal("Starts 24 hours after saving", page.Lines.Single().Note);
     }
 
+    [Fact]
+    public async Task FirstRulesLongAfterSchedule_Wait()
+    {
+        using FakeAgent agent = new(new RuleSet { Schedule = s_rules.Schedule });
+        RulesViewModel page = Open(agent);
+        agent.Wait(TimeSpan.FromDays(30));
+
+        page.ExtensionCount.More.Execute(null);
+        Assert.Equal("Starts 24 hours after saving", page.Lines.Single().Note);
+        await page.SaveAsync();
+
+        Assert.Equal(1, agent.Book.Current!.Extensions.Count);
+        Assert.Single(agent.Book.Pending);
+    }
+
     [Theory]
     [InlineData("en", "Windows programs can't be blocked", "Balancer can't block itself", "Steam is already listed")]
     [InlineData("ru", "Программы Windows блокировать нельзя", "Balancer не может заблокировать себя", "Steam уже есть в списке")]

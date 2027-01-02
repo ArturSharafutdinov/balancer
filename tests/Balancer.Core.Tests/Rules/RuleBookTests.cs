@@ -86,6 +86,23 @@ public class RuleBookTests
         Assert.Equal(RuleGroups.All, book.SetUp);
     }
 
+    [Theory]
+    [InlineData(23.9, false)]
+    [InlineData(24, true)]
+    public void The_first_setup_waits_if_it_comes_a_day_after_the_first_rules(double hours, bool waits)
+    {
+        RuleSet rules = new() { Schedule = [Evening(18, 3)] };
+        RuleBook book = RuleBook.Empty.Save(new RuleSet(), rules, s_now);
+        // A stricter change in between does not prolong the time.
+        RuleSet stricter = rules with { Schedule = [Evening(18, 2)] };
+        book = book.Save(rules, stricter, s_now.AddHours(20));
+        DateTimeOffset later = s_now.AddHours(hours);
+
+        Assert.Equal(waits ? 1 : 0, book.Save(stricter, stricter with { StartsWithWindows = false }, later).Pending.Count);
+        Assert.Equal(waits ? 1 : 0, book.Save(stricter, stricter with { Extensions = s_rules.Extensions with { Count = 3 } }, later).Pending.Count);
+        Assert.Empty(book.Save(stricter, stricter with { DailyLimit = TimeSpan.FromHours(3) }, later).Pending);
+    }
+
     [Fact]
     public void The_first_setup_cannot_be_repeated_by_going_back_to_the_defaults()
     {

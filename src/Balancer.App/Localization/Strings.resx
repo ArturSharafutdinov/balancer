@@ -514,4 +514,131 @@
   <data name="History_NotReadNote" xml:space="preserve">
     <value>Next try in a minute</value>
   </data>
+  <data name="Section_Messages" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="Settings_MessagesNote" xml:space="preserve">
+    <value>Shown when games are blocked or time runs out</value>
+  </data>
+  <data name="Settings_OpenMessages" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Messages_OutsideSchedule" xml:space="preserve">
+    <value>Outside schedule</value>
+  </data>
+  <data name="Messages_LimitReached" xml:space="preserve">
+    <value>Limit reached</value>
+  </data>
+  <data name="Messages_EndOfSession" xml:space="preserve">
+    <value>Time's up</value>
+  </data>
+  <data name="Messages_OutsideScheduleNote" xml:space="preserve">
+    <value>Shown at game launch</value>
+  </data>
+  <data name="Messages_LimitReachedNote" xml:space="preserve">
+    <value>Shown at game launch</value>
+  </data>
+  <data name="Messages_EndOfSessionNote" xml:space="preserve">
+    <value>Shown after games are closed</value>
+  </data>
+  <data name="Messages_NoneOn" xml:space="preserve">
+    <value>No active messages, window appears without them</value>
+  </data>
+  <data name="Messages_NotRead" xml:space="preserve">
+    <value>Couldn't read messages</value>
+  </data>
+  <data name="Messages_Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Messages_Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Messages_Add" xml:space="preserve">
+    <value>Add message</value>
+  </data>
+  <data name="Messages_Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Messages_Activity" xml:space="preserve">
+    <value>Activity</value>
+  </data>
+  <data name="Messages_Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Messages_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Messages_Show" xml:space="preserve">
+    <value>Show message: {0}</value>
+    <comment>The name of a switch for screen readers.</comment>
+  </data>
+  <data name="Messages_ImportHeading" xml:space="preserve">
+    <value>Import from text file</value>
+  </data>
+  <data name="Messages_ImportFormat" xml:space="preserve">
+    <value>Two lines per message: reason, then activity. Empty line between messages.</value>
+  </data>
+  <data name="Messages_ImportTarget" xml:space="preserve">
+    <value>New messages go to “{0}”, existing ones stay</value>
+    <comment>{0} is a set: "Outside schedule".</comment>
+  </data>
+  <data name="Messages_ChooseFile" xml:space="preserve">
+    <value>Choose file</value>
+  </data>
+  <data name="Messages_CancelImport" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Messages_ExampleName" xml:space="preserve">
+    <value>messages.txt</value>
+  </data>
+  <data name="Messages_Example" xml:space="preserve">
+    <value>Evenings are short. Keep this one for your plans.
+Cook something new.
+
+Boredom isn't a reason to play.
+Tidy one shelf.</value>
+  </data>
+  <data name="Messages_ImportTitle" xml:space="preserve">
+    <value>Import messages</value>
+    <comment>The title of a file dialog.</comment>
+  </data>
+  <data name="Messages_ExportTitle" xml:space="preserve">
+    <value>Export messages</value>
+    <comment>The title of a file dialog.</comment>
+  </data>
+  <data name="Messages_TextFilter" xml:space="preserve">
+    <value>Text files</value>
+  </data>
+  <data name="Messages_AddedOne" xml:space="preserve">
+    <value>1 message added</value>
+  </data>
+  <data name="Messages_Added" xml:space="preserve">
+    <value>{0} messages added</value>
+  </data>
+  <data name="Messages_TooLong" xml:space="preserve">
+    <value>, too long: {0}</value>
+    <comment>Follows "3 messages added". {0} is a number.</comment>
+  </data>
+  <data name="Messages_NoNew" xml:space="preserve">
+    <value>No new messages in file</value>
+  </data>
+  <data name="Messages_FileNotRead" xml:space="preserve">
+    <value>Couldn't read file</value>
+  </data>
+  <data name="Messages_FileNotSaved" xml:space="preserve">
+    <value>Couldn't save file</value>
+  </data>
+  <data name="Messages_Exported" xml:space="preserve">
+    <value>Messages exported</value>
+  </data>
+  <data name="Messages_Deleted" xml:space="preserve">
+    <value>Message deleted</value>
+  </data>
+  <data name="Messages_NoReason" xml:space="preserve">
+    <value>Reason is empty</value>
+  </data>
+  <data name="Messages_NotSaved" xml:space="preserve">
+    <value>Not saved. {0}</value>
+    <comment>{0} is a sentence about the cause.</comment>
+  </data>
 </root>

@@ -3,6 +3,7 @@ using System.IO.Pipes;
 using System.Text.Json;
 using Balancer.App.Popups;
 using Balancer.Core.Commands;
+using Balancer.Core.Messages;
 using Balancer.Core.Rules;
 using Balancer.Core.Sessions;
 using Balancer.Core.Timeline;
@@ -120,6 +121,34 @@ public sealed class AgentPopupTests : IDisposable
         await Sta.RunAsync(async () => Assert.Null(await AgentPopups.CreateWarningAsync(new AgentClient(pipe, TimeSpan.FromSeconds(10)), TimeProvider.System)));
 
         await agent;
+    }
+
+    [Fact]
+    public void Message_IsOneOfThoseTurnedOn()
+    {
+        Save(s_evenings);
+        SaveMessages(new Message("Off", "Off", false), new Message("Mine", "Walk"), new Message("Off too", "", false));
+        BlockedContent content = Create(BlockReason.DailyLimit, At(14, 21));
+        Assert.Equal(("Mine", "Walk"), (content.Why, content.Instead));
+        // The other sets still have the messages that come with the app.
+        Assert.NotEmpty(Create(BlockReason.Schedule, At(14, 21)).Why);
+
+        SaveMessages(new Message("Off", "Off", false));
+        content = Create(BlockReason.WeeklyLimit, At(14, 21));
+        Assert.Equal(("", ""), (content.Why, content.Instead));
+        Sta.Run(() =>
+        {
+            BlockedWindow window = new(new BlockedViewModel(content));
+            Sta.ShowHidden(window);
+            Assert.DoesNotContain(Visuals.Find<System.Windows.Controls.TextBlock>(window), text => text.IsVisible && text.Text.Length == 0 && text.FontSize == 20);
+            window.Close();
+        });
+    }
+
+    private void SaveMessages(params Message[] messages)
+    {
+        using SqliteConnection database = Database.OpenForWriting(DatabasePath);
+        new MessageStore(database).Save(new MessageList("en", MessageSet.LimitReached, messages));
     }
 
     /// <summary>Stands in for the agent: gives prepared replies and returns the commands it received.</summary>

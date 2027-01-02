@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Balancer.Core.Messages;
 using Balancer.Core.Rules;
 
 namespace Balancer.Core.Commands;
@@ -16,6 +17,9 @@ public enum AgentCommand
 
     /// <summary>Cancels a change that waits. Needs <see cref="AgentRequest.Change"/>.</summary>
     Cancel,
+
+    /// <summary>Replaces the messages of one set. Needs <see cref="AgentRequest.Messages"/>.</summary>
+    SaveMessages,
 }
 
 /// <summary>What the interface asks the agent to do.</summary>
@@ -23,7 +27,8 @@ public enum AgentCommand
 /// <param name="Before">The rules the user saw.</param>
 /// <param name="After">The rules the user saved.</param>
 /// <param name="Change">The ID of a waiting change.</param>
-public sealed record AgentRequest(AgentCommand Command, RuleSet? Before = null, RuleSet? After = null, Guid? Change = null);
+/// <param name="Messages">All messages of a set.</param>
+public sealed record AgentRequest(AgentCommand Command, RuleSet? Before = null, RuleSet? After = null, Guid? Change = null, MessageList? Messages = null);
 
 /// <summary>The answer to every command.</summary>
 /// <param name="Problem">Why the command was not carried out, or null. It is meant for a log, not for the user.</param>

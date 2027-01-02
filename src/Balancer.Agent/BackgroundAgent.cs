@@ -1,6 +1,7 @@
 using Balancer.Agent.Enforcement;
 using Balancer.Agent.Monitoring;
 using Balancer.Agent.Tracking;
+using Balancer.Core.Commands;
 using Balancer.Core.Monitoring;
 using Balancer.Core.Sessions;
 using Balancer.Core.Steam;
@@ -140,7 +141,9 @@ internal sealed class BackgroundAgent(AgentSettings settings)
         tracking.CloseAbandoned();
         tracking.CheckForeground();
         enforcer.Start();
-        using (new CommandServer(settings.PipeName, loop, enforcer.Execute, _log))
+        MessageKeeper messages = new(new MessageStore(database));
+        AgentReply Execute(AgentRequest request) => request.Command is AgentCommand.SaveMessages ? messages.Execute(request) : enforcer.Execute(request);
+        using (new CommandServer(settings.PipeName, loop, Execute, _log))
         {
             loop.Run();
         }

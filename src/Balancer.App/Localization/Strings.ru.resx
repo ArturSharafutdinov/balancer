@@ -488,4 +488,125 @@
   <data name="History_NotReadNote" xml:space="preserve">
     <value>Следующая попытка через минуту</value>
   </data>
+  <data name="Section_Messages" xml:space="preserve">
+    <value>Сообщения</value>
+  </data>
+  <data name="Settings_MessagesNote" xml:space="preserve">
+    <value>Появляются, когда игры заблокированы или время вышло</value>
+  </data>
+  <data name="Settings_OpenMessages" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="Messages_OutsideSchedule" xml:space="preserve">
+    <value>Вне расписания</value>
+  </data>
+  <data name="Messages_LimitReached" xml:space="preserve">
+    <value>Лимит исчерпан</value>
+  </data>
+  <data name="Messages_EndOfSession" xml:space="preserve">
+    <value>Время вышло</value>
+  </data>
+  <data name="Messages_OutsideScheduleNote" xml:space="preserve">
+    <value>Появляется при запуске игры</value>
+  </data>
+  <data name="Messages_LimitReachedNote" xml:space="preserve">
+    <value>Появляется при запуске игры</value>
+  </data>
+  <data name="Messages_EndOfSessionNote" xml:space="preserve">
+    <value>Появляется после закрытия игр</value>
+  </data>
+  <data name="Messages_NoneOn" xml:space="preserve">
+    <value>Нет включённых сообщений, окно появится без них</value>
+  </data>
+  <data name="Messages_NotRead" xml:space="preserve">
+    <value>Не удалось прочитать сообщения</value>
+  </data>
+  <data name="Messages_Import" xml:space="preserve">
+    <value>Импорт</value>
+  </data>
+  <data name="Messages_Export" xml:space="preserve">
+    <value>Экспорт</value>
+  </data>
+  <data name="Messages_Add" xml:space="preserve">
+    <value>Добавить сообщение</value>
+  </data>
+  <data name="Messages_Reason" xml:space="preserve">
+    <value>Причина</value>
+  </data>
+  <data name="Messages_Activity" xml:space="preserve">
+    <value>Занятие</value>
+  </data>
+  <data name="Messages_Done" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="Messages_Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Messages_Show" xml:space="preserve">
+    <value>Показывать сообщение: {0}</value>
+  </data>
+  <data name="Messages_ImportHeading" xml:space="preserve">
+    <value>Импорт из текстового файла</value>
+  </data>
+  <data name="Messages_ImportFormat" xml:space="preserve">
+    <value>Две строки на сообщение: причина, затем занятие. Между сообщениями пустая строка.</value>
+  </data>
+  <data name="Messages_ImportTarget" xml:space="preserve">
+    <value>Новые сообщения попадут в «{0}», прежние останутся</value>
+  </data>
+  <data name="Messages_ChooseFile" xml:space="preserve">
+    <value>Выбрать файл</value>
+  </data>
+  <data name="Messages_CancelImport" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Messages_ExampleName" xml:space="preserve">
+    <value>messages.txt</value>
+  </data>
+  <data name="Messages_Example" xml:space="preserve">
+    <value>Вечер короткий. Оставь его для своих планов.
+Приготовь что-нибудь новое.
+
+Скука — не повод играть.
+Наведи порядок на одной полке.</value>
+  </data>
+  <data name="Messages_ImportTitle" xml:space="preserve">
+    <value>Импорт сообщений</value>
+  </data>
+  <data name="Messages_ExportTitle" xml:space="preserve">
+    <value>Экспорт сообщений</value>
+  </data>
+  <data name="Messages_TextFilter" xml:space="preserve">
+    <value>Текстовые файлы</value>
+  </data>
+  <data name="Messages_AddedOne" xml:space="preserve">
+    <value>Добавлено 1 сообщение</value>
+  </data>
+  <data name="Messages_Added" xml:space="preserve">
+    <value>Добавлено сообщений: {0}</value>
+  </data>
+  <data name="Messages_TooLong" xml:space="preserve">
+    <value>, слишком длинных: {0}</value>
+  </data>
+  <data name="Messages_NoNew" xml:space="preserve">
+    <value>В файле нет новых сообщений</value>
+  </data>
+  <data name="Messages_FileNotRead" xml:space="preserve">
+    <value>Не удалось прочитать файл</value>
+  </data>
+  <data name="Messages_FileNotSaved" xml:space="preserve">
+    <value>Не удалось сохранить файл</value>
+  </data>
+  <data name="Messages_Exported" xml:space="preserve">
+    <value>Сообщения экспортированы</value>
+  </data>
+  <data name="Messages_Deleted" xml:space="preserve">
+    <value>Сообщение удалено</value>
+  </data>
+  <data name="Messages_NoReason" xml:space="preserve">
+    <value>Причина не заполнена</value>
+  </data>
+  <data name="Messages_NotSaved" xml:space="preserve">
+    <value>Не сохранено. {0}</value>
+  </data>
 </root>

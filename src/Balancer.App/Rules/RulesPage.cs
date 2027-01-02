@@ -20,7 +20,7 @@ public sealed record ChangeLine(
 /// A page with some of the rules. It keeps the changes until the user saves them, and shows what the agent made of them.
 /// Every page saves only its own rules.
 /// </summary>
-public abstract class RulesPage : INotifyPropertyChanged
+public abstract class RulesPage : IEditablePage, INotifyPropertyChanged
 {
     private readonly ActionCommand _save, _undo, _cancel, _reload;
     // The rules the user started from, and the same rules with the changes of this page.
@@ -59,13 +59,10 @@ public abstract class RulesPage : INotifyPropertyChanged
     /// <summary>False if the rules could not be read, so there is nothing to change.</summary>
     public bool CanEdit => Rules.IsRead;
 
-    /// <summary>The name of the page.</summary>
     public abstract string Name { get; }
 
-    /// <summary>A command was sent, and the agent has not answered yet.</summary>
     public bool IsBusy => _status is Status.Saving or Status.Cancelling;
 
-    /// <summary>Ends when the agent has answered the last command.</summary>
     public Task LastCommand { get; private set; } = Task.CompletedTask;
 
     public bool HasChanges => !RulesComparison.AreSame(Before, After);

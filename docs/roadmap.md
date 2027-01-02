@@ -40,7 +40,7 @@ A console program that prints Steam and game events. It does not close anything.
 - [x] [Screen mockups](../design/README.md)
 - [x] App shell, English and Russian with a switch in Settings
 - [x] Schedule and rules, with the rule settings in Settings
-- [ ] Messages
+- [x] Messages
 - [x] Overview and statistics
 - [ ] Light and dark themes
 - [ ] README with screenshots of the finished app

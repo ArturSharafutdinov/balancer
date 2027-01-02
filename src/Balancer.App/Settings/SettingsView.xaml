@@ -39,13 +39,22 @@
         </StackPanel>
       </DockPanel>
     </Border>
-    <Border Style="{StaticResource Row}" Height="65" BorderThickness="0,1">
+    <Border Style="{StaticResource Row}">
       <DockPanel>
         <ComboBox DockPanel.Dock="Right" Width="144" VerticalAlignment="Center" ItemsSource="{Binding Languages}" DisplayMemberPath="Name"
                   SelectedItem="{Binding SelectedLanguage}" AutomationProperties.Name="{l:Text Settings_Language}" />
         <StackPanel VerticalAlignment="Center">
           <TextBlock Style="{StaticResource BodyText}" Text="{l:Text Settings_Language}" />
           <TextBlock Style="{StaticResource NoteText}" Text="{l:Text Settings_LanguageNote}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Border Style="{StaticResource Row}" Height="65" BorderThickness="0,1">
+      <DockPanel>
+        <Button x:Name="MessagesButton" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{l:Text Settings_OpenMessages}" AutomationProperties.Name="{l:Text Section_Messages}" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource BodyText}" Text="{l:Text Section_Messages}" />
+          <TextBlock Style="{StaticResource NoteText}" Text="{l:Text Settings_MessagesNote}" />
         </StackPanel>
       </DockPanel>
     </Border>

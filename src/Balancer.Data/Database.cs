@@ -67,6 +67,14 @@ public static class Database
             cause TEXT NOT NULL
         ) STRICT;
         """,
+        """
+        CREATE TABLE message_sets (
+            language TEXT NOT NULL,
+            name TEXT NOT NULL,
+            messages TEXT NOT NULL,
+            PRIMARY KEY (language, name)
+        ) STRICT, WITHOUT ROWID;
+        """,
     ];
 
     /// <summary>Opens the database for the agent, the only process that writes to it.</summary>

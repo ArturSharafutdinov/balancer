@@ -86,10 +86,11 @@ extension:  extended_until = deadline + M minutes, if a game is running and exte
 
 | Command | What the agent does |
 |---|---|
-| `status` | Returns the deadline of the running game and the extensions that are left. Every other command returns the same |
+| `status` | Returns the deadline of the running game and the extensions that are left. The next three commands return the same |
 | `extend` | Extends the running session, if its warning is due and extensions are left |
 | `save` | Takes the rules before and after the change, checks them and applies or delays the difference |
 | `cancel` | Cancels a waiting change by its ID |
+| `saveMessages` | Replaces all messages of one set in one language after checking them. Returns only whether it worked |
 
 The types are in `Balancer.Core/Commands`, together with the client.
 
@@ -112,10 +113,10 @@ Data is stored in `%LOCALAPPDATA%\Balancer\`. For development, the `BALANCER_DAT
 | `rule_changes` | Changes that wait for 24 hours: time effective, rules before and after as JSON |
 | `extensions` | Time used, end of the added time |
 | `block_events` | Attempts to play: time, time zone offset, what was launched, what blocked it |
-| `messages` | Pack, language, situation type, reason, activity, enabled |
+| `message_sets` | Language, name of the set, all its messages as JSON: reason, activity, enabled. Only sets that the user has changed are here |
 | `settings` | Everything else |
 
-`messages` and `settings` are planned, the other tables exist. `Balancer.Data` contains the only code that works with the database. The schema version is in `PRAGMA user_version`, and each new version is a new migration step.
+`settings` is planned, the other tables exist. `Balancer.Data` contains the only code that works with the database. The schema version is in `PRAGMA user_version`, and each new version is a new migration step.
 
 End reasons: `User` (the user stopped on their own), `Schedule`, `DailyLimit`, `WeeklyLimit`, `Unknown` (Steam crashed or the agent was not running). If the game is closed after the warning but before the deadline, the reason is `User`.
 
@@ -127,7 +128,16 @@ Rules are stored as versions, so past statistics can be compared with the limit 
 
 ### Messages
 
-The app comes with neutral messages in `src/Balancer.App/Messages/<language>/<set>.txt`. The format is the one for imported files: two lines for each message, the reason and the activity, and an empty line between messages. The block window shows a random message from the set: `OutsideSchedule`, `LimitReached` or `EndOfSession`. Editing and importing messages is planned.
+The app comes with neutral messages in `src/Balancer.App/Messages/<language>/<set>.txt`. The format is the one for imported files: two lines for each message, the reason and the activity, and an empty line between messages. The sets are `OutsideSchedule`, `LimitReached` and `EndOfSession`.
+
+- **Storage.** Until the user changes a set, it has the neutral messages and is not in the database. The first change saves the whole set, and from then on an update of the app does not change it. Every language has its own sets, so after a switch of the language the messages of that language are shown.
+- **Block window.** It shows a random message from those that are on. If there are none, it shows only the cause, the timeline and the time.
+- **Messages page.** It opens from Settings. There is no Save button: a switch, a deletion and an import are sent to the agent at once, and a text when its editor closes. The changes of a set wait for each other, and the page shows only what the agent has saved. If that fails, the editor stays open or the switch returns. Messages are not rules, so nothing waits 24 hours.
+- **Unsaved text.** If a message is open and its text has changed, the window asks about it before closing, as it does for the rules.
+- **Undo.** Deleting and importing can be undone until the next change.
+- **Import.** `MessageFile` reads up to 1 MB in UTF-8 or UTF-16 and otherwise in the encoding of Windows, because older versions of Notepad save Russian texts this way. Known messages are skipped, and so are those with a line longer than 200 characters. The page tells how many were too long.
+- **Long lists.** Only the visible lines have elements, so a set can have a thousand messages.
+- **Check with the real agent.** On 2027-01-02 the real window and the published agent ran together on a temporary data folder, in English and in Russian. Editing, turning off, importing through the Windows file dialog and the block window with the saved messages worked, and the keyboard moved into an opened message and back. Export was checked only by tests.
 
 ### Message pack format
 
@@ -226,7 +236,7 @@ Test libraries, which are not shipped with the app:
 ### Tests
 
 - **Agent.** `AgentSettings` contains everything the agent shares with the computer: its instance name, data folder, Steam registry key and the functions that look at the Steam process. Tests replace all of it, so the whole agent runs in them without the real Steam client and without disturbing an installed agent.
-- **Interface.** Windows open outside the screen, and the tests check their texts, buttons and the colours of the timeline. The tests share one WPF application and run one after another. `FakeAgent` answers commands through a real pipe and keeps the rules in a temporary database, so saving is tested without the real agent. Hours are drawn with mouse messages sent straight to the test window, and the real mouse does not move.
+- **Interface.** Windows open outside the screen, and the tests check their texts, buttons and the colours of the timeline. The tests share one WPF application and run one after another. `FakeAgent` answers commands through a real pipe and keeps the rules and messages in a temporary database, so saving is tested without the real agent. Hours are drawn with mouse messages sent straight to the test window, and the real mouse does not move.
 - **Not covered by tests:** real changes of the foreground window, the console of `--probe`, the minimize and maximize buttons, and closing the window of another program. Testing them would take the focus away from the person at the computer.
 
 To measure the coverage:

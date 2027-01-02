@@ -332,7 +332,7 @@ public sealed partial class MainWindowTests : IDisposable
     private static MainWindow Open(FakeAgent agent, Func<MainWindow, UnsavedChoice>? askAboutUnsaved = null)
     {
         MainWindow window = new(
-            new MainViewModel(Path.Combine(Path.GetDirectoryName(agent.DatabasePath)!, "app.json"), agent.Rules, () => null), askAboutUnsaved ?? (_ => UnsavedChoice.Discard));
+            new MainViewModel(Path.Combine(Path.GetDirectoryName(agent.DatabasePath)!, "app.json"), agent.Rules, agent.Messages, FakeAgent.NoDialogs), askAboutUnsaved ?? (_ => UnsavedChoice.Discard));
         Sta.ShowHidden(window);
         return window;
     }

@@ -291,7 +291,7 @@ public sealed class HistoryTests : IDisposable
         Assert.Equal(TimeSpan.FromSeconds(15.1), Read(agent).UntilNextMinute());
     });
 
-    private static MainViewModel Read(FakeAgent agent) => new(Path.Combine(Path.GetDirectoryName(agent.DatabasePath)!, "app.json"), agent.Rules, () => null);
+    private static MainViewModel Read(FakeAgent agent) => new(Path.Combine(Path.GetDirectoryName(agent.DatabasePath)!, "app.json"), agent.Rules, agent.Messages, FakeAgent.NoDialogs);
 
     private static MainWindow Open(FakeAgent agent)
     {

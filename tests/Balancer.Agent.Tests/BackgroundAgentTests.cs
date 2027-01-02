@@ -1,6 +1,9 @@
 using System.IO.Pipes;
 using Balancer.Core.Commands;
+using Balancer.Core.Messages;
 using Balancer.Core.Rules;
+using Balancer.Data;
+using Microsoft.Data.Sqlite;
 
 namespace Balancer.Agent.Tests;
 
@@ -92,6 +95,22 @@ public sealed class BackgroundAgentTests : IDisposable
         FakeSteam.WaitFor(() => _steam.Sessions() is ["Schedule"], "a finished session");
         new BackgroundAgent(_steam.Settings).Stop();
         await agent;
+    }
+
+    [Fact]
+    public async Task Messages_from_the_interface_are_checked_and_saved()
+    {
+        Task<int> agent = Start();
+        MessageList list = new("ru", MessageSet.LimitReached, [new Message("Хватит на сегодня.", "Разомнись.", false)]);
+
+        Assert.Equal(new AgentReply(), await _steam.Client.SendAsync(new AgentRequest(AgentCommand.SaveMessages, Messages: list)));
+        Assert.NotNull((await _steam.Client.SendAsync(new AgentRequest(AgentCommand.SaveMessages)))?.Problem);
+        Assert.NotNull((await _steam.Client.SendAsync(new AgentRequest(AgentCommand.SaveMessages, Messages: list with { Messages = [new Message("", "")] })))?.Problem);
+
+        new BackgroundAgent(_steam.Settings).Stop();
+        await agent;
+        using SqliteConnection database = Database.OpenForReading(_steam.Settings.DatabasePath)!;
+        Assert.Equal(list.Messages, new MessageStore(database).Find(MessageSet.LimitReached, "ru"));
     }
 
     [Fact]

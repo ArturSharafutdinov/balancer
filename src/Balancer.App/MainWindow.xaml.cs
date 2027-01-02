@@ -37,6 +37,9 @@ public partial class MainWindow : Window
         };
         _minute.Start();
         OverviewPage.SetScheduleButton.Click += (_, _) => ScheduleTab.IsChecked = true;
+        SettingsPage.MessagesButton.Click += (_, _) => ShowMessages(true);
+        MessagesPage.BackButton.Click += (_, _) => ShowMessages(false);
+        SettingsTab.Click += (_, _) => ShowMessages(false);
         // A waiting change can take effect while another window is in front.
         Activated += (_, _) => model.Reload();
         Localizer.Current.PropertyChanged += OnLanguageChanged;
@@ -96,8 +99,23 @@ public partial class MainWindow : Window
             return;
         }
 
-        object page = _model.Unsaved[0];
+        IEditablePage page = _model.Unsaved[0];
         (page == _model.Schedule ? ScheduleTab : page == _model.Rules ? RulesTab : SettingsTab).IsChecked = true;
+        ShowMessages(page == _model.Messages);
+    }
+
+    /// <summary>Opens the Messages page in place of Settings or returns from it.</summary>
+    private void ShowMessages(bool isOpen)
+    {
+        if (isOpen == MessagesPage.IsVisible)
+        {
+            return;
+        }
+
+        SettingsPage.Visibility = isOpen ? Visibility.Collapsed : Visibility.Visible;
+        MessagesPage.Visibility = isOpen ? Visibility.Visible : Visibility.Collapsed;
+        // The button that was pressed is gone, and the keyboard needs a place to go on from.
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () => (isOpen ? MessagesPage.BackButton : SettingsPage.MessagesButton).Focus());
     }
 
     /// <summary>Windows is shutting down and does not wait for an answer.</summary>

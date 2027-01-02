@@ -75,7 +75,8 @@ A session ends at whichever comes first: the end of the interval, the end of the
 - **[A]** Messages can be imported from a file as well as added by hand.
 - **[A]** The file is plain text with two lines for each message, the reason and the activity, and an empty line between messages. Imported messages are added to the open set. Existing messages stay, and repeated ones are skipped.
 - **[A]** There are separate sets for different situations: launch outside the schedule, limit reached, end of session.
-- **[A]** Messages can be edited, disabled and added in the interface.
+- **[A]** Messages can be edited, disabled and added in the interface. The open set can be exported to the same kind of file.
+- Implemented without a separate decision: every language has its own messages, a reason and an activity have at most 200 characters each, and if all messages of a set are off, the block window appears without one.
 - **[P]** Recent messages are not repeated.
 - **[P]** A pack with all the sets is a plain JSON file that can be imported and exported. Other users get a neutral pack and a prompt template that any AI can use to write a personal one.
 - **[P]** The owner's personal pack is not stored in git.

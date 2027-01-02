@@ -46,6 +46,7 @@ internal static class AgentPopups
     {
         RuleSet rules = new();
         IReadOnlyList<Session> sessions = [];
+        IReadOnlyList<Message> messages;
         using (SqliteConnection? database = Database.OpenForReading(databasePath))
         {
             if (database is not null)
@@ -53,6 +54,8 @@ internal static class AgentPopups
                 rules = new RuleStore(database).Load().ApplyDue(now).Current ?? rules;
                 sessions = new SessionStore(database).FindBetween(RuleEngine.WeekStart(rules, now, zone), now.AddDays(1));
             }
+
+            messages = [.. MessageLibrary.Read(database, ToSet(reason), Localizer.Current.Language).Where(message => message.IsEnabled)];
         }
 
         // The agent has just closed the game, so an extension is over even if its last second still lasts.
@@ -60,7 +63,8 @@ internal static class AgentPopups
         RuleState state = day.State;
         // Time left is of no use if nothing opens before the day ends.
         TimeSpan? left = state.LeftToday > TimeSpan.Zero && day.UnlocksAt is not null ? state.LeftToday : null;
-        Message message = MessagePack.Pick(ToSet(reason), Localizer.Current.Language, random);
+        // The user can turn off all messages. The window then shows only when playing is possible again.
+        Message message = messages.Count > 0 ? messages[random.Next(messages.Count)] : new Message("", "");
         return new BlockedContent(
             reason,
             message.Reason,

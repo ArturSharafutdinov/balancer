@@ -16,11 +16,4 @@ public static class MessagePack
         using StreamReader reader = new(stream);
         return Message.Parse(reader.ReadToEnd());
     }
-
-    public static Message Pick(MessageSet set, Language language, Random random)
-    {
-        ArgumentNullException.ThrowIfNull(random);
-        IReadOnlyList<Message> messages = Load(set, language);
-        return messages[random.Next(messages.Count)];
-    }
 }

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using Balancer.App.Localization;
+using Balancer.App.Messages;
 using Balancer.App.Popups;
 using Balancer.App.Rules;
 using Balancer.App.Settings;
@@ -43,7 +44,10 @@ public partial class App : Application
     }
 
     private static MainWindow CreateMainWindow(string preferencesPath) => new(new MainViewModel(
-        preferencesPath, new AgentRules(DataFolder.Database, AgentClient.Default, TimeProvider.System), RulesView.PickProgram));
+        preferencesPath,
+        new AgentRules(DataFolder.Database, AgentClient.Default, TimeProvider.System),
+        new MessageLibrary(DataFolder.Database, AgentClient.Default),
+        FileDialogs.Windows));
 
     /// <summary>
     /// Opens the window outside the screen and closes it. The installer does this because the first start after

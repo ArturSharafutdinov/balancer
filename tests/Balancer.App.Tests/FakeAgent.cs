@@ -1,6 +1,7 @@
 using System.IO;
 using System.IO.Pipes;
 using System.Text.Json;
+using Balancer.App.Messages;
 using Balancer.App.Rules;
 using Balancer.Core.Commands;
 using Balancer.Core.Rules;
@@ -33,12 +34,19 @@ internal sealed class FakeAgent : IDisposable
 
         _listening = isRunning ? Task.Run(ListenAsync) : Task.CompletedTask;
         // A running agent gets as much time as a slow machine needs. Without one the client always waits until the end.
-        Rules = new AgentRules(DatabasePath, new AgentClient(_pipeName, isRunning ? TimeSpan.FromSeconds(60) : TimeSpan.FromMilliseconds(100)), _clock);
+        AgentClient client = new(_pipeName, isRunning ? TimeSpan.FromSeconds(60) : TimeSpan.FromMilliseconds(100));
+        Rules = new AgentRules(DatabasePath, client, _clock);
+        Messages = new MessageLibrary(DatabasePath, client);
     }
 
     public static DateTimeOffset Now { get; } = new(2027, 1, 14, 20, 20, 0, TimeSpan.FromHours(3));
 
+    /// <summary>Somebody who closes every file dialog.</summary>
+    public static FileDialogs NoDialogs { get; } = new(() => null, () => null, _ => null);
+
     public AgentRules Rules { get; }
+
+    public MessageLibrary Messages { get; }
 
     public string DatabasePath => Path.Combine(_folder, "balancer.db");
 
@@ -127,6 +135,12 @@ internal sealed class FakeAgent : IDisposable
         }
 
         using SqliteConnection database = Database.OpenForWriting(DatabasePath);
+        if (request.Messages is { } messages)
+        {
+            new MessageStore(database).Save(messages);
+            return new AgentReply();
+        }
+
         RuleStore store = new(database);
         RuleBook book = store.Load();
         store.Save(request.Command is AgentCommand.Save ? book.Save(request.Before!, request.After!, _clock.Now) : book.Cancel(request.Change!.Value), _clock.Now);

@@ -5,6 +5,17 @@
         xmlns:l="clr-namespace:Balancer.App.Localization"
         Style="{StaticResource AppWindow}" Title="Balancer" Width="560" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen" Topmost="True">
+  <Window.Resources>
+    <!-- A message can have no activity, and there can be no message at all. -->
+    <Style x:Key="MessageText" TargetType="TextBlock" BasedOn="{StaticResource TitleText}">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Style.Triggers>
+        <Trigger Property="Text" Value="">
+          <Setter Property="Visibility" Value="Collapsed" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+  </Window.Resources>
   <WindowChrome.WindowChrome>
     <WindowChrome CaptionHeight="36" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False" />
   </WindowChrome.WindowChrome>
@@ -13,8 +24,8 @@
     <Border Background="{StaticResource ContentBrush}" Padding="24,20">
       <StackPanel>
         <TextBlock Style="{StaticResource BodyText}" Foreground="{StaticResource SecondaryTextBrush}" Text="{Binding Cause}" />
-        <TextBlock Style="{StaticResource TitleText}" Margin="0,8,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Why}" AutomationProperties.HeadingLevel="Level1" />
-        <TextBlock Style="{StaticResource TitleText}" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" Text="{Binding Instead}" />
+        <TextBlock Style="{StaticResource MessageText}" Margin="0,8,0,0" FontWeight="SemiBold" Text="{Binding Why}" AutomationProperties.HeadingLevel="Level1" />
+        <TextBlock Style="{StaticResource MessageText}" Foreground="{StaticResource AccentBrush}" Text="{Binding Instead}" />
         <c:DayTimeline Margin="0,20,0,0" Content="{Binding Timeline}" AutomationProperties.Name="{Binding TimelineText}" />
         <DockPanel Margin="0,20,0,0">
           <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Padding="20,0" VerticalAlignment="Center"

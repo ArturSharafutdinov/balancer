@@ -54,7 +54,7 @@ public sealed class SettingsTests : IDisposable
     public void Window_SwitchesLanguageFromList() => Sta.Run(() =>
     {
         using FakeAgent agent = new();
-        MainWindow window = new(new MainViewModel(FilePath, agent.Rules, () => null));
+        MainWindow window = new(new MainViewModel(FilePath, agent.Rules, agent.Messages, FakeAgent.NoDialogs));
         Sta.ShowHidden(window);
         window.SettingsTab.IsChecked = true;
         Sta.FinishLayout();

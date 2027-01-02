@@ -1,3 +1,4 @@
+using Balancer.App.Messages;
 using Balancer.App.Overview;
 using Balancer.App.Rules;
 using Balancer.App.Schedule;
@@ -16,14 +17,17 @@ public sealed class MainViewModel
 
     /// <param name="preferencesPath">The file with settings of the interface.</param>
     /// <param name="rules">The rules.</param>
-    /// <param name="pickProgram">Asks the user for a program to block.</param>
-    public MainViewModel(string preferencesPath, AgentRules rules, Func<string?> pickProgram)
+    /// <param name="messages">The messages of the block window.</param>
+    /// <param name="dialogs">Asks the user for files.</param>
+    public MainViewModel(string preferencesPath, AgentRules rules, MessageLibrary messages, FileDialogs dialogs)
     {
         ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(dialogs);
         _rules = rules;
         Schedule = new ScheduleViewModel(rules);
-        Rules = new RulesViewModel(rules, pickProgram);
+        Rules = new RulesViewModel(rules, dialogs.PickProgram);
         Settings = new SettingsViewModel(preferencesPath, rules);
+        Messages = new MessagesViewModel(messages, dialogs);
         rules.Changed += (_, _) => UpdateHistory();
         rules.Load();
     }
@@ -38,13 +42,15 @@ public sealed class MainViewModel
 
     public SettingsViewModel Settings { get; }
 
+    public MessagesViewModel Messages { get; }
+
     /// <summary>A command was sent, and the agent has not answered yet.</summary>
     public bool IsBusy => Pages.Any(page => page.IsBusy);
 
     /// <summary>The pages with changes that are not saved, in the order of the menu.</summary>
-    public IReadOnlyList<RulesPage> Unsaved => [.. Pages.Where(page => page.HasChanges)];
+    public IReadOnlyList<IEditablePage> Unsaved => [.. Pages.Where(page => page.HasChanges)];
 
-    private RulesPage[] Pages => [Schedule, Rules, Settings];
+    private IEditablePage[] Pages => [Schedule, Rules, Settings, Messages];
 
     /// <summary>Waits until the agent has answered every command.</summary>
     public Task FinishCommandsAsync() => Task.WhenAll(Pages.Select(page => page.LastCommand));
@@ -52,7 +58,7 @@ public sealed class MainViewModel
     /// <summary>Saves the changes of all pages. Stops at the first page that could not be saved.</summary>
     public async Task SaveAllAsync()
     {
-        foreach (RulesPage page in Unsaved)
+        foreach (IEditablePage page in Unsaved)
         {
             await page.SaveAsync();
             if (page.HasChanges)
@@ -62,8 +68,12 @@ public sealed class MainViewModel
         }
     }
 
-    /// <summary>Reads the rules again. They can change while the window is open, for example when a waiting change takes effect.</summary>
-    public void Reload() => _rules.Load();
+    /// <summary>Reads everything again. The rules can change while the window is open, for example when a waiting change takes effect.</summary>
+    public void Reload()
+    {
+        _rules.Load();
+        Messages.Load();
+    }
 
     /// <summary>Shows what has been played up to now.</summary>
     public void UpdateHistory()
@@ -84,5 +94,6 @@ public sealed class MainViewModel
         Schedule.Refresh();
         Rules.Refresh();
         Settings.Refresh();
+        Messages.Refresh();
     }
 }

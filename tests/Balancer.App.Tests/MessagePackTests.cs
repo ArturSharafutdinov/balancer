@@ -22,10 +22,4 @@ public class MessagePackTests
         Assert.True(counts[0] >= 4);
         Assert.Single(counts.Distinct());
     }
-
-    [Fact]
-    public void Pick_ReturnsMessageFromSet()
-    {
-        Assert.Contains(MessagePack.Pick(MessageSet.LimitReached, Language.English, new Random(1)), MessagePack.Load(MessageSet.LimitReached, Language.English));
-    }
 }

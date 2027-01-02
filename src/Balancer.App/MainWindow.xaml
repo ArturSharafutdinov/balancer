@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:Balancer.App.Controls"
         xmlns:l="clr-namespace:Balancer.App.Localization"
+        xmlns:m="clr-namespace:Balancer.App.Messages"
         xmlns:o="clr-namespace:Balancer.App.Overview"
         xmlns:a="clr-namespace:Balancer.App.Statistics"
         xmlns:r="clr-namespace:Balancer.App.Rules"
@@ -52,7 +53,10 @@
         <a:StatisticsView x:Name="StatisticsPage" DataContext="{Binding Statistics}" Visibility="{Binding IsChecked, ElementName=StatisticsTab, Converter={StaticResource VisibleIf}}" />
         <s:ScheduleView x:Name="SchedulePage" DataContext="{Binding Schedule}" Visibility="{Binding IsChecked, ElementName=ScheduleTab, Converter={StaticResource VisibleIf}}" />
         <r:RulesView x:Name="RulesPage" DataContext="{Binding Rules}" Visibility="{Binding IsChecked, ElementName=RulesTab, Converter={StaticResource VisibleIf}}" />
-        <t:SettingsView x:Name="SettingsPage" DataContext="{Binding Settings}" Visibility="{Binding IsChecked, ElementName=SettingsTab, Converter={StaticResource VisibleIf}}" />
+        <Grid Visibility="{Binding IsChecked, ElementName=SettingsTab, Converter={StaticResource VisibleIf}}">
+          <t:SettingsView x:Name="SettingsPage" DataContext="{Binding Settings}" />
+          <m:MessagesView x:Name="MessagesPage" DataContext="{Binding Messages}" Visibility="Collapsed" />
+        </Grid>
       </Grid>
     </Border>
   </Grid>

@@ -37,7 +37,7 @@ Tidy one shelf.`;
     const about = { hours: 'Shown at game launch', limit: 'Shown at game launch', end: 'Shown after games are closed' };
     const tab = (id, text) => ({ text, on: id === set, pick: () => this.setState({ set: id, open: null, ...rest }), bg: id === set ? '#333d42' : NONE, color: id === set ? '#ecefef' : '#a3adb1' });
     return {
-      __NAV__, when: done ?? about[set], whenInk: done ? '#ecefef' : '#a3adb1', importing,
+      __NAV__, when: done ?? (all.some((m) => m.set === set && m.on) ? about[set] : 'No active messages, window appears without them'), whenInk: done ? '#ecefef' : '#a3adb1', importing,
       target: { hours: 'Outside schedule', limit: 'Limit reached', end: 'Time\'s up' }[set],
       startImport: () => this.setState({ importing: true, open: null, ...rest }), cancelImport: () => this.setState({ importing: false }), choose: () => this.read(this.file),
       undo: back ? () => this.setState({ all: back, ...rest }) : null,
@@ -47,7 +47,7 @@ Tidy one shelf.`;
         why: m.why, instead: m.instead, on: m.on, ink: m.on ? '#ecefef' : '#a3adb1', editing: m.id === open, closed: m.id !== open,
         track: m.on ? '#e3b94f' : '#59656b', knob: m.on ? '24px' : '4px', dot: m.on ? '#14181a' : '#ecefef',
         open: () => this.setState({ open: m.id, importing: false }), close: () => this.setState({ open: null, all: all.filter((x) => x.why.trim() || x.instead.trim()) }),
-        toggle: () => change(m.id, { on: !m.on }), remove: () => this.setState({ open: null, all: all.filter((x) => x.id !== m.id), ...rest }),
+        toggle: () => change(m.id, { on: !m.on }), remove: () => this.setState({ open: null, all: all.filter((x) => x.id !== m.id), ...(m.why.trim() ? { done: 'Message deleted', back: all } : rest) }),
         setWhy: (e) => change(m.id, { why: e.target.value }), setInstead: (e) => change(m.id, { instead: e.target.value }),
       })),
     };

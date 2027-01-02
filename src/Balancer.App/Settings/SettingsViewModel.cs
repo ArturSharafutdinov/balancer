@@ -55,6 +55,8 @@ public sealed class SettingsViewModel : RulesPage
     /// <summary>When a new day starts for the limits.</summary>
     public StepperViewModel DayStart { get; }
 
+    public override string Name => Texts["Section_Settings"];
+
     protected override string OldRulesText => Texts["Settings_Old"];
 
     protected override string NewRulesText => Texts["Settings_Saved"];

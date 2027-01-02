@@ -43,8 +43,14 @@
     </Style>
   </UserControl.Resources>
   <DockPanel>
-    <TextBlock DockPanel.Dock="Top" Style="{StaticResource TitleText}" Text="{l:Text Section_Schedule}" AutomationProperties.HeadingLevel="Level1" />
-    <TextBlock DockPanel.Dock="Top" Style="{StaticResource BodyText}" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,20" TextTrimming="CharacterEllipsis" Text="{Binding Note}" />
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+      <Button x:Name="RemoveScheduleButton" DockPanel.Dock="Right" Margin="24,0,0,0" VerticalAlignment="Center" Content="{l:Text Schedule_RemoveAll}" Command="{Binding RemoveSchedule}"
+              Visibility="{Binding CanRemoveSchedule, Converter={StaticResource VisibleIf}}" />
+      <StackPanel>
+        <TextBlock Style="{StaticResource TitleText}" Text="{l:Text Section_Schedule}" AutomationProperties.HeadingLevel="Level1" />
+        <TextBlock Style="{StaticResource BodyText}" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" Text="{Binding Note}" />
+      </StackPanel>
+    </DockPanel>
     <s:HourScale DockPanel.Dock="Top" Height="20" Margin="84,0,0,0" HasLabels="True" />
 
     <ItemsControl x:Name="Week" DockPanel.Dock="Top" ItemsSource="{Binding Days}" Focusable="False" IsEnabled="{Binding CanEdit}">

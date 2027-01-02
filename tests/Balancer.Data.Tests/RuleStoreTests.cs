@@ -72,6 +72,24 @@ public sealed class RuleStoreTests : IDisposable
     }
 
     [Fact]
+    public void Rules_that_were_set_up_once_are_remembered()
+    {
+        RuleSet schedule = new() { Schedule = [] };
+        _store.Save(new RuleBook(schedule, []), s_now);
+        Assert.Equal(RuleGroups.None, _store.Load().SetUp);
+
+        _store.Save(new RuleBook(schedule with { Warning = TimeSpan.FromMinutes(5) }, []), s_now);
+        _store.Save(new RuleBook(schedule, []), s_now);
+        Assert.Equal(RuleGroups.Limits, _store.Load().SetUp);
+        Assert.True(RulesComparison.AreSame(schedule, _store.Load().Current!));
+
+        _store.Save(new RuleBook(schedule with { StartsWithWindows = false }, []), s_now);
+        _store.Save(new RuleBook(schedule, []), s_now);
+        Assert.Equal(RuleGroups.All, _store.Load().SetUp);
+        Assert.True(RulesComparison.AreSame(schedule, _store.Load().Current!));
+    }
+
+    [Fact]
     public void Cancelled_changes_disappear()
     {
         RuleBook book = new RuleBook(s_rules, []).Save(s_rules, s_rules with { DailyLimit = null }, s_now);

@@ -337,6 +337,8 @@ public sealed class RuleEnforcerTests : IDisposable
         StartAgent(s_evening);
 
         Assert.Contains("limit", Save(s_evening, s_evening with { DailyLimit = TimeSpan.FromHours(-1) }).Problem, StringComparison.Ordinal);
+        string explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+        Assert.NotNull(Save(s_evening, s_evening with { Programs = [explorer] }).Problem);
         Assert.NotNull(_enforcer.Execute(new AgentRequest(AgentCommand.Save)).Problem);
         Assert.NotNull(_enforcer.Execute(new AgentRequest(AgentCommand.Cancel)).Problem);
 

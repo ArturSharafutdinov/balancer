@@ -10,11 +10,16 @@ public sealed class RuleStore(SqliteConnection connection) : IRuleStore
     public RuleBook Load()
     {
         RuleSet? current = null;
-        using (SqliteCommand command = Command(null, "SELECT rules FROM rule_sets ORDER BY id DESC LIMIT 1"))
+        RuleGroups setUp = RuleGroups.None;
+        using (SqliteCommand command = Command(null, "SELECT rules FROM rule_sets ORDER BY id DESC"))
         {
-            if (command.ExecuteScalar() is string json)
+            // The newest version is in force. The older ones tell which rules were set up before.
+            using SqliteDataReader row = command.ExecuteReader();
+            while (setUp != RuleGroups.All && row.Read())
             {
-                current = Parse(json);
+                RuleSet version = Parse(row.GetString(0));
+                current ??= version;
+                setUp |= RulesComparison.SetUpIn(version);
             }
         }
 
@@ -28,7 +33,7 @@ public sealed class RuleStore(SqliteConnection connection) : IRuleStore
             }
         }
 
-        return new RuleBook(current, pending);
+        return new RuleBook(current, pending, setUp);
     }
 
     public void Save(RuleBook book, DateTimeOffset now)

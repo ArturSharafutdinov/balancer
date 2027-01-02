@@ -44,4 +44,4 @@ The pictures and the preview need `preview/support.js`. On a new computer, save 
 | **13. Messages, import**<br>![Messages, import](screens/13-messages-import.png) | **14. Warning**<br>![Warning](screens/14-warning.png) |
 | **15. Warning, extended**<br>![Warning, extended](screens/15-warning-extended.png) | **16. Blocked, outside schedule**<br>![Blocked, outside schedule](screens/16-blocked-outside-schedule.png) |
 | **17. Blocked, daily limit**<br>![Blocked, daily limit](screens/17-blocked-daily-limit.png) | **18. Time's up**<br>![Time's up](screens/18-times-up.png) |
-| **19. App icon in Windows**<br>![App icon in Windows](screens/19-app-icon-in-windows.png) |  |
+| **19. App icon in Windows**<br>![App icon in Windows](screens/19-app-icon-in-windows.png) | **20. Closing with unsaved changes**<br>![Closing with unsaved changes](screens/20-closing-with-unsaved-changes.png) |

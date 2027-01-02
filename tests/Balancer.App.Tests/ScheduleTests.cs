@@ -80,7 +80,7 @@ public sealed class ScheduleTests : IDisposable
     {
         using FakeAgent agent = new();
         ScheduleViewModel page = Open(agent);
-        Assert.Equal("No schedule yet, games run at any time. Drag to add hours.", page.Note);
+        Assert.Equal("Without schedule, games run at any time. Drag to add hours.", page.Note);
 
         Draw(page, page.Days[6], 22.05, 25);
         Assert.Equal("22:00 – 01:00", page.Selected!.Text);
@@ -94,6 +94,51 @@ public sealed class ScheduleTests : IDisposable
         await page.SaveAsync();
         Assert.Equal("Saved", page.Lines.Single().Title);
         Assert.Equal([new ScheduleInterval(DayOfWeek.Sunday, TimeSpan.FromHours(22), TimeSpan.FromHours(3))], agent.Book.Current!.Schedule);
+    }
+
+    [Theory]
+    [InlineData("en", "Schedule removed", "Starts 24 hours after saving", "Without schedule, games run at any time. Drag to add hours.")]
+    [InlineData("ru", "Расписание убрано", "Применится через 24 часа", "Без расписания играть можно в любое время. Тяни мышью, чтобы добавить часы.")]
+    public async Task RemovedSchedule_WaitsAndCanBeCancelled(string language, string title, string delay, string note)
+    {
+        Localizer.Current.Language = Language.All.Single(l => l.Code == language);
+        using FakeAgent agent = new(s_rules);
+        ScheduleViewModel page = Open(agent);
+        Assert.True(page.CanRemoveSchedule);
+
+        page.RemoveSchedule.Execute(null);
+        Assert.Equal((title, delay, note), (page.Lines.Single().Title, page.Lines.Single().Note, page.Note));
+        Assert.All(page.Days, day => Assert.Empty(day.Windows));
+        Assert.False(page.CanRemoveSchedule);
+
+        page.Undo();
+        Assert.All(page.Days, day => Assert.Single(day.Windows));
+        Assert.True(page.CanRemoveSchedule);
+
+        page.RemoveSchedule.Execute(null);
+        await page.SaveAsync();
+        Assert.Equal(title, page.Lines.Single().Details);
+        Assert.NotNull(agent.Book.Current!.Schedule);
+        Assert.Null(agent.Book.Pending.Single().After.Schedule);
+        Assert.False(page.CanRemoveSchedule);
+
+        await page.CancelAsync(page.Lines.Single().Change!.Value);
+        Assert.All(page.Days, day => Assert.Single(day.Windows));
+    }
+
+    [Fact]
+    public void HoursDrawnAfterRemoval_MakeNewSchedule()
+    {
+        using FakeAgent agent = new(s_rules);
+        ScheduleViewModel page = Open(agent);
+
+        page.RemoveSchedule.Execute(null);
+        Draw(page, page.Days[4], 18.5, 20.5);
+        Assert.Equal("−19 h on 7 days", page.Lines.Single().Title);
+
+        // Without the drawn hours there is no schedule again, not an empty one that would block everything.
+        page.RemoveSelected();
+        Assert.Equal("Schedule removed", page.Lines.Single().Title);
     }
 
     [Fact]

@@ -1,0 +1,25 @@
+<Window x:Class="Balancer.App.UnsavedWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:Balancer.App.Controls"
+        xmlns:l="clr-namespace:Balancer.App.Localization"
+        Style="{StaticResource AppWindow}" Title="Balancer" Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="36" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False" />
+  </WindowChrome.WindowChrome>
+  <DockPanel>
+    <c:TitleBar DockPanel.Dock="Top" Height="36" LogoHeight="24" LogoMargin="23,0,0,0" />
+    <Border Background="{StaticResource ContentBrush}" Padding="24,20">
+      <StackPanel>
+        <TextBlock Style="{StaticResource TitleText}" FontWeight="SemiBold" Text="{l:Text Unsaved_Title}" AutomationProperties.HeadingLevel="Level1" />
+        <TextBlock x:Name="Pages" Style="{StaticResource BodyText}" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+          <Button x:Name="SaveButton" Style="{StaticResource AccentButton}" Padding="20,0" IsDefault="True" Click="OnSave" Content="{l:Text Change_Save}" />
+          <Button x:Name="DiscardButton" Margin="8,0,0,0" Click="OnDiscard" Content="{l:Text Unsaved_Discard}" />
+          <Button x:Name="StayButton" Margin="8,0,0,0" IsCancel="True" Content="{l:Text Unsaved_Cancel}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </DockPanel>
+</Window>

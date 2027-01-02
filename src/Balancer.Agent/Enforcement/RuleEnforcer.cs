@@ -20,6 +20,8 @@ internal sealed class RuleEnforcer(
     private static readonly TimeSpan s_sameDeadline = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan s_retryDelay = TimeSpan.FromMinutes(1), s_shortestWait = TimeSpan.FromMilliseconds(50);
 
+    private static readonly string s_windowsFolder = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+
     private RuleBook _book = store.Load();
     private bool _isStarted;
     private int _steamProcessId;
@@ -109,6 +111,11 @@ internal sealed class RuleEnforcer(
                 if (!before.IsValid(out string? problem) || !after.IsValid(out problem))
                 {
                     return Reply(problem);
+                }
+
+                if (after.Programs.Where(path => !before.Blocks(path)).Any(path => BlockedPrograms.Check(path, s_windowsFolder) is not ProgramProblem.None))
+                {
+                    return Reply("This program cannot be blocked.");
                 }
 
                 Replace(_book.Save(before, after, clock().Wall));

@@ -72,17 +72,20 @@ a{color:#e3b94f}a:hover{color:#f0cd72}
 </nav>
 
 <main style="flex: 1; min-width: 0; box-sizing: border-box; background: #1a1f22; border-radius: 8px 0 0 0; padding: 28px 36px 0; display: flex; flex-direction: column">
-<h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 400">Schedule</h1>
-<p style="margin: 4px 0 0; color: #a3adb1">Games run only during these hours. Drag to add or resize.</p>
+<div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 24px">
+<div><h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 400">Schedule</h1>
+<p style="margin: 4px 0 0; color: #a3adb1">{{ about }}</p></div>
+<sc-if value="{{ clear }}" hint-placeholder-val="{{ true }}"><button type="button" class="quiet" onClick="{{ clear }}" style="flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: #262d31">Remove schedule</button></sc-if>
+</div>
 
 <section aria-label="Week" style="flex: none; margin-top: 20px">
-<div aria-hidden="true" style="position: relative; height: 20px; margin-left: 76px; font-size: 12px; line-height: 16px; color: #a3adb1; font-variant-numeric: tabular-nums">
+<div aria-hidden="true" style="position: relative; height: 20px; margin-left: 84px; font-size: 12px; line-height: 16px; color: #a3adb1; font-variant-numeric: tabular-nums">
 <sc-for list="{{ hours }}" as="h" hint-placeholder-count="8"><span style="position: absolute; left: {{ h.left }}; transform: translateX(-50%)">{{ h.text }}</span></sc-for>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
 <div style="display: flex; align-items: center; height: 40px">
-<span style="width: 76px; flex: none; color: {{ d.color }}; font-weight: {{ d.weight }}">{{ d.name }}</span>
+<span style="width: 84px; flex: none; color: {{ d.color }}; font-weight: {{ d.weight }}">{{ d.name }}</span>
 <div class="track" onPointerDown="{{ d.down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}" style="position: relative; flex: 1; height: 40px; border-radius: 12px; background: #121618; cursor: crosshair; touch-action: none; user-select: none">
 <sc-for list="{{ hours }}" as="h" hint-placeholder-count="8"><span style="position: absolute; top: 0; height: 40px; left: {{ h.left }}; width: 1px; background: {{ h.line }}"></span></sc-for>
 <sc-for list="{{ d.windows }}" as="w" hint-placeholder-count="1">
@@ -130,7 +133,7 @@ class Component extends DCLogic {
     const draft = plan.map((day) => day.map((w) => ({ ...w })));
     const changed = (props.scene ?? 'saved') === 'changed';
     if (changed) draft[4][0].b = 22.5;
-    this.state = { saved: plan, draft, picked: changed ? 'w4' : null, typed: null, status: 'idle' };
+    this.state = { saved: plan, draft, picked: changed ? 'w4' : null, typed: null, status: 'idle', gone: false };
     this.next = 1;
     this.move = (e) => this.onMove(e);
     this.up = () => { this.drag = null; };
@@ -202,7 +205,8 @@ class Component extends DCLogic {
       bg: label === 'Schedule' ? '#1f262a' : NONE, color: label === 'Schedule' ? '#ecefef' : '#a3adb1',
       bar: label === 'Schedule' ? '#e3b94f' : NONE, push: label === 'Settings' ? 'auto' : '0',
     }));
-    const { saved, draft, picked, typed, status } = this.state;
+    const { saved, draft, picked, typed, status, gone } = this.state;
+    const none = gone && draft.every((day) => !day.length);
     const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], TODAY = 3;
     const pos = (t) => ((t - this.START) / this.SPAN * 100).toFixed(3) + '%';
     const dur = (m) => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') + ' min' : '') : m + ' min');
@@ -245,17 +249,20 @@ class Component extends DCLogic {
       if (now !== was) touched.add(names[i]);
     }
     const on = touched.size === 1 ? ' on ' + [...touched][0] : ' on ' + touched.size + ' days';
-    const undo = () => this.setState({ draft: saved, picked: null, typed: null, status: 'idle' });
-    const save = () => this.setState(more ? { status: 'waiting', picked: null } : { status: 'done', saved: draft, picked: null });
+    const undo = () => this.setState({ draft: saved, picked: null, typed: null, status: 'idle', gone: false });
+    const clear = () => this.setState({ draft: draft.map(() => []), picked: null, typed: null, status: 'idle', gone: true });
+    const save = () => this.setState(more || none ? { status: 'waiting', picked: null } : { status: 'done', saved: draft, picked: null });
     const bar = status === 'waiting' ? { title: 'Starts tomorrow at 20:20', note: 'Old schedule applies until then', undo, undoText: 'Cancel change', save: null }
       : status === 'done' ? { title: 'Saved', note: 'New schedule is in effect', undo: null, save: null }
       : more || less ? {
-        title: [more && '+' + dur(more), less && '−' + dur(less)].filter(Boolean).join(', ') + on,
-        note: more ? 'Starts 24 hours after saving' : 'Starts right after saving', undo, undoText: 'Undo', save,
+        title: none ? 'Schedule removed' : [more && '+' + dur(more), less && '−' + dur(less)].filter(Boolean).join(', ') + on,
+        note: more || none ? 'Starts 24 hours after saving' : 'Starts right after saving', undo, undoText: 'Undo', save,
       } : null;
 
     return {
-      nav, days, pick, picked: !!cur, bar, move: this.move, up: this.up,
+      nav, clear: none ? null : clear,
+      about: none ? 'Without schedule, games run at any time. Drag to add hours.' : draft.some((day) => day.length) ? 'Games run only during these hours. Drag to add or resize.' : 'Schedule is empty, games are always blocked. Drag to add hours.',
+      days, pick, picked: !!cur, bar, move: this.move, up: this.up,
       hours: [6, 9, 12, 15, 18, 21, 24, 27, 30].map((t) => ({ left: pos(t), text: this.clock(t), line: t > 6 && t < 30 ? '#1f262a' : NONE })),
     };
   }

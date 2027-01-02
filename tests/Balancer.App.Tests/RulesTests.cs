@@ -139,6 +139,51 @@ public sealed class RulesTests : IDisposable
     }
 
     [Fact]
+    public async Task FirstRulesAfterSchedule_ApplyAtOnceAndOnlyOnce()
+    {
+        using FakeAgent agent = new(new RuleSet { Schedule = s_rules.Schedule });
+        RulesViewModel page = Open(agent);
+
+        page.ExtensionCount.More.Execute(null);
+        Assert.Equal("Starts right after saving", page.Lines.Single().Note);
+        await page.SaveAsync();
+        Assert.Equal(2, agent.Book.Current!.Extensions.Count);
+
+        page.ExtensionCount.More.Execute(null);
+        Assert.Equal("Starts 24 hours after saving", page.Lines.Single().Note);
+    }
+
+    [Theory]
+    [InlineData("en", "Windows programs can't be blocked", "Balancer can't block itself", "Steam is already listed")]
+    [InlineData("ru", "Программы Windows блокировать нельзя", "Balancer не может заблокировать себя", "Steam уже есть в списке")]
+    public void ProgramThatCannotBeBlocked_IsExplainedAndNotAdded(string language, string windows, string balancer, string steam)
+    {
+        Localizer.Current.Language = Language.All.Single(l => l.Code == language);
+        using FakeAgent agent = new(s_rules);
+        string? picked = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+        RulesViewModel page = new(agent.Rules, () => picked);
+        agent.Rules.Load();
+        Assert.Empty(page.ProgramNote);
+
+        page.AddProgram.Execute(null);
+        Assert.Equal(windows, page.ProgramNote);
+        picked = @"C:\Apps\Balancer\Balancer.exe";
+        page.AddProgram.Execute(null);
+        Assert.Equal(balancer, page.ProgramNote);
+        picked = @"C:\Steam\steam.exe";
+        page.AddProgram.Execute(null);
+        // The window reads the rules again when the dialog closes, and the explanation has to stay.
+        agent.Rules.Load();
+        Assert.Equal(steam, page.ProgramNote);
+        Assert.False(page.HasChanges);
+
+        picked = Epic;
+        page.AddProgram.Execute(null);
+        Assert.Empty(page.ProgramNote);
+        Assert.Equal(3, page.Programs.Count);
+    }
+
+    [Fact]
     public void Limits_TurnOffSeparatelyAndReturnToSameValue()
     {
         using FakeAgent agent = new(s_rules with { DailyLimit = TimeSpan.FromHours(2) });

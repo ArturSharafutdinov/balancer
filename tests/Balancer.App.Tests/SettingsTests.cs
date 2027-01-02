@@ -14,6 +14,8 @@ namespace Balancer.App.Tests;
 public sealed class SettingsTests : IDisposable
 {
     private static readonly Language s_russian = Language.All.Single(l => l.Code == "ru");
+    // The settings were changed before, so this is not the first setup.
+    private static readonly RuleSet s_rules = new() { DayStart = TimeSpan.FromHours(5) };
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "balancer-tests-" + Guid.NewGuid().ToString("N"));
 
     private string FilePath => Path.Combine(_folder, "app.json");
@@ -75,7 +77,7 @@ public sealed class SettingsTests : IDisposable
     [Fact]
     public async Task Autostart_TurningOffWaitsAndTurningOnDoesNot()
     {
-        using FakeAgent agent = new(new RuleSet());
+        using FakeAgent agent = new(s_rules);
         SettingsViewModel settings = new(FilePath, agent.Rules);
         agent.Rules.Load();
 
@@ -96,16 +98,16 @@ public sealed class SettingsTests : IDisposable
     [Fact]
     public async Task DayStart_MovesByHoursAndWaits()
     {
-        using FakeAgent agent = new(new RuleSet());
+        using FakeAgent agent = new(s_rules);
         SettingsViewModel settings = new(FilePath, agent.Rules);
         agent.Rules.Load();
-        Assert.Equal("06:00", settings.DayStart.Text);
+        Assert.Equal("05:00", settings.DayStart.Text);
 
         settings.DayStart.Less.Execute(null);
-        Assert.Equal("Day start: 06:00 → 05:00", settings.Lines.Single().Title);
+        Assert.Equal("Day start: 05:00 → 04:00", settings.Lines.Single().Title);
         await settings.SaveAsync();
 
-        Assert.Equal(TimeSpan.FromHours(5), agent.Book.Pending.Single().After.DayStart);
+        Assert.Equal(TimeSpan.FromHours(4), agent.Book.Pending.Single().After.DayStart);
         for (int i = 0; i < 20; i++)
         {
             if (settings.DayStart.CanLess)

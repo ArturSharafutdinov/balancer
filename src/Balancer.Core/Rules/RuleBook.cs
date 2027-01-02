@@ -10,19 +10,23 @@ public sealed record RuleChange(Guid Id, DateTimeOffset EffectiveAt, RuleSet Bef
 /// <summary>The rules in force and the changes that wait for their time.</summary>
 /// <param name="Current">The rules in force, or null until the user sets them. Without rules nothing is blocked.</param>
 /// <param name="Pending">Waiting changes, the earliest first.</param>
-public sealed record RuleBook(RuleSet? Current, IReadOnlyList<RuleChange> Pending)
+/// <param name="Earlier">The groups that were set up in earlier versions of the rules.</param>
+public sealed record RuleBook(RuleSet? Current, IReadOnlyList<RuleChange> Pending, RuleGroups Earlier = RuleGroups.None)
 {
     /// <summary>How long a change that loosens the rules waits.</summary>
     public static readonly TimeSpan Delay = TimeSpan.FromHours(24);
 
     public static RuleBook Empty { get; } = new(null, []);
 
+    /// <summary>The groups the user has set up at least once. Going back to the defaults does not change this, so the first setup cannot be repeated.</summary>
+    public RuleGroups SetUp => Current is { } rules ? Earlier | RulesComparison.SetUpIn(rules) : Earlier;
+
     /// <summary>The rules after all waiting changes have taken effect, or null until the user sets them.</summary>
     public RuleSet? Planned => ApplyDue(DateTimeOffset.MaxValue).Current;
 
     /// <summary>
     /// Saves a change. Stricter rules apply at once. If anything becomes looser, the whole change waits for 24 hours.
-    /// The first rules apply at once.
+    /// The first setup of each group applies at once.
     /// </summary>
     /// <param name="before">The rules the user saw. They can be older than <see cref="Current"/>, and only what the user changed is applied.</param>
     /// <param name="after">The rules the user saved.</param>
@@ -40,9 +44,9 @@ public sealed record RuleBook(RuleSet? Current, IReadOnlyList<RuleChange> Pendin
         // The latest decision about a setting replaces the earlier ones that still wait.
         RuleChange[] pending = [.. book.Pending.Select(change => Supersede(change, before, after)).Where(change => !RulesComparison.AreSame(change.Before, change.After))];
         RuleSet changed = Apply(before, after, current);
-        return RulesComparison.IsLooser(current, changed)
-            ? new RuleBook(current, [.. pending, new RuleChange(Guid.NewGuid(), now + Delay, before, after)])
-            : new RuleBook(changed, pending);
+        return RulesComparison.IsLooser(current, changed, book.SetUp)
+            ? new RuleBook(current, [.. pending, new RuleChange(Guid.NewGuid(), now + Delay, before, after)], book.SetUp)
+            : new RuleBook(changed, pending, book.SetUp);
     }
 
     /// <summary>Cancels a waiting change. Does nothing if it has already been applied or cancelled.</summary>
@@ -61,7 +65,7 @@ public sealed record RuleBook(RuleSet? Current, IReadOnlyList<RuleChange> Pendin
             rules = Apply(change.Before, change.After, rules);
         }
 
-        return new RuleBook(rules, [.. Pending.Where(change => change.EffectiveAt > now)]);
+        return new RuleBook(rules, [.. Pending.Where(change => change.EffectiveAt > now)], SetUp);
     }
 
     /// <summary>Makes the same change to other rules.</summary>

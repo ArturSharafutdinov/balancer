@@ -63,7 +63,7 @@ public sealed record RuleSet
             _ when Warning < TimeSpan.Zero || Warning > day => "The warning time is wrong.",
             _ when Extensions is null || Extensions.Count < 0 || !Enum.IsDefined(Extensions.Per) || Extensions.Length <= TimeSpan.Zero || Extensions.Length > day
                 => "The extensions are wrong.",
-            _ when Programs is null || Programs.Any(path => !Path.IsPathFullyQualified(path ?? "")) => "A program needs a full path.",
+            _ when Programs is null || Programs.Any(path => !Path.IsPathFullyQualified(path ?? "") || path!.Contains('\0', StringComparison.Ordinal)) => "A program needs a full path.",
             _ when DayStart < TimeSpan.Zero || DayStart >= day => "The start of the day is wrong.",
             _ => null,
         };

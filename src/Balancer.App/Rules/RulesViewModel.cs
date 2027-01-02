@@ -15,9 +15,11 @@ public sealed record ProgramLine(string Name, string Note, string? Path, string 
 /// <summary>The Rules page: limits, warning, extensions and blocked programs.</summary>
 public sealed class RulesViewModel : RulesPage
 {
+    private static readonly string s_windowsFolder = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
     private static readonly TimeSpan s_firstDailyLimit = TimeSpan.FromHours(3), s_firstWeeklyLimit = TimeSpan.FromHours(12);
     // What a limit returns to when it is turned off and on again.
     private TimeSpan _dailyLimit = s_firstDailyLimit, _weeklyLimit = s_firstWeeklyLimit;
+    private ProgramProblem _programProblem;
 
     /// <param name="rules">The rules.</param>
     /// <param name="pickProgram">Asks the user for a program. Returns its path, or null if the user has changed their mind.</param>
@@ -35,9 +37,19 @@ public sealed class RulesViewModel : RulesPage
             () => Minutes(Draft.Extensions.Length), value => Edit(Draft with { Extensions = Draft.Extensions with { Length = TimeSpan.FromMinutes(value) } }), ShowMinutes, 5, 5, 60);
         AddProgram = new ActionCommand(() =>
         {
-            if (pickProgram() is { } path && !Draft.Blocks(path))
+            if (pickProgram() is not { } path)
+            {
+                return;
+            }
+
+            _programProblem = BlockedPrograms.Check(path, s_windowsFolder);
+            if (_programProblem is ProgramProblem.None && !Draft.Blocks(path))
             {
                 Edit(Draft with { Programs = [.. Draft.Programs, path] });
+            }
+            else
+            {
+                Refresh();
             }
         });
         RemoveProgram = new ActionCommand(path => Edit(Draft with { Programs = [.. Draft.Programs.Where(program => program != (string?)path)] }));
@@ -96,6 +108,11 @@ public sealed class RulesViewModel : RulesPage
 
     public IReadOnlyList<ProgramLine> Programs { get; private set; } = [];
 
+    /// <summary>Why the last program was not added, or an empty text.</summary>
+    public string ProgramNote => _programProblem is ProgramProblem.None ? "" : Texts["Rules_Program" + _programProblem];
+
+    public override string Name => Texts["Section_Rules"];
+
     protected override string OldRulesText => Texts["Rules_Old"];
 
     protected override string NewRulesText => Texts["Rules_Saved"];
@@ -118,6 +135,12 @@ public sealed class RulesViewModel : RulesPage
         {
             stepper.Refresh();
         }
+    }
+
+    protected override void Edit(RuleSet draft)
+    {
+        _programProblem = ProgramProblem.None;
+        base.Edit(draft);
     }
 
     protected override RuleSet Copy(RuleSet source, RuleSet target)

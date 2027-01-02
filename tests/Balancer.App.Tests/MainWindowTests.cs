@@ -9,6 +9,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using Balancer.App.Controls;
 using Balancer.App.Localization;
+using Balancer.App.Rules;
 using Balancer.App.Schedule;
 using Balancer.Core.Rules;
 
@@ -145,6 +146,12 @@ public sealed partial class MainWindowTests : IDisposable
         Sta.FinishLayout();
         Assert.Empty(model.Days[4].Windows);
         Assert.Equal(Visibility.Collapsed, page.Editor.Visibility);
+
+        Assert.Equal(("Remove schedule", Visibility.Visible), (page.RemoveScheduleButton.Content, page.RemoveScheduleButton.Visibility));
+        page.RemoveScheduleButton.Command.Execute(null);
+        Sta.FinishLayout();
+        Assert.Contains("Schedule removed", Visuals.Texts(page));
+        Assert.Equal(Visibility.Collapsed, page.RemoveScheduleButton.Visibility);
         window.Close();
     });
 
@@ -194,15 +201,129 @@ public sealed partial class MainWindowTests : IDisposable
         }
     });
 
+    [Fact]
+    public async Task Closing_AsksAboutUnsavedChangesAndSavesAllPages()
+    {
+        using FakeAgent agent = new(s_rules);
+        await Sta.RunAsync(async () =>
+        {
+            UnsavedChoice choice = UnsavedChoice.Stay;
+            int questions = 0;
+            MainWindow window = Open(agent, _ =>
+            {
+                questions++;
+                return choice;
+            });
+            TaskCompletionSource closed = new();
+            window.Closed += (_, _) => closed.SetResult();
+            MainViewModel model = (MainViewModel)window.DataContext;
+            model.Rules.DailyLimit.Less.Execute(null);
+            // The typed time was not confirmed with Enter.
+            model.Schedule.Select(model.Schedule.Days[4].Windows[0]);
+            model.Schedule.ToText = "21:00";
+
+            window.Close();
+            Assert.True(window.IsVisible);
+            Assert.Equal(["Schedule", "Rules"], model.Unsaved.Select(page => page.Name));
+
+            choice = UnsavedChoice.Save;
+            window.Close();
+            await closed.Task.WaitAsync(TimeSpan.FromSeconds(60));
+
+            Assert.Equal(2, questions);
+            Assert.Equal(TimeSpan.FromMinutes(165), agent.Book.Current!.DailyLimit);
+            Assert.Equal(TimeSpan.FromHours(2.5), agent.Book.Current.Schedule!.Single(interval => interval.Day is DayOfWeek.Friday).Length);
+        });
+    }
+
+    [Fact]
+    public async Task Closing_StaysOpenIfChangesCannotBeSaved()
+    {
+        using FakeAgent agent = new(s_rules) { Problem = "The disk is full." };
+        await Sta.RunAsync(async () =>
+        {
+            MainWindow window = Open(agent, _ => UnsavedChoice.Save);
+            MainViewModel model = (MainViewModel)window.DataContext;
+            model.Rules.DailyLimit.Less.Execute(null);
+
+            window.Close();
+            for (int i = 0; i < 600 && window.RulesTab.IsChecked is not true; i++)
+            {
+                await Task.Delay(100);
+            }
+
+            Assert.True(window.IsVisible);
+            Assert.Equal(Visibility.Visible, window.RulesPage.Visibility);
+            Assert.Equal("Not saved", model.Rules.Lines.Single().Title);
+            model.Rules.Undo();
+            window.Close();
+            Assert.False(window.IsVisible);
+        });
+    }
+
+    [Fact]
+    public async Task Closing_WaitsForAnswerOfAgent()
+    {
+        using FakeAgent agent = new(s_rules);
+        await Sta.RunAsync(async () =>
+        {
+            MainWindow window = Open(agent, _ => throw new InvalidOperationException("There is nothing to ask."));
+            TaskCompletionSource closed = new();
+            window.Closed += (_, _) => closed.SetResult();
+            RulesViewModel rules = ((MainViewModel)window.DataContext).Rules;
+            rules.DailyLimit.Less.Execute(null);
+
+            Task saving = rules.SaveAsync();
+            window.Close();
+            window.Close();
+            Assert.True(window.IsVisible);
+            await closed.Task.WaitAsync(TimeSpan.FromSeconds(60));
+
+            Assert.True(saving.IsCompletedSuccessfully);
+            Assert.Equal(TimeSpan.FromMinutes(165), agent.Book.Current!.DailyLimit);
+        });
+    }
+
+    [Theory]
+    [InlineData("en", "Save changes?", "Not saved: Schedule, Rules", "Save", "Don't save", "Cancel")]
+    [InlineData("ru", "Сохранить изменения?", "Не сохранено: Расписание, Правила", "Сохранить", "Не сохранять", "Отмена")]
+    public void Question_NamesPagesAndReturnsChoice(string language, string title, string pages, string save, string discard, string cancel) => Sta.Run(() =>
+    {
+        Localizer.Current.Language = Language.All.Single(l => l.Code == language);
+        foreach ((string name, UnsavedChoice choice) in new[] { (save, UnsavedChoice.Save), (discard, UnsavedChoice.Discard), ("", UnsavedChoice.Stay) })
+        {
+            UnsavedWindow window = new([Localizer.Current["Section_Schedule"], Localizer.Current["Section_Rules"]]);
+            Sta.ShowHidden(window);
+            Assert.Contains(title, Visuals.Texts(window));
+            Assert.Contains(pages, Visuals.Texts(window));
+            Button[] buttons = [.. Visuals.Find<Button>(window).Where(button => button.Content is string)];
+            Assert.Equal([save, discard, cancel], buttons.Select(button => button.Content));
+            Assert.True(buttons[2].IsCancel);
+
+            if (choice is UnsavedChoice.Stay)
+            {
+                window.Close();
+            }
+            else
+            {
+                Visuals.Click(buttons.Single(button => (string)button.Content == name));
+            }
+
+            Assert.False(window.IsVisible);
+            Assert.Equal(choice, window.Choice);
+        }
+    });
+
     private static void AssertPage(FrameworkElement page, params string[] texts)
     {
         Assert.Equal(Visibility.Visible, page.Visibility);
         Assert.All(texts, text => Assert.Contains(text, Visuals.Texts(page)));
     }
 
-    private static MainWindow Open(FakeAgent agent)
+    private static MainWindow Open(FakeAgent agent, Func<MainWindow, UnsavedChoice>? askAboutUnsaved = null)
     {
-        MainWindow window = new(new MainViewModel(Path.Combine(Path.GetDirectoryName(agent.DatabasePath)!, "app.json"), agent.Rules, () => null));
+        MainWindow window = new(
+            new MainViewModel(Path.Combine(Path.GetDirectoryName(agent.DatabasePath)!, "app.json"), agent.Rules, () => null), askAboutUnsaved ?? (_ => UnsavedChoice.Discard));
         Sta.ShowHidden(window);
         return window;
     }

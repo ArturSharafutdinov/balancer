@@ -120,6 +120,7 @@ write('WarningExtended.dc.html', scene('Warning, extended', 'name="Warning" scen
 write('Block.dc.html', standalone('block', 'Blocked, outside schedule', property('scene', ['schedule', 'limit', 'end']), popup));
 write('BlockLimit.dc.html', scene('Blocked, daily limit', 'name="Block" scene="limit"'));
 write('BlockEnd.dc.html', scene('Time is up', 'name="Block" scene="end"'));
+write('Unsaved.dc.html', standalone('unsaved', 'Closing with unsaved changes', '', popup));
 write('AppIcon.dc.html', standalone('appicon', 'App icon in Windows', '',
   (text) => text.replace('__FULL__', dataUri(emblem)).replace('__SLATE__', dataUri(darkEmblem))));
 
@@ -134,6 +135,7 @@ const sections = [
   ['warning', 'Warning', { Warning: 'Warning', WarningExtended: 'Warning, extended' }],
   ['block', 'Blocked', { Block: 'Blocked, outside schedule', BlockLimit: 'Blocked, daily limit', BlockEnd: "Time's up" }],
   ['icon', 'App icon', { AppIcon: 'App icon in Windows' }],
+  ['unsaved', 'Closing', { Unsaved: 'Closing with unsaved changes' }],
 ];
 const boards = {}, notes = {};
 let number = 0;

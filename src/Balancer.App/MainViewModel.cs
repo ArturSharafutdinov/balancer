@@ -28,6 +28,30 @@ public sealed class MainViewModel
 
     public SettingsViewModel Settings { get; }
 
+    /// <summary>A command was sent, and the agent has not answered yet.</summary>
+    public bool IsBusy => Pages.Any(page => page.IsBusy);
+
+    /// <summary>The pages with changes that are not saved, in the order of the menu.</summary>
+    public IReadOnlyList<RulesPage> Unsaved => [.. Pages.Where(page => page.HasChanges)];
+
+    private RulesPage[] Pages => [Schedule, Rules, Settings];
+
+    /// <summary>Waits until the agent has answered every command.</summary>
+    public Task FinishCommandsAsync() => Task.WhenAll(Pages.Select(page => page.LastCommand));
+
+    /// <summary>Saves the changes of all pages. Stops at the first page that could not be saved.</summary>
+    public async Task SaveAllAsync()
+    {
+        foreach (RulesPage page in Unsaved)
+        {
+            await page.SaveAsync();
+            if (page.HasChanges)
+            {
+                return;
+            }
+        }
+    }
+
     /// <summary>Reads the rules again. They can change while the window is open, for example when a waiting change takes effect.</summary>
     public void Reload() => _rules.Load();
 

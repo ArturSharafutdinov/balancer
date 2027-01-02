@@ -59,6 +59,15 @@ public abstract class RulesPage : INotifyPropertyChanged
     /// <summary>False if the rules could not be read, so there is nothing to change.</summary>
     public bool CanEdit => Rules.IsRead;
 
+    /// <summary>The name of the page.</summary>
+    public abstract string Name { get; }
+
+    /// <summary>A command was sent, and the agent has not answered yet.</summary>
+    public bool IsBusy => _status is Status.Saving or Status.Cancelling;
+
+    /// <summary>Ends when the agent has answered the last command.</summary>
+    public Task LastCommand { get; private set; } = Task.CompletedTask;
+
     public bool HasChanges => !RulesComparison.AreSame(Before, After);
 
     protected static Localizer Texts => Localizer.Current;
@@ -74,54 +83,9 @@ public abstract class RulesPage : INotifyPropertyChanged
 
     protected abstract string NewRulesText { get; }
 
-    private bool IsBusy => _status is Status.Saving or Status.Cancelling;
+    public Task SaveAsync() => IsBusy || !HasChanges ? Task.CompletedTask : LastCommand = SendChangesAsync();
 
-    public async Task SaveAsync()
-    {
-        if (IsBusy || !HasChanges)
-        {
-            return;
-        }
-
-        RuleSet after = After, draft = _draft;
-        HashSet<Guid> known = [.. Rules.Book.Pending.Select(change => change.Id)];
-        SetStatus(Status.Saving);
-        AgentAnswer answer = await Rules.SaveAsync(Before, after);
-        if (answer is not AgentAnswer.Done)
-        {
-            SetStatus(answer is AgentAnswer.NoAnswer ? Status.NotSavedNoAnswer : Status.NotSavedRefused);
-            return;
-        }
-
-        // What the user changed while the agent was saving stays as the next change.
-        bool isDraftSaved = ReferenceEquals(draft, _draft);
-        _before = Rules.Planned;
-        if (isDraftSaved)
-        {
-            _draft = _before;
-            OnDraftReplaced();
-            OnEditingEnded();
-        }
-
-        SetStatus(Rules.Book.Pending.Any(change => !known.Contains(change.Id)) ? Status.None : Status.Saved);
-    }
-
-    public async Task CancelAsync(Guid change)
-    {
-        if (IsBusy)
-        {
-            return;
-        }
-
-        _cancelling = change;
-        SetStatus(Status.Cancelling);
-        SetStatus(await Rules.CancelAsync(change) switch
-        {
-            AgentAnswer.Done => Status.None,
-            AgentAnswer.NoAnswer => Status.NotCancelledNoAnswer,
-            _ => Status.NotCancelledRefused,
-        });
-    }
+    public Task CancelAsync(Guid change) => IsBusy ? Task.CompletedTask : LastCommand = SendCancellationAsync(change);
 
     public void Undo()
     {
@@ -150,7 +114,7 @@ public abstract class RulesPage : INotifyPropertyChanged
     protected RuleSet Draft => _draft;
 
     /// <summary>Changes the rules on the page. Nothing is saved yet.</summary>
-    protected void Edit(RuleSet draft)
+    protected virtual void Edit(RuleSet draft)
     {
         _draft = draft;
         SetStatus(IsBusy ? _status : Status.None);
@@ -170,6 +134,43 @@ public abstract class RulesPage : INotifyPropertyChanged
     /// <summary>The user has saved or undone all changes.</summary>
     protected virtual void OnEditingEnded()
     {
+    }
+
+    private async Task SendChangesAsync()
+    {
+        RuleSet after = After, draft = _draft;
+        HashSet<Guid> known = [.. Rules.Book.Pending.Select(change => change.Id)];
+        SetStatus(Status.Saving);
+        AgentAnswer answer = await Rules.SaveAsync(Before, after);
+        if (answer is not AgentAnswer.Done)
+        {
+            SetStatus(answer is AgentAnswer.NoAnswer ? Status.NotSavedNoAnswer : Status.NotSavedRefused);
+            return;
+        }
+
+        // What the user changed while the agent was saving stays as the next change.
+        bool isDraftSaved = ReferenceEquals(draft, _draft);
+        _before = Rules.Planned;
+        if (isDraftSaved)
+        {
+            _draft = _before;
+            OnDraftReplaced();
+            OnEditingEnded();
+        }
+
+        SetStatus(Rules.Book.Pending.Any(change => !known.Contains(change.Id)) ? Status.None : Status.Saved);
+    }
+
+    private async Task SendCancellationAsync(Guid change)
+    {
+        _cancelling = change;
+        SetStatus(Status.Cancelling);
+        SetStatus(await Rules.CancelAsync(change) switch
+        {
+            AgentAnswer.Done => Status.None,
+            AgentAnswer.NoAnswer => Status.NotCancelledNoAnswer,
+            _ => Status.NotCancelledRefused,
+        });
     }
 
     private void OnRulesRead()

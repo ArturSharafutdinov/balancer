@@ -1,14 +1,17 @@
-<h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 400">Schedule</h1>
-<p style="margin: 4px 0 0; color: #a3adb1">Games run only during these hours. Drag to add or resize.</p>
+<div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 24px">
+<div><h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 400">Schedule</h1>
+<p style="margin: 4px 0 0; color: #a3adb1">{{ about }}</p></div>
+<sc-if value="{{ clear }}" hint-placeholder-val="{{ true }}"><button type="button" class="quiet" onClick="{{ clear }}" style="flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: #262d31">Remove schedule</button></sc-if>
+</div>
 
 <section aria-label="Week" style="flex: none; margin-top: 20px">
-<div aria-hidden="true" style="position: relative; height: 20px; margin-left: 76px; font-size: 12px; line-height: 16px; color: #a3adb1; font-variant-numeric: tabular-nums">
+<div aria-hidden="true" style="position: relative; height: 20px; margin-left: 84px; font-size: 12px; line-height: 16px; color: #a3adb1; font-variant-numeric: tabular-nums">
 <sc-for list="{{ hours }}" as="h" hint-placeholder-count="8"><span style="position: absolute; left: {{ h.left }}; transform: translateX(-50%)">{{ h.text }}</span></sc-for>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
 <div style="display: flex; align-items: center; height: 40px">
-<span style="width: 76px; flex: none; color: {{ d.color }}; font-weight: {{ d.weight }}">{{ d.name }}</span>
+<span style="width: 84px; flex: none; color: {{ d.color }}; font-weight: {{ d.weight }}">{{ d.name }}</span>
 <div class="track" onPointerDown="{{ d.down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}" style="position: relative; flex: 1; height: 40px; border-radius: 12px; background: #121618; cursor: crosshair; touch-action: none; user-select: none">
 <sc-for list="{{ hours }}" as="h" hint-placeholder-count="8"><span style="position: absolute; top: 0; height: 40px; left: {{ h.left }}; width: 1px; background: {{ h.line }}"></span></sc-for>
 <sc-for list="{{ d.windows }}" as="w" hint-placeholder-count="1">

@@ -19,7 +19,7 @@ class Component extends DCLogic {
     return {
       __NAV__, bar,
       rows: [
-        { name: 'Start with Windows', note: 'Needed to block games', controls: [{ label: 'Start with Windows', on: auto, toggle: () => set({ auto: !auto }), track: auto ? '#e3b94f' : '#59656b', knob: auto ? '24px' : '4px', dot: auto ? '#14181a' : '#ecefef' }] },
+        { name: 'Start with Windows', note: 'Needed to block games', controls: [{ label: 'Start with Windows', gap: '0', on: auto, toggle: () => set({ auto: !auto }), track: auto ? '#e3b94f' : '#59656b', knob: auto ? '24px' : '4px', dot: auto ? '#14181a' : '#ecefef' }] },
         { name: 'Day starts at', note: 'Daily limit resets at this time', controls: [{ step: true, label: 'Day starts at', value: clock(start), width: '64px', atMin: start <= 0, atMax: start >= 12, less: () => set({ start: Math.max(0, start - 1) }), more: () => set({ start: Math.min(12, start + 1) }) }] },
         { name: 'Language', note: 'Changes at once', controls: [{ menu: () => this.setState({ langOpen: !this.state.langOpen }), label: 'Language', value: this.state.lang, expanded: this.state.langOpen, options: ['English', 'Русский'].map((text) => ({ text, on: text === this.state.lang, bg: text === this.state.lang ? '#333d42' : NONE, pick: () => this.setState({ lang: text, langOpen: false }) })) }] },
         { name: 'Messages', note: 'Shown when games are blocked or time runs out', controls: [{ href: 'Messages.dc.html', text: 'Open' }] },

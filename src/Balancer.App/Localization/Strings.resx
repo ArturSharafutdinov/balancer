@@ -100,10 +100,16 @@
     <value>Games run only during these hours. Drag to add or resize.</value>
   </data>
   <data name="Schedule_None" xml:space="preserve">
-    <value>No schedule yet, games run at any time. Drag to add hours.</value>
+    <value>Without schedule, games run at any time. Drag to add hours.</value>
   </data>
   <data name="Schedule_Empty" xml:space="preserve">
     <value>Schedule is empty, games are always blocked. Drag to add hours.</value>
+  </data>
+  <data name="Schedule_RemoveAll" xml:space="preserve">
+    <value>Remove schedule</value>
+  </data>
+  <data name="Schedule_Removed" xml:space="preserve">
+    <value>Schedule removed</value>
   </data>
   <data name="Schedule_Today" xml:space="preserve">
     <value>{0}, today</value>
@@ -192,6 +198,15 @@
   <data name="Rules_AddProgram" xml:space="preserve">
     <value>Add program</value>
   </data>
+  <data name="Rules_ProgramWindows" xml:space="preserve">
+    <value>Windows programs can't be blocked</value>
+  </data>
+  <data name="Rules_ProgramBalancer" xml:space="preserve">
+    <value>Balancer can't block itself</value>
+  </data>
+  <data name="Rules_ProgramSteam" xml:space="preserve">
+    <value>Steam is already listed</value>
+  </data>
   <data name="Rules_ProgramFilter" xml:space="preserve">
     <value>Programs</value>
   </data>
@@ -233,6 +248,19 @@
   </data>
   <data name="Settings_Saved" xml:space="preserve">
     <value>New settings are in effect</value>
+  </data>
+  <data name="Unsaved_Title" xml:space="preserve">
+    <value>Save changes?</value>
+  </data>
+  <data name="Unsaved_Pages" xml:space="preserve">
+    <value>Not saved: {0}</value>
+    <comment>{0} is a list of pages.</comment>
+  </data>
+  <data name="Unsaved_Discard" xml:space="preserve">
+    <value>Don't save</value>
+  </data>
+  <data name="Unsaved_Cancel" xml:space="preserve">
+    <value>Cancel</value>
   </data>
   <data name="Change_Value" xml:space="preserve">
     <value>{0}: {1} → {2}</value>

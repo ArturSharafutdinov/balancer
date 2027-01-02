@@ -2,7 +2,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     const saved = {
-      day: 180, week: 720, warn: 10, count: 1, per: 'week', len: 30,
+      day: 180, week: 720, hasDay: true, hasWeek: true, warn: 10, count: 1, per: 'week', len: 30,
       apps: [{ name: 'Steam and its games', path: 'Can\'t be removed', fixed: true }, { name: 'EpicGamesLauncher.exe', path: 'C:\\Program Files\\Epic Games\\Launcher' }, { name: 'Minecraft.exe', path: 'C:\\Games\\Minecraft' }],
     };
     this.state = { saved, draft: props.scene === 'changed' ? { ...saved, day: 210 } : saved, status: 'idle' };
@@ -15,11 +15,19 @@ class Component extends DCLogic {
       step: true, label, value: show(draft[key]), width, atMin: draft[key] <= min, atMax: draft[key] >= max,
       less: () => set({ [key]: Math.max(min, draft[key] - by) }), more: () => set({ [key]: Math.min(max, draft[key] + by) }),
     });
+    const toggle = (label, key) => ({
+      toggle: () => set({ [key]: !draft[key] }), label, gap: '8px', on: draft[key], track: draft[key] ? '#e3b94f' : '#59656b', knob: draft[key] ? '24px' : '4px', dot: draft[key] ? '#14181a' : '#ecefef',
+    });
+    const limit = (label, key, has, by, max) => {
+      const control = step(label, key, by, by, max, (m) => (draft[has] ? dur(m) : 'No limit'), '92px');
+      return [toggle(label, has), draft[has] ? control : { ...control, atMin: true, atMax: true }];
+    };
+    const amount = (r, key, has) => (r[has] ? dur(r[key]) : 'no limit'), value = (r, key, has) => (r[has] ? r[key] : Infinity);
     const per = (value, text) => ({ text, on: draft.per === value, pick: () => set({ per: value }), bg: draft.per === value ? '#333d42' : NONE, color: draft.per === value ? '#ecefef' : '#a3adb1' });
     const times = (n) => (n === 0 ? 'None' : String(n));
     const rows = [
-      { name: 'Daily limit', note: 'Resets at 06:00', controls: [step('Daily limit', 'day', 15, 15, 720, dur, '92px')] },
-      { name: 'Weekly limit', note: 'Resets on Monday', controls: [step('Weekly limit', 'week', 30, 30, 5040, dur, '92px')] },
+      { name: 'Daily limit', note: 'Resets at 06:00', controls: limit('Daily limit', 'day', 'hasDay', 15, 720) },
+      { name: 'Weekly limit', note: 'Resets on Monday', controls: limit('Weekly limit', 'week', 'hasWeek', 30, 5040) },
       { name: 'Warning', note: 'Before time runs out', controls: [step('Warning', 'warn', 5, 5, 30, (m) => m + ' min', '92px')] },
       { name: 'Extensions', note: 'Extra time for running games', controls: [
         step('How many', 'count', 1, 0, 5, times, '64px'),
@@ -32,8 +40,10 @@ class Component extends DCLogic {
     const added = names(draft).filter((n) => !names(saved).includes(n)), removed = names(saved).filter((n) => !names(draft).includes(n));
     const changes = [];
     const note = (text, loose) => changes.push({ text, loose });
-    if (draft.day !== saved.day) note('Daily limit: ' + dur(saved.day) + ' → ' + dur(draft.day), draft.day > saved.day);
-    if (draft.week !== saved.week) note('Weekly limit: ' + dur(saved.week) + ' → ' + dur(draft.week), draft.week > saved.week);
+    for (const [name, key, has] of [['Daily limit', 'day', 'hasDay'], ['Weekly limit', 'week', 'hasWeek']]) {
+      const was = value(saved, key, has), now = value(draft, key, has);
+      if (was !== now) note(name + ': ' + amount(saved, key, has) + ' → ' + amount(draft, key, has), now > was);
+    }
     if (draft.warn !== saved.warn) note('Warning: ' + saved.warn + ' min → ' + draft.warn + ' min', false);
     if (draft.count !== saved.count || draft.per !== saved.per || draft.len !== saved.len) note(draft.count ? 'Extensions: ' + times(draft.count) + ' per ' + draft.per + ', ' + draft.len + ' min' : 'No extensions', extra(draft) > extra(saved));
     for (const n of added) note(n + ' added', false);

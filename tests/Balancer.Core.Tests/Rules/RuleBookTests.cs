@@ -14,7 +14,7 @@ public class RuleBookTests
         Programs = [Minecraft],
     };
 
-    private static readonly RuleBook s_book = new(s_rules, []);
+    private static readonly RuleBook s_book = new(s_rules, [], RuleGroups.All);
 
     public static TheoryData<string, RuleSet, bool> Changes => new()
     {
@@ -65,6 +65,45 @@ public class RuleBookTests
 
         Assert.Same(s_rules, book.Current);
         Assert.Empty(book.Pending);
+    }
+
+    [Fact]
+    public void The_first_setup_of_each_group_applies_at_once()
+    {
+        // The schedule was saved first. It does not use up the first setup of the other rules.
+        RuleSet rules = new() { Schedule = [Evening(18, 3)] };
+        RuleBook book = RuleBook.Empty.Save(new RuleSet(), rules, s_now);
+        Assert.Equal(RuleGroups.None, book.SetUp);
+
+        RuleSet more = rules with { Extensions = new ExtensionRules(3, ExtensionPeriod.Day, TimeSpan.FromMinutes(30)) };
+        book = book.Save(rules, more, s_now);
+        Assert.Empty(book.Pending);
+        Assert.Equal(RuleGroups.Limits, book.SetUp);
+
+        book = book.Save(more, more with { StartsWithWindows = false }, s_now);
+        Assert.Empty(book.Pending);
+        Assert.Equal((3, false), (book.Current!.Extensions.Count, book.Current.StartsWithWindows));
+        Assert.Equal(RuleGroups.All, book.SetUp);
+    }
+
+    [Fact]
+    public void The_first_setup_cannot_be_repeated_by_going_back_to_the_defaults()
+    {
+        RuleSet rules = new() { Schedule = [Evening(18, 3)] }, more = rules with { Extensions = new ExtensionRules(3, ExtensionPeriod.Week, TimeSpan.FromMinutes(30)) };
+        RuleBook book = RuleBook.Empty.Save(new RuleSet(), rules, s_now).Save(rules, more, s_now).Save(more, rules, s_now);
+        Assert.Empty(book.Pending);
+
+        Assert.Single(book.Save(rules, more, s_now).Pending);
+    }
+
+    [Fact]
+    public void The_first_setup_does_not_let_a_longer_schedule_through()
+    {
+        RuleSet rules = new() { Schedule = [Evening(18, 3)] };
+        RuleBook book = RuleBook.Empty.Save(new RuleSet(), rules, s_now);
+
+        Assert.Single(book.Save(rules, rules with { Schedule = null }, s_now).Pending);
+        Assert.Single(book.Save(rules, rules with { Schedule = [Evening(18, 4)] }, s_now).Pending);
     }
 
     [Fact]

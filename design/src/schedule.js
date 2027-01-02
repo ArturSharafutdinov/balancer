@@ -5,7 +5,7 @@ class Component extends DCLogic {
     const draft = plan.map((day) => day.map((w) => ({ ...w })));
     const changed = (props.scene ?? 'saved') === 'changed';
     if (changed) draft[4][0].b = 22.5;
-    this.state = { saved: plan, draft, picked: changed ? 'w4' : null, typed: null, status: 'idle' };
+    this.state = { saved: plan, draft, picked: changed ? 'w4' : null, typed: null, status: 'idle', gone: false };
     this.next = 1;
     this.move = (e) => this.onMove(e);
     this.up = () => { this.drag = null; };
@@ -63,7 +63,8 @@ class Component extends DCLogic {
     this.change(g.d, [...g.others, { id: g.id, a, b }].sort((x, y) => x.a - y.a), g.id);
   }
   renderVals() {
-    const { saved, draft, picked, typed, status } = this.state;
+    const { saved, draft, picked, typed, status, gone } = this.state;
+    const none = gone && draft.every((day) => !day.length);
     const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], TODAY = 3;
     const pos = (t) => ((t - this.START) / this.SPAN * 100).toFixed(3) + '%';
     const dur = (m) => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') + ' min' : '') : m + ' min');
@@ -106,17 +107,20 @@ class Component extends DCLogic {
       if (now !== was) touched.add(names[i]);
     }
     const on = touched.size === 1 ? ' on ' + [...touched][0] : ' on ' + touched.size + ' days';
-    const undo = () => this.setState({ draft: saved, picked: null, typed: null, status: 'idle' });
-    const save = () => this.setState(more ? { status: 'waiting', picked: null } : { status: 'done', saved: draft, picked: null });
+    const undo = () => this.setState({ draft: saved, picked: null, typed: null, status: 'idle', gone: false });
+    const clear = () => this.setState({ draft: draft.map(() => []), picked: null, typed: null, status: 'idle', gone: true });
+    const save = () => this.setState(more || none ? { status: 'waiting', picked: null } : { status: 'done', saved: draft, picked: null });
     const bar = status === 'waiting' ? { title: 'Starts tomorrow at 20:20', note: 'Old schedule applies until then', undo, undoText: 'Cancel change', save: null }
       : status === 'done' ? { title: 'Saved', note: 'New schedule is in effect', undo: null, save: null }
       : more || less ? {
-        title: [more && '+' + dur(more), less && '−' + dur(less)].filter(Boolean).join(', ') + on,
-        note: more ? 'Starts 24 hours after saving' : 'Starts right after saving', undo, undoText: 'Undo', save,
+        title: none ? 'Schedule removed' : [more && '+' + dur(more), less && '−' + dur(less)].filter(Boolean).join(', ') + on,
+        note: more || none ? 'Starts 24 hours after saving' : 'Starts right after saving', undo, undoText: 'Undo', save,
       } : null;
 
     return {
-      __NAV__, days, pick, picked: !!cur, bar, move: this.move, up: this.up,
+      __NAV__, clear: none ? null : clear,
+      about: none ? 'Without schedule, games run at any time. Drag to add hours.' : draft.some((day) => day.length) ? 'Games run only during these hours. Drag to add or resize.' : 'Schedule is empty, games are always blocked. Drag to add hours.',
+      days, pick, picked: !!cur, bar, move: this.move, up: this.up,
       hours: [6, 9, 12, 15, 18, 21, 24, 27, 30].map((t) => ({ left: pos(t), text: this.clock(t), line: t > 6 && t < 30 ? '#1f262a' : NONE })),
     };
   }

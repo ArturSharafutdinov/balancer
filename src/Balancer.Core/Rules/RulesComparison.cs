@@ -1,5 +1,20 @@
 namespace Balancer.Core.Rules;
 
+/// <summary>Rules that are set up together. The schedule is not here: the first one is always stricter than none.</summary>
+[Flags]
+public enum RuleGroups
+{
+    None = 0,
+
+    /// <summary>Limits, warning, extensions and blocked programs.</summary>
+    Limits = 1,
+
+    /// <summary>The start of the day and the start with Windows.</summary>
+    Settings = 2,
+
+    All = Limits | Settings,
+}
+
 /// <summary>Compares two versions of the rules.</summary>
 public static class RulesComparison
 {
@@ -18,20 +33,27 @@ public static class RulesComparison
             && first.StartsWithWindows == second.StartsWithWindows;
     }
 
+    /// <summary>Returns the groups whose rules are not the defaults any more.</summary>
+    public static RuleGroups SetUpIn(RuleSet rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        RuleSet defaults = new();
+        bool hasSettings = rules.DayStart != defaults.DayStart || rules.StartsWithWindows != defaults.StartsWithWindows;
+        bool hasLimits = !AreSame(defaults, rules with { Schedule = null, DayStart = defaults.DayStart, StartsWithWindows = defaults.StartsWithWindows });
+        return (hasLimits ? RuleGroups.Limits : RuleGroups.None) | (hasSettings ? RuleGroups.Settings : RuleGroups.None);
+    }
+
     /// <summary>Tells whether the new rules allow anything that the old ones do not, or make them easier to get around.</summary>
-    public static bool IsLooser(RuleSet before, RuleSet after)
+    /// <param name="before">The old rules.</param>
+    /// <param name="after">The new rules.</param>
+    /// <param name="groups">The groups to compare. The schedule is always compared.</param>
+    public static bool IsLooser(RuleSet before, RuleSet after, RuleGroups groups = RuleGroups.All)
     {
         ArgumentNullException.ThrowIfNull(before);
         ArgumentNullException.ThrowIfNull(after);
         return WeekSchedule.IsLooser(before.Schedule, after.Schedule)
-            || IsLooser(before.DailyLimit, after.DailyLimit)
-            || IsLooser(before.WeeklyLimit, after.WeeklyLimit)
-            || MostIn(ExtensionPeriod.Day, after.Extensions) > MostIn(ExtensionPeriod.Day, before.Extensions)
-            || MostIn(ExtensionPeriod.Week, after.Extensions) > MostIn(ExtensionPeriod.Week, before.Extensions)
-            || Removed(before, after).Any()
-            // Moving the start of the day can give a new daily limit in the middle of the evening.
-            || before.DayStart != after.DayStart
-            || (before.StartsWithWindows && !after.StartsWithWindows);
+            || (groups.HasFlag(RuleGroups.Limits) && AreLimitsLooser(before, after))
+            || (groups.HasFlag(RuleGroups.Settings) && AreSettingsLooser(before, after));
     }
 
     /// <summary>An empty schedule and no schedule are opposites, so a difference in minutes is not enough.</summary>
@@ -40,6 +62,17 @@ public static class RulesComparison
 
     /// <summary>Returns programs that are on the first list only.</summary>
     internal static IEnumerable<string> Removed(RuleSet first, RuleSet second) => first.Programs.Except(second.Programs, StringComparer.OrdinalIgnoreCase);
+
+    private static bool AreLimitsLooser(RuleSet before, RuleSet after) =>
+        IsLooser(before.DailyLimit, after.DailyLimit)
+        || IsLooser(before.WeeklyLimit, after.WeeklyLimit)
+        || MostIn(ExtensionPeriod.Day, after.Extensions) > MostIn(ExtensionPeriod.Day, before.Extensions)
+        || MostIn(ExtensionPeriod.Week, after.Extensions) > MostIn(ExtensionPeriod.Week, before.Extensions)
+        || Removed(before, after).Any();
+
+    /// <summary>Moving the start of the day can give a new daily limit in the middle of the evening.</summary>
+    private static bool AreSettingsLooser(RuleSet before, RuleSet after) =>
+        before.DayStart != after.DayStart || (before.StartsWithWindows && !after.StartsWithWindows);
 
     private static bool IsLooser(TimeSpan? before, TimeSpan? after) => before is not null && (after is null || after > before);
 

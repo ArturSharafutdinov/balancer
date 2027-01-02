@@ -42,6 +42,12 @@ The technical decisions were proposed by Claude, and the project owner did not o
 | 2027-01-01 | Steam that starts by itself at sign-in is closed without a window; other attempts are recorded | Owner's choice | — |
 | 2027-01-01 | The first rules apply at once, and nothing is blocked before that | Owner's choice | — |
 | 2027-01-01 | Games started from the Steam folder without Steam are blocked too | Owner's choice: otherwise the rules are easy to get around | — |
+| 2027-01-02 | The first saved change applies at once on each page separately: Schedule, Rules, Settings | Owner's choice: after the schedule had been saved, the first setup of the rules already waited 24 hours | Only the very first change |
+| 2027-01-02 | Removing the whole schedule has its own button and waits 24 hours | Owner's choice: an empty schedule blocks everything, so there was no way back to playing at any time | Setting every day to 24 hours |
+| 2027-01-02 | The app asks about unsaved changes before its window closes | Owner's choice | Losing them, saving without a question |
+| 2027-01-02 | Balancer and programs from the Windows folder cannot be blocked | Owner's choice: closing Explorer would harm the computer | A warning only |
+| 2027-01-02 | The daily and weekly limits are turned off with a switch next to the value | Owner's choice | Zero as "no limit" |
+| 2027-01-02 | Rows of the schedule always start at 06:00 | Owner's choice: the picture of the week stays the same when the start of the day is changed | Starting at the time from Settings |
 
 ## Open questions
 

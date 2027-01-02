@@ -70,6 +70,8 @@ extension:  extended_until = deadline + M minutes, if a game is running and exte
 - `RuleSet` holds all rules. A missing schedule means no restriction by time of day, an empty one means that playing is never allowed.
 - `RuleEngine` answers whether playing is allowed, when that ends and why, and when it is allowed again. The deadline takes into account that a new day or week gives a new limit, and that playing can be allowed anyway when an extension ends. The limits move the deadline only while a game is running.
 - `RuleBook` holds the rules in force and the changes that wait for 24 hours. A change is stored as the rules before and after it, and only the difference is applied. So a window that was opened earlier cannot undo a newer change, and changes of different settings wait independently. A new change of a setting replaces the waiting one.
+- The first setup applies at once for two groups of rules: those of the Rules page and those of the Settings page (`RuleGroups`). A group counts as set up when any version of the rules had other values than the defaults. `RuleStore` finds this in the saved versions, so returning to the defaults does not allow a second "first" setup.
+- `BlockedPrograms` tells which programs cannot be added: Balancer, Steam and everything in the Windows folder. The interface explains the reason, and the agent refuses such a command as well.
 - The schedules are compared minute by minute over the week, so splitting or joining intervals is not a loosening.
 
 ### Enforcement
@@ -106,7 +108,7 @@ Data is stored in `%LOCALAPPDATA%\Balancer\`. For development, the `BALANCER_DAT
 | `games` | Source (Steam or exe), AppID or path, name |
 | `sessions` | Game, start and last save in UTC, time zone offset, sleep-free clock at the last save, duration, foreground time, end reason (empty while the game is running) |
 | `session_segments` | Session, number, start in UTC, duration |
-| `rule_sets` | Every version of the rules as JSON, time effective. The last one is in force |
+| `rule_sets` | Every version of the rules as JSON, time effective. The last one is in force, the older ones tell which rules were set up before |
 | `rule_changes` | Changes that wait for 24 hours: time effective, rules before and after as JSON |
 | `extensions` | Time used, end of the added time |
 | `block_events` | Attempts to play: time, time zone offset, what was launched, what blocked it |
@@ -158,7 +160,8 @@ The Schedule, Rules and Settings pages are in `src/Balancer.App`, in the folders
 - **What is shown.** The pages show the rules together with the waiting changes (`RuleBook.Planned`), so a waiting value is not entered twice. The line at the bottom tells when it takes effect and has the button that cancels it.
 - **Saving.** A page sends `save` with the rules before and after the change, and only its own rules differ. Whether the change will wait is calculated before saving with the same `RuleBook.Save` that the agent uses.
 - **Failures.** The agent has 3 seconds to answer. If it does not answer or refuses, the input stays and can be saved again. The interface then reads the rules once more, because the agent may have saved them although its answer was lost.
-- **Check with the real agent.** On 2027-01-02 the real window and the published agent ran together on a temporary data folder: the first save, a change that waits 24 hours, cancelling it, saving while the agent was stopped and again after its start all worked.
+- **Closing.** If pages have unsaved changes, `MainWindow` shows `UnsavedWindow` before it closes. Saving goes page by page. If a page cannot be saved, the window stays open on that page. While a command is running, the window waits for the answer and then closes. When Windows shuts down, nothing is asked and unsaved changes are lost.
+- **Check with the real agent.** On 2027-01-02 the real window and the published agent ran together on a temporary data folder. These steps worked: the first save on a page, a change that waits 24 hours and cancelling it, removing the schedule, refusing Explorer as a blocked program, saving while the agent was stopped and again after its start, and all three answers to the question about unsaved changes. Drawing hours with a real mouse was not checked.
 - **Schedule grid.** A row lasts from 06:00 to 06:00, so an evening that ends after midnight is one piece. `ScheduleDays` in `Core` converts between the rows and the intervals. An interval that goes past 06:00 is shown as two pieces, which allow the same minutes. The rows do not move when the start of the day is changed in Settings.
 
 ## Interface texts
@@ -219,7 +222,7 @@ To measure the coverage:
 dotnet test --coverage --coverage-output-format cobertura --results-directory TestResults
 ```
 
-On 2027-01-02, 380 tests covered 94% of the lines, without generated code: `Core` 99%, `Data` 100%, interface 94%, agent 89%.
+On 2027-01-02, 403 tests covered 94% of the lines, without generated code: `Core` over 99%, `Data` 100%, interface 94%, agent 89%.
 
 If tests fail on CI, `build/show-failed-tests.ps1` shows their names and errors as annotations of the run, because logs can only be read after signing in to GitHub.
 

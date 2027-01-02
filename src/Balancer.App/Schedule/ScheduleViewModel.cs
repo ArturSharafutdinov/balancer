@@ -95,11 +95,14 @@ public sealed partial class ScheduleViewModel : RulesPage
     private const int Shortest = 30;
     private Drag? _drag;
     private string? _typedFrom, _typedTo;
+    // Without hours this means no schedule. Otherwise it is an empty one, which blocks everything.
+    private bool _startsFromNoSchedule = true;
 
     public ScheduleViewModel(AgentRules rules)
         : base(rules)
     {
         Remove = new ActionCommand(RemoveSelected);
+        RemoveSchedule = new ActionCommand(RemoveAll);
         Refresh();
     }
 
@@ -135,6 +138,13 @@ public sealed partial class ScheduleViewModel : RulesPage
     }
 
     public ICommand Remove { get; }
+
+    /// <summary>Goes back to no schedule at all, when games run at any time.</summary>
+    public ICommand RemoveSchedule { get; }
+
+    public bool CanRemoveSchedule => CanEdit && Before.Schedule is not null && After.Schedule is not null;
+
+    public override string Name => Texts["Section_Schedule"];
 
     public string Note => Texts[After.Schedule switch
     {
@@ -275,6 +285,19 @@ public sealed partial class ScheduleViewModel : RulesPage
         }
     }
 
+    private void RemoveAll()
+    {
+        EndDrag();
+        Select(null);
+        foreach (ScheduleDay day in Days)
+        {
+            day.Windows.Clear();
+        }
+
+        _startsFromNoSchedule = true;
+        EditSchedule();
+    }
+
     public override void Refresh()
     {
         DayOfWeek today = (Rules.Now - ScheduleDays.Start).DayOfWeek;
@@ -304,6 +327,12 @@ public sealed partial class ScheduleViewModel : RulesPage
             yield break;
         }
 
+        if (before.Schedule is not null && after.Schedule is null)
+        {
+            yield return Texts["Schedule_Removed"];
+            yield break;
+        }
+
         ScheduleDifference difference = ScheduleDays.Compare(before.Schedule, after.Schedule);
         if (difference.Days.Count == 0)
         {
@@ -322,6 +351,7 @@ public sealed partial class ScheduleViewModel : RulesPage
 
     protected override void OnDraftReplaced()
     {
+        _startsFromNoSchedule = Draft.Schedule is null;
         if (RulesComparison.AreSame(new RuleSet { Schedule = ToSchedule() }, new RuleSet { Schedule = Draft.Schedule }))
         {
             return;
@@ -376,6 +406,6 @@ public sealed partial class ScheduleViewModel : RulesPage
     {
         ScheduleInterval[] intervals = [.. Days.SelectMany(day => day.Windows.Select(window => ScheduleDays.ToInterval(day.Day, new DayWindow(window.From, window.To))))];
         // Removing the first drawn period must not turn "no schedule" into "never".
-        return intervals.Length == 0 && Before.Schedule is null ? null : intervals;
+        return intervals.Length == 0 && _startsFromNoSchedule ? null : intervals;
     }
 }

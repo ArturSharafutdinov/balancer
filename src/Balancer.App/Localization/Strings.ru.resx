@@ -89,10 +89,16 @@
     <value>Играть можно только в эти часы. Тяни мышью, чтобы добавить или изменить.</value>
   </data>
   <data name="Schedule_None" xml:space="preserve">
-    <value>Расписания пока нет, играть можно в любое время. Тяни мышью, чтобы добавить часы.</value>
+    <value>Без расписания играть можно в любое время. Тяни мышью, чтобы добавить часы.</value>
   </data>
   <data name="Schedule_Empty" xml:space="preserve">
     <value>Расписание пустое, игры всегда заблокированы. Тяни мышью, чтобы добавить часы.</value>
+  </data>
+  <data name="Schedule_RemoveAll" xml:space="preserve">
+    <value>Убрать расписание</value>
+  </data>
+  <data name="Schedule_Removed" xml:space="preserve">
+    <value>Расписание убрано</value>
   </data>
   <data name="Schedule_Today" xml:space="preserve">
     <value>{0}, сегодня</value>
@@ -181,6 +187,15 @@
   <data name="Rules_AddProgram" xml:space="preserve">
     <value>Добавить программу</value>
   </data>
+  <data name="Rules_ProgramWindows" xml:space="preserve">
+    <value>Программы Windows блокировать нельзя</value>
+  </data>
+  <data name="Rules_ProgramBalancer" xml:space="preserve">
+    <value>Balancer не может заблокировать себя</value>
+  </data>
+  <data name="Rules_ProgramSteam" xml:space="preserve">
+    <value>Steam уже есть в списке</value>
+  </data>
   <data name="Rules_ProgramFilter" xml:space="preserve">
     <value>Программы</value>
   </data>
@@ -222,6 +237,19 @@
   </data>
   <data name="Settings_Saved" xml:space="preserve">
     <value>Новые настройки уже действуют</value>
+  </data>
+  <data name="Unsaved_Title" xml:space="preserve">
+    <value>Сохранить изменения?</value>
+  </data>
+  <data name="Unsaved_Pages" xml:space="preserve">
+    <value>Не сохранено: {0}</value>
+    <comment>{0} is a list of pages.</comment>
+  </data>
+  <data name="Unsaved_Discard" xml:space="preserve">
+    <value>Не сохранять</value>
+  </data>
+  <data name="Unsaved_Cancel" xml:space="preserve">
+    <value>Отмена</value>
   </data>
   <data name="Change_Value" xml:space="preserve">
     <value>{0}: {1} → {2}</value>

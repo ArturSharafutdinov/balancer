@@ -33,13 +33,14 @@ A console program that prints Steam and game events. It does not close anything.
 - [x] Neutral messages in English and Russian
 - [ ] Personal message pack
 
-**Done when** all scenarios from sections 3–6 of the [requirements](requirements.md) work with a real game. Until the interface exists, rules are set by a command through the named pipe.
+**Done when** all scenarios from sections 3–6 of the [requirements](requirements.md) work with a real game.
 
 ## Stage 3. Interface
 
 - [x] [Screen mockups](../design/README.md)
 - [x] App shell, English and Russian with a switch in Settings
-- [ ] Schedule, rules, messages
+- [x] Schedule and rules, with the rule settings in Settings
+- [ ] Messages
 - [ ] Overview and statistics
 - [ ] Light and dark themes
 - [ ] README with screenshots of the finished app

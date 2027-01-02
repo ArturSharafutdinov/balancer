@@ -73,7 +73,8 @@ public static class WeekSchedule
     public static bool AreSame(IReadOnlyList<ScheduleInterval>? first, IReadOnlyList<ScheduleInterval>? second) =>
         Minutes(first).AsSpan().SequenceEqual(Minutes(second));
 
-    private static bool[] Minutes(IReadOnlyList<ScheduleInterval>? schedule)
+    /// <summary>Tells for every minute of the week, from midnight on Sunday, whether playing is allowed.</summary>
+    internal static bool[] Minutes(IReadOnlyList<ScheduleInterval>? schedule)
     {
         bool[] minutes = new bool[MinutesInWeek];
         if (schedule is null)

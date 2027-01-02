@@ -2,8 +2,10 @@ using System.Globalization;
 using System.Windows;
 using Balancer.App.Localization;
 using Balancer.App.Popups;
+using Balancer.App.Rules;
 using Balancer.App.Settings;
 using Balancer.Core.Commands;
+using Balancer.Data;
 
 namespace Balancer.App;
 
@@ -17,13 +19,13 @@ public partial class App : Application
 
         if (e.Args is ["--prepare"])
         {
-            Prepare(new MainWindow(new SettingsViewModel(preferencesPath)));
+            Prepare(CreateMainWindow(preferencesPath));
             return;
         }
 
         Window? window = e.Args switch
         {
-            [] => new MainWindow(new SettingsViewModel(preferencesPath)),
+            [] => CreateMainWindow(preferencesPath),
             // The agent opens these two.
             ["--popup", "warning"] => await AgentPopups.CreateWarningAsync(AgentClient.Default, TimeProvider.System),
             ["--popup", "closed", "--reason", string reason] when Enum.TryParse(reason, out BlockReason value) => AgentPopups.CreateClosed(value, null),
@@ -39,6 +41,9 @@ public partial class App : Application
 
         window.Show();
     }
+
+    private static MainWindow CreateMainWindow(string preferencesPath) => new(new MainViewModel(
+        preferencesPath, new AgentRules(DataFolder.Database, AgentClient.Default, TimeProvider.System), RulesView.PickProgram));
 
     /// <summary>
     /// Opens the window outside the screen and closes it. The installer does this because the first start after

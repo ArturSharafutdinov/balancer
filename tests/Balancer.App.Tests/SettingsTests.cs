@@ -4,7 +4,10 @@ using System.Windows;
 using System.Windows.Controls;
 using Balancer.App.Controls;
 using Balancer.App.Localization;
+using Balancer.App.Rules;
 using Balancer.App.Settings;
+using Balancer.Core.Commands;
+using Balancer.Core.Rules;
 
 namespace Balancer.App.Tests;
 
@@ -27,7 +30,7 @@ public sealed class SettingsTests : IDisposable
     [Fact]
     public void SelectedLanguage_AppliesAndIsSavedAtOnce()
     {
-        new SettingsViewModel(FilePath).SelectedLanguage = s_russian;
+        Settings().SelectedLanguage = s_russian;
 
         Assert.Equal(s_russian, Localizer.Current.Language);
         Assert.Equal("ru", Preferences.Load(FilePath).Language);
@@ -37,7 +40,8 @@ public sealed class SettingsTests : IDisposable
     public void SelectedLanguage_IgnoresEmptyAndSameValue()
     {
         // A list without a selection passes null.
-        SettingsViewModel settings = new(FilePath) { SelectedLanguage = null! };
+        SettingsViewModel settings = Settings();
+        settings.SelectedLanguage = null!;
         settings.SelectedLanguage = Language.English;
 
         Assert.Equal(Language.English, settings.SelectedLanguage);
@@ -47,8 +51,11 @@ public sealed class SettingsTests : IDisposable
     [Fact]
     public void Window_SwitchesLanguageFromList() => Sta.Run(() =>
     {
-        MainWindow window = new(new SettingsViewModel(FilePath));
+        using FakeAgent agent = new();
+        MainWindow window = new(new MainViewModel(FilePath, agent.Rules, () => null));
         Sta.ShowHidden(window);
+        window.SettingsTab.IsChecked = true;
+        Sta.FinishLayout();
         Assert.Contains($"Version {SettingsViewModel.Version}, open source, MIT license", Visuals.Texts(window));
 
         Visuals.Find<ComboBox>(window).Single().SelectedItem = s_russian;
@@ -64,6 +71,51 @@ public sealed class SettingsTests : IDisposable
         Visuals.Click(titleBar.CloseButton);
         Assert.True(isClosed);
     });
+
+    [Fact]
+    public async Task Autostart_TurningOffWaitsAndTurningOnDoesNot()
+    {
+        using FakeAgent agent = new(new RuleSet());
+        SettingsViewModel settings = new(FilePath, agent.Rules);
+        agent.Rules.Load();
+
+        settings.StartsWithWindows = false;
+        Assert.Equal(("Start with Windows: off", "Starts 24 hours after saving"), (settings.Lines.Single().Title, settings.Lines.Single().Note));
+        await settings.SaveAsync();
+        Assert.Equal(("Starts tomorrow at 20:20", "Old settings apply until then"), (settings.Lines.Single().Title, settings.Lines.Single().Note));
+        Assert.False(settings.StartsWithWindows);
+        Assert.True(agent.Book.Current!.StartsWithWindows);
+
+        settings.StartsWithWindows = true;
+        Assert.Equal("Starts right after saving", settings.Lines.Single().Note);
+        await settings.SaveAsync();
+        Assert.Equal(("Saved", "New settings are in effect"), (settings.Lines.Single().Title, settings.Lines.Single().Note));
+        Assert.Empty(agent.Book.Pending);
+    }
+
+    [Fact]
+    public async Task DayStart_MovesByHoursAndWaits()
+    {
+        using FakeAgent agent = new(new RuleSet());
+        SettingsViewModel settings = new(FilePath, agent.Rules);
+        agent.Rules.Load();
+        Assert.Equal("06:00", settings.DayStart.Text);
+
+        settings.DayStart.Less.Execute(null);
+        Assert.Equal("Day start: 06:00 → 05:00", settings.Lines.Single().Title);
+        await settings.SaveAsync();
+
+        Assert.Equal(TimeSpan.FromHours(5), agent.Book.Pending.Single().After.DayStart);
+        for (int i = 0; i < 20; i++)
+        {
+            if (settings.DayStart.CanLess)
+            {
+                settings.DayStart.Less.Execute(null);
+            }
+        }
+
+        Assert.Equal("00:00", settings.DayStart.Text);
+    }
 
     [Fact]
     public void Program_PreparesFirstStartAndExits()
@@ -85,4 +137,6 @@ public sealed class SettingsTests : IDisposable
             }
         }
     }
+
+    private SettingsViewModel Settings() => new(FilePath, new AgentRules(FilePath, new AgentClient("unused", TimeSpan.FromSeconds(1)), TimeProvider.System));
 }

@@ -17,6 +17,9 @@ public sealed record RuleBook(RuleSet? Current, IReadOnlyList<RuleChange> Pendin
 
     public static RuleBook Empty { get; } = new(null, []);
 
+    /// <summary>The rules after all waiting changes have taken effect, or null until the user sets them.</summary>
+    public RuleSet? Planned => ApplyDue(DateTimeOffset.MaxValue).Current;
+
     /// <summary>
     /// Saves a change. Stricter rules apply at once. If anything becomes looser, the whole change waits for 24 hours.
     /// The first rules apply at once.

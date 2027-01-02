@@ -79,4 +79,241 @@
   <data name="Settings_Version" xml:space="preserve">
     <value>Версия {0}, открытый код, лицензия MIT</value>
   </data>
+  <data name="Section_Schedule" xml:space="preserve">
+    <value>Расписание</value>
+  </data>
+  <data name="Section_Rules" xml:space="preserve">
+    <value>Правила</value>
+  </data>
+  <data name="Schedule_Note" xml:space="preserve">
+    <value>Играть можно только в эти часы. Тяни мышью, чтобы добавить или изменить.</value>
+  </data>
+  <data name="Schedule_None" xml:space="preserve">
+    <value>Расписания пока нет, играть можно в любое время. Тяни мышью, чтобы добавить часы.</value>
+  </data>
+  <data name="Schedule_Empty" xml:space="preserve">
+    <value>Расписание пустое, игры всегда заблокированы. Тяни мышью, чтобы добавить часы.</value>
+  </data>
+  <data name="Schedule_Today" xml:space="preserve">
+    <value>{0}, сегодня</value>
+  </data>
+  <data name="Schedule_From" xml:space="preserve">
+    <value>С</value>
+  </data>
+  <data name="Schedule_To" xml:space="preserve">
+    <value>До</value>
+  </data>
+  <data name="Schedule_Remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Schedule_Window" xml:space="preserve">
+    <value>{0}, с {1} до {2}</value>
+  </data>
+  <data name="Schedule_ChangedDay" xml:space="preserve">
+    <value>{1}: {0}</value>
+  </data>
+  <data name="Schedule_ChangedDays" xml:space="preserve">
+    <value>{0}, дней: {1}</value>
+  </data>
+  <data name="Schedule_New" xml:space="preserve">
+    <value>Новое расписание: {0} в неделю</value>
+  </data>
+  <data name="Schedule_Old" xml:space="preserve">
+    <value>До этого действует старое расписание</value>
+  </data>
+  <data name="Schedule_Saved" xml:space="preserve">
+    <value>Новое расписание уже действует</value>
+  </data>
+  <data name="Rules_Note" xml:space="preserve">
+    <value>Более строгие правила действуют сразу, более мягкие через 24 часа</value>
+  </data>
+  <data name="Rules_DailyLimit" xml:space="preserve">
+    <value>Дневной лимит</value>
+  </data>
+  <data name="Rules_DailyLimitNote" xml:space="preserve">
+    <value>Сбрасывается в {0}</value>
+  </data>
+  <data name="Rules_WeeklyLimit" xml:space="preserve">
+    <value>Недельный лимит</value>
+  </data>
+  <data name="Rules_WeeklyLimitNote" xml:space="preserve">
+    <value>Сбрасывается в понедельник</value>
+  </data>
+  <data name="Rules_NoLimit" xml:space="preserve">
+    <value>без лимита</value>
+  </data>
+  <data name="Rules_Warning" xml:space="preserve">
+    <value>Предупреждение</value>
+  </data>
+  <data name="Rules_WarningNote" xml:space="preserve">
+    <value>До конца времени</value>
+  </data>
+  <data name="Rules_Extensions" xml:space="preserve">
+    <value>Продления</value>
+  </data>
+  <data name="Rules_ExtensionsNote" xml:space="preserve">
+    <value>Дополнительное время для запущенных игр</value>
+  </data>
+  <data name="Rules_ExtensionCount" xml:space="preserve">
+    <value>Число продлений</value>
+  </data>
+  <data name="Rules_ExtensionLength" xml:space="preserve">
+    <value>Длительность продления</value>
+  </data>
+  <data name="Rules_ExtensionNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="Rules_PerDay" xml:space="preserve">
+    <value>В день</value>
+  </data>
+  <data name="Rules_PerWeek" xml:space="preserve">
+    <value>В неделю</value>
+  </data>
+  <data name="Rules_Less" xml:space="preserve">
+    <value>{0}: меньше</value>
+  </data>
+  <data name="Rules_More" xml:space="preserve">
+    <value>{0}: больше</value>
+  </data>
+  <data name="Rules_Programs" xml:space="preserve">
+    <value>Заблокированные программы</value>
+  </data>
+  <data name="Rules_AddProgram" xml:space="preserve">
+    <value>Добавить программу</value>
+  </data>
+  <data name="Rules_ProgramFilter" xml:space="preserve">
+    <value>Программы</value>
+  </data>
+  <data name="Rules_Steam" xml:space="preserve">
+    <value>Steam и его игры</value>
+  </data>
+  <data name="Rules_SteamNote" xml:space="preserve">
+    <value>Нельзя удалить</value>
+  </data>
+  <data name="Rules_RemoveProgram" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Rules_RemoveProgramName" xml:space="preserve">
+    <value>Удалить {0}</value>
+  </data>
+  <data name="Rules_Old" xml:space="preserve">
+    <value>До этого действуют старые правила</value>
+  </data>
+  <data name="Rules_Saved" xml:space="preserve">
+    <value>Новые правила уже действуют</value>
+  </data>
+  <data name="Settings_Note" xml:space="preserve">
+    <value>Изменения, которые смягчают правила, действуют через 24 часа</value>
+  </data>
+  <data name="Settings_Autostart" xml:space="preserve">
+    <value>Запуск с Windows</value>
+  </data>
+  <data name="Settings_AutostartNote" xml:space="preserve">
+    <value>Нужен, чтобы блокировать игры</value>
+  </data>
+  <data name="Settings_DayStart" xml:space="preserve">
+    <value>Начало дня</value>
+  </data>
+  <data name="Settings_DayStartNote" xml:space="preserve">
+    <value>В это время сбрасывается дневной лимит</value>
+  </data>
+  <data name="Settings_Old" xml:space="preserve">
+    <value>До этого действуют старые настройки</value>
+  </data>
+  <data name="Settings_Saved" xml:space="preserve">
+    <value>Новые настройки уже действуют</value>
+  </data>
+  <data name="Change_Value" xml:space="preserve">
+    <value>{0}: {1} → {2}</value>
+  </data>
+  <data name="Change_ExtensionsPerDay" xml:space="preserve">
+    <value>Продления: {0} в день, {1}</value>
+  </data>
+  <data name="Change_ExtensionsPerWeek" xml:space="preserve">
+    <value>Продления: {0} в неделю, {1}</value>
+  </data>
+  <data name="Change_NoExtensions" xml:space="preserve">
+    <value>Без продлений</value>
+  </data>
+  <data name="Change_ProgramAdded" xml:space="preserve">
+    <value>Добавлено: {0}</value>
+  </data>
+  <data name="Change_ProgramRemoved" xml:space="preserve">
+    <value>Удалено: {0}</value>
+  </data>
+  <data name="Change_AutostartOn" xml:space="preserve">
+    <value>Запуск с Windows: вкл.</value>
+  </data>
+  <data name="Change_AutostartOff" xml:space="preserve">
+    <value>Запуск с Windows: выкл.</value>
+  </data>
+  <data name="Change_DayStart" xml:space="preserve">
+    <value>Начало дня: {0} → {1}</value>
+  </data>
+  <data name="Change_Several" xml:space="preserve">
+    <value>Изменений: {0}</value>
+  </data>
+  <data name="Change_StartsNow" xml:space="preserve">
+    <value>Применится сразу</value>
+  </data>
+  <data name="Change_StartsLater" xml:space="preserve">
+    <value>Применится через 24 часа</value>
+  </data>
+  <data name="Change_AllStartNow" xml:space="preserve">
+    <value>Применятся сразу</value>
+  </data>
+  <data name="Change_AllStartLater" xml:space="preserve">
+    <value>Все применятся через 24 часа</value>
+  </data>
+  <data name="Change_StartsToday" xml:space="preserve">
+    <value>Применится сегодня в {0}</value>
+  </data>
+  <data name="Change_StartsTomorrow" xml:space="preserve">
+    <value>Применится завтра в {0}</value>
+  </data>
+  <data name="Change_StartsOn" xml:space="preserve">
+    <value>Применится {1} в {0}</value>
+  </data>
+  <data name="Change_Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Change_Undo" xml:space="preserve">
+    <value>Вернуть</value>
+  </data>
+  <data name="Change_Cancel" xml:space="preserve">
+    <value>Отменить изменение</value>
+  </data>
+  <data name="Change_Saving" xml:space="preserve">
+    <value>Сохранение…</value>
+  </data>
+  <data name="Change_Cancelling" xml:space="preserve">
+    <value>Отмена…</value>
+  </data>
+  <data name="Change_Saved" xml:space="preserve">
+    <value>Сохранено</value>
+  </data>
+  <data name="Change_NotSaved" xml:space="preserve">
+    <value>Не сохранено</value>
+  </data>
+  <data name="Change_NotCancelled" xml:space="preserve">
+    <value>Не отменено</value>
+  </data>
+  <data name="Change_NoAnswer" xml:space="preserve">
+    <value>Фоновая программа не отвечает. Попробуй ещё раз.</value>
+  </data>
+  <data name="Change_Refused" xml:space="preserve">
+    <value>Фоновая программа не смогла применить изменение</value>
+  </data>
+  <data name="Change_NotRead" xml:space="preserve">
+    <value>Не удалось прочитать правила</value>
+  </data>
+  <data name="Change_NotReadNote" xml:space="preserve">
+    <value>Изменить их пока нельзя</value>
+  </data>
+  <data name="Change_TryAgain" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
+  <data name="Change_DateFormat" xml:space="preserve">
+    <value>d MMMM</value>
+  </data>
 </root>

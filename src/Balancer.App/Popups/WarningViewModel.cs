@@ -77,17 +77,4 @@ public sealed class WarningViewModel : INotifyPropertyChanged
             CloseRequested?.Invoke(this, EventArgs.Empty);
         }
     }
-
-    private sealed class ActionCommand(Action action) : ICommand
-    {
-        public event EventHandler? CanExecuteChanged
-        {
-            add { }
-            remove { }
-        }
-
-        public bool CanExecute(object? parameter) => true;
-
-        public void Execute(object? parameter) => action();
-    }
 }

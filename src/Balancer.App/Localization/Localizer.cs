@@ -44,8 +44,14 @@ public sealed class Localizer : INotifyPropertyChanged
         return hours == 0 ? minutesText : Format("Duration_Hours", hours) + (minutes == 0 ? "" : " " + minutesText);
     }
 
-    /// <summary>Formats a time of day as on the schedule: "9:05", "18:30".</summary>
-    public static string Time(DateTime time) => time.ToString("H:mm", CultureInfo.InvariantCulture);
+    /// <summary>Formats the time of day of a moment: "09:05", "18:30".</summary>
+    public static string Time(DateTime time) => Clock(time.TimeOfDay);
+
+    /// <summary>Formats a time of day. All times have the same width: "06:00", "18:30".</summary>
+    public static string Clock(TimeSpan time) => DateTime.MinValue.Add(time).ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>Starts a text with a capital letter. In Russian the names of days are written in lower case.</summary>
+    public string Capitalize(string text) => text.Length == 0 ? text : char.ToUpper(text[0], Culture) + text[1..];
 }
 
 /// <summary>Binds a property to a text: <c>Text="{l:Text Warning_Hide}"</c>.</summary>

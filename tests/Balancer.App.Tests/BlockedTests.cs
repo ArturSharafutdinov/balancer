@@ -15,7 +15,7 @@ public sealed class BlockedTests : IDisposable
 
     [Theory]
     [InlineData("en", "2027-01-14 18:30", "Steam unlocks 18:30")]
-    [InlineData("en", "2027-01-15 00:10", "Steam unlocks tomorrow 0:10")]
+    [InlineData("en", "2027-01-15 00:10", "Steam unlocks tomorrow 00:10")]
     [InlineData("en", "2027-01-16 14:00", "Steam unlocks Saturday 14:00")]
     [InlineData("en", "2027-01-20 18:30", "Steam unlocks Wednesday 18:30")]
     [InlineData("en", "2027-01-21 18:30", "Steam unlocks 21 January 18:30")]

@@ -161,5 +161,17 @@ public class RuleBookTests
         Assert.Empty(book.Pending);
     }
 
+    [Fact]
+    public void Planned_rules_include_everything_that_waits()
+    {
+        RuleBook book = s_book.Save(s_rules, s_rules with { DailyLimit = TimeSpan.FromHours(5) }, s_now)
+            .Save(s_rules, s_rules with { Programs = [] }, s_now.AddHours(1));
+
+        Assert.Equal(TimeSpan.FromHours(5), book.Planned!.DailyLimit);
+        Assert.Empty(book.Planned.Programs);
+        Assert.Equal(TimeSpan.FromHours(3), book.Current!.DailyLimit);
+        Assert.Null(RuleBook.Empty.Planned);
+    }
+
     private static ScheduleInterval Evening(double hour, double hours) => new(DayOfWeek.Thursday, TimeSpan.FromHours(hour), TimeSpan.FromHours(hours));
 }

@@ -27,5 +27,5 @@ internal static class Visuals
 
     public static IEnumerable<string> Texts(DependencyObject parent) => Find<TextBlock>(parent).Select(t => t.Text);
 
-    public static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+    public static void Click(ButtonBase button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
 }

@@ -150,6 +150,17 @@ This format with all the sets in one file is a proposal.
 
 `trigger` values: `outside_schedule`, `limit_reached`, `session_end`.
 
+## Editing the rules
+
+The Schedule, Rules and Settings pages are in `src/Balancer.App`, in the folders of the same names. Each has a view model derived from `RulesPage`, which keeps the unsaved changes and shows one line about them at the bottom of the page.
+
+- **Reading.** `AgentRules` reads the rules from the database when the window opens, whenever it becomes active and after every command. There is no timer. If the database cannot be read, editing is off and the page offers to try again.
+- **What is shown.** The pages show the rules together with the waiting changes (`RuleBook.Planned`), so a waiting value is not entered twice. The line at the bottom tells when it takes effect and has the button that cancels it.
+- **Saving.** A page sends `save` with the rules before and after the change, and only its own rules differ. Whether the change will wait is calculated before saving with the same `RuleBook.Save` that the agent uses.
+- **Failures.** The agent has 3 seconds to answer. If it does not answer or refuses, the input stays and can be saved again. The interface then reads the rules once more, because the agent may have saved them although its answer was lost.
+- **Check with the real agent.** On 2027-01-02 the real window and the published agent ran together on a temporary data folder: the first save, a change that waits 24 hours, cancelling it, saving while the agent was stopped and again after its start all worked.
+- **Schedule grid.** A row lasts from 06:00 to 06:00, so an evening that ends after midnight is one piece. `ScheduleDays` in `Core` converts between the rows and the intervals. An interval that goes past 06:00 is shown as two pieces, which allow the same minutes. The rows do not move when the start of the day is changed in Settings.
+
 ## Interface texts
 
 All texts are in `src/Balancer.App/Localization/Strings.resx` (English) and `Strings.<language>.resx`. Bindings made with `{l:Text Key}` update when the language changes, so no restart is needed. To add a language, translate the file and add a line to `Language.All`. A test checks that every translation has the same texts and placeholders as English.
@@ -199,7 +210,7 @@ Test libraries, which are not shipped with the app:
 ### Tests
 
 - **Agent.** `AgentSettings` contains everything the agent shares with the computer: its instance name, data folder, Steam registry key and the functions that look at the Steam process. Tests replace all of it, so the whole agent runs in them without the real Steam client and without disturbing an installed agent.
-- **Interface.** Windows open outside the screen, and the tests check their texts, buttons and the colours of the timeline. The tests share one WPF application and run one after another.
+- **Interface.** Windows open outside the screen, and the tests check their texts, buttons and the colours of the timeline. The tests share one WPF application and run one after another. `FakeAgent` answers commands through a real pipe and keeps the rules in a temporary database, so saving is tested without the real agent. Hours are drawn with mouse messages sent straight to the test window, and the real mouse does not move.
 - **Not covered by tests:** real changes of the foreground window, the console of `--probe`, the minimize and maximize buttons, and closing the window of another program. Testing them would take the focus away from the person at the computer.
 
 To measure the coverage:
@@ -208,7 +219,7 @@ To measure the coverage:
 dotnet test --coverage --coverage-output-format cobertura --results-directory TestResults
 ```
 
-On 2027-01-01, 326 tests covered 94% of the lines, without generated code: `Core` 99%, `Data` 100%, interface 93%, agent 90%.
+On 2027-01-02, 380 tests covered 94% of the lines, without generated code: `Core` 99%, `Data` 100%, interface 94%, agent 89%.
 
 If tests fail on CI, `build/show-failed-tests.ps1` shows their names and errors as annotations of the run, because logs can only be read after signing in to GitHub.
 

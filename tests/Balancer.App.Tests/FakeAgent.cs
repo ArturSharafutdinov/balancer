@@ -1,0 +1,119 @@
+using System.IO;
+using System.IO.Pipes;
+using System.Text.Json;
+using Balancer.App.Rules;
+using Balancer.Core.Commands;
+using Balancer.Core.Rules;
+using Balancer.Data;
+using Microsoft.Data.Sqlite;
+
+namespace Balancer.App.Tests;
+
+/// <summary>
+/// Stands in for the agent: receives commands through a real pipe and keeps the rules in a real database.
+/// It is Thursday, 14 January 2027, 20:20, and the clock stands still.
+/// </summary>
+internal sealed class FakeAgent : IDisposable
+{
+    private readonly string _folder = Directory.CreateTempSubdirectory("balancer-tests-").FullName;
+    private readonly string _pipeName = $"Balancer.Tests.{Guid.NewGuid():N}";
+    private readonly CancellationTokenSource _stop = new();
+    private readonly Clock _clock = new();
+    private readonly Task _listening;
+
+    /// <param name="current">The rules in force, or null before the first setup.</param>
+    /// <param name="isRunning">Whether somebody answers.</param>
+    public FakeAgent(RuleSet? current = null, bool isRunning = true)
+    {
+        using (SqliteConnection database = Database.OpenForWriting(DatabasePath))
+        {
+            new RuleStore(database).Save(new RuleBook(current, []), Now);
+        }
+
+        _listening = isRunning ? Task.Run(ListenAsync) : Task.CompletedTask;
+        // A running agent gets as much time as a slow machine needs. Without one the client always waits until the end.
+        Rules = new AgentRules(DatabasePath, new AgentClient(_pipeName, isRunning ? TimeSpan.FromSeconds(60) : TimeSpan.FromMilliseconds(100)), _clock);
+    }
+
+    public static DateTimeOffset Now { get; } = new(2027, 1, 14, 20, 20, 0, TimeSpan.FromHours(3));
+
+    public AgentRules Rules { get; }
+
+    public string DatabasePath => Path.Combine(_folder, "balancer.db");
+
+    public List<AgentRequest> Requests { get; } = [];
+
+    /// <summary>If set, every command is refused with this text.</summary>
+    public string? Problem { get; set; }
+
+    /// <summary>The connection closes without an answer after the command has been carried out.</summary>
+    public bool LosesAnswers { get; set; }
+
+    public RuleBook Book
+    {
+        get
+        {
+            using SqliteConnection database = Database.OpenForReading(DatabasePath)!;
+            return new RuleStore(database).Load();
+        }
+    }
+
+    /// <summary>Moves the clock of the interface.</summary>
+    public void Wait(TimeSpan time) => _clock.Now += time;
+
+    public void Dispose()
+    {
+        _stop.Cancel();
+        _listening.Wait();
+        _stop.Dispose();
+        Directory.Delete(_folder, recursive: true);
+    }
+
+    private async Task ListenAsync()
+    {
+        while (!_stop.IsCancellationRequested)
+        {
+            try
+            {
+                using NamedPipeServerStream pipe = new(_pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+                await pipe.WaitForConnectionAsync(_stop.Token).ConfigureAwait(false);
+                using StreamReader reader = new(pipe);
+                AgentRequest request = JsonSerializer.Deserialize((await reader.ReadLineAsync(_stop.Token).ConfigureAwait(false))!, AgentJson.Default.AgentRequest)!;
+                Requests.Add(request);
+                AgentReply reply = Execute(request);
+                if (!LosesAnswers)
+                {
+                    await pipe.WriteAsync((byte[])[.. JsonSerializer.SerializeToUtf8Bytes(reply, AgentJson.Default.AgentReply), (byte)'\n'], _stop.Token).ConfigureAwait(false);
+                    await reader.ReadLineAsync(_stop.Token).ConfigureAwait(false);
+                }
+            }
+            catch (Exception e) when (e is IOException or OperationCanceledException)
+            {
+                // The client has left, or the test has ended.
+            }
+        }
+    }
+
+    private AgentReply Execute(AgentRequest request)
+    {
+        if (Problem is not null)
+        {
+            return new AgentReply(Problem);
+        }
+
+        using SqliteConnection database = Database.OpenForWriting(DatabasePath);
+        RuleStore store = new(database);
+        RuleBook book = store.Load();
+        store.Save(request.Command is AgentCommand.Save ? book.Save(request.Before!, request.After!, _clock.Now) : book.Cancel(request.Change!.Value), _clock.Now);
+        return new AgentReply();
+    }
+
+    private sealed class Clock : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = FakeAgent.Now;
+
+        public override TimeZoneInfo LocalTimeZone { get; } = TimeZoneInfo.CreateCustomTimeZone("Test", TimeSpan.FromHours(3), "Test", "Test");
+
+        public override DateTimeOffset GetUtcNow() => Now.ToUniversalTime();
+    }
+}

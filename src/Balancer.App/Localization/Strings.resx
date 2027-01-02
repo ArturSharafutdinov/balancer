@@ -90,4 +90,241 @@
   <data name="Settings_Version" xml:space="preserve">
     <value>Version {0}, open source, MIT license</value>
   </data>
+  <data name="Section_Schedule" xml:space="preserve">
+    <value>Schedule</value>
+  </data>
+  <data name="Section_Rules" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="Schedule_Note" xml:space="preserve">
+    <value>Games run only during these hours. Drag to add or resize.</value>
+  </data>
+  <data name="Schedule_None" xml:space="preserve">
+    <value>No schedule yet, games run at any time. Drag to add hours.</value>
+  </data>
+  <data name="Schedule_Empty" xml:space="preserve">
+    <value>Schedule is empty, games are always blocked. Drag to add hours.</value>
+  </data>
+  <data name="Schedule_Today" xml:space="preserve">
+    <value>{0}, today</value>
+  </data>
+  <data name="Schedule_From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Schedule_To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Schedule_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Schedule_Window" xml:space="preserve">
+    <value>{0}, {1} to {2}</value>
+  </data>
+  <data name="Schedule_ChangedDay" xml:space="preserve">
+    <value>{0} on {1}</value>
+  </data>
+  <data name="Schedule_ChangedDays" xml:space="preserve">
+    <value>{0} on {1} days</value>
+  </data>
+  <data name="Schedule_New" xml:space="preserve">
+    <value>New schedule: {0} per week</value>
+  </data>
+  <data name="Schedule_Old" xml:space="preserve">
+    <value>Old schedule applies until then</value>
+  </data>
+  <data name="Schedule_Saved" xml:space="preserve">
+    <value>New schedule is in effect</value>
+  </data>
+  <data name="Rules_Note" xml:space="preserve">
+    <value>Stricter rules start right away, looser ones after 24 hours</value>
+  </data>
+  <data name="Rules_DailyLimit" xml:space="preserve">
+    <value>Daily limit</value>
+  </data>
+  <data name="Rules_DailyLimitNote" xml:space="preserve">
+    <value>Resets at {0}</value>
+  </data>
+  <data name="Rules_WeeklyLimit" xml:space="preserve">
+    <value>Weekly limit</value>
+  </data>
+  <data name="Rules_WeeklyLimitNote" xml:space="preserve">
+    <value>Resets on Monday</value>
+  </data>
+  <data name="Rules_NoLimit" xml:space="preserve">
+    <value>no limit</value>
+  </data>
+  <data name="Rules_Warning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Rules_WarningNote" xml:space="preserve">
+    <value>Before time runs out</value>
+  </data>
+  <data name="Rules_Extensions" xml:space="preserve">
+    <value>Extensions</value>
+  </data>
+  <data name="Rules_ExtensionsNote" xml:space="preserve">
+    <value>Extra time for running games</value>
+  </data>
+  <data name="Rules_ExtensionCount" xml:space="preserve">
+    <value>Number of extensions</value>
+  </data>
+  <data name="Rules_ExtensionLength" xml:space="preserve">
+    <value>Extension length</value>
+  </data>
+  <data name="Rules_ExtensionNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Rules_PerDay" xml:space="preserve">
+    <value>Per day</value>
+  </data>
+  <data name="Rules_PerWeek" xml:space="preserve">
+    <value>Per week</value>
+  </data>
+  <data name="Rules_Less" xml:space="preserve">
+    <value>{0}: less</value>
+  </data>
+  <data name="Rules_More" xml:space="preserve">
+    <value>{0}: more</value>
+  </data>
+  <data name="Rules_Programs" xml:space="preserve">
+    <value>Blocked programs</value>
+  </data>
+  <data name="Rules_AddProgram" xml:space="preserve">
+    <value>Add program</value>
+  </data>
+  <data name="Rules_ProgramFilter" xml:space="preserve">
+    <value>Programs</value>
+  </data>
+  <data name="Rules_Steam" xml:space="preserve">
+    <value>Steam and its games</value>
+  </data>
+  <data name="Rules_SteamNote" xml:space="preserve">
+    <value>Can't be removed</value>
+  </data>
+  <data name="Rules_RemoveProgram" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Rules_RemoveProgramName" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
+  <data name="Rules_Old" xml:space="preserve">
+    <value>Old rules apply until then</value>
+  </data>
+  <data name="Rules_Saved" xml:space="preserve">
+    <value>New rules are in effect</value>
+  </data>
+  <data name="Settings_Note" xml:space="preserve">
+    <value>Changes that loosen rules start after 24 hours</value>
+  </data>
+  <data name="Settings_Autostart" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="Settings_AutostartNote" xml:space="preserve">
+    <value>Needed to block games</value>
+  </data>
+  <data name="Settings_DayStart" xml:space="preserve">
+    <value>Day starts at</value>
+  </data>
+  <data name="Settings_DayStartNote" xml:space="preserve">
+    <value>Daily limit resets at this time</value>
+  </data>
+  <data name="Settings_Old" xml:space="preserve">
+    <value>Old settings apply until then</value>
+  </data>
+  <data name="Settings_Saved" xml:space="preserve">
+    <value>New settings are in effect</value>
+  </data>
+  <data name="Change_Value" xml:space="preserve">
+    <value>{0}: {1} → {2}</value>
+  </data>
+  <data name="Change_ExtensionsPerDay" xml:space="preserve">
+    <value>Extensions: {0} per day, {1}</value>
+  </data>
+  <data name="Change_ExtensionsPerWeek" xml:space="preserve">
+    <value>Extensions: {0} per week, {1}</value>
+  </data>
+  <data name="Change_NoExtensions" xml:space="preserve">
+    <value>No extensions</value>
+  </data>
+  <data name="Change_ProgramAdded" xml:space="preserve">
+    <value>{0} added</value>
+  </data>
+  <data name="Change_ProgramRemoved" xml:space="preserve">
+    <value>{0} removed</value>
+  </data>
+  <data name="Change_AutostartOn" xml:space="preserve">
+    <value>Start with Windows: on</value>
+  </data>
+  <data name="Change_AutostartOff" xml:space="preserve">
+    <value>Start with Windows: off</value>
+  </data>
+  <data name="Change_DayStart" xml:space="preserve">
+    <value>Day start: {0} → {1}</value>
+  </data>
+  <data name="Change_Several" xml:space="preserve">
+    <value>{0} changes</value>
+  </data>
+  <data name="Change_StartsNow" xml:space="preserve">
+    <value>Starts right after saving</value>
+  </data>
+  <data name="Change_StartsLater" xml:space="preserve">
+    <value>Starts 24 hours after saving</value>
+  </data>
+  <data name="Change_AllStartNow" xml:space="preserve">
+    <value>Start right after saving</value>
+  </data>
+  <data name="Change_AllStartLater" xml:space="preserve">
+    <value>All changes start 24 hours after saving</value>
+  </data>
+  <data name="Change_StartsToday" xml:space="preserve">
+    <value>Starts today at {0}</value>
+  </data>
+  <data name="Change_StartsTomorrow" xml:space="preserve">
+    <value>Starts tomorrow at {0}</value>
+  </data>
+  <data name="Change_StartsOn" xml:space="preserve">
+    <value>Starts {1} at {0}</value>
+  </data>
+  <data name="Change_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Change_Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Change_Cancel" xml:space="preserve">
+    <value>Cancel change</value>
+  </data>
+  <data name="Change_Saving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="Change_Cancelling" xml:space="preserve">
+    <value>Cancelling…</value>
+  </data>
+  <data name="Change_Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="Change_NotSaved" xml:space="preserve">
+    <value>Not saved</value>
+  </data>
+  <data name="Change_NotCancelled" xml:space="preserve">
+    <value>Not cancelled</value>
+  </data>
+  <data name="Change_NoAnswer" xml:space="preserve">
+    <value>Background agent isn't answering. Try again.</value>
+  </data>
+  <data name="Change_Refused" xml:space="preserve">
+    <value>Background agent couldn't apply this change</value>
+  </data>
+  <data name="Change_NotRead" xml:space="preserve">
+    <value>Couldn't read rules</value>
+  </data>
+  <data name="Change_NotReadNote" xml:space="preserve">
+    <value>Editing is off until rules are read</value>
+  </data>
+  <data name="Change_TryAgain" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Change_DateFormat" xml:space="preserve">
+    <value>MMMM d</value>
+  </data>
 </root>

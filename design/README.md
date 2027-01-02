@@ -9,7 +9,7 @@ Mockups of every Balancer window. The sources are here, so the design can be cha
 | `src` | Sources. `window.html` is the main window with the Overview page, `pages.mjs` holds Rules, Settings and Messages, and every other screen has an `.html` file with its layout and a `.js` file with its data and behaviour |
 | `logo` | Logo and emblem |
 | `canvas` | Built files of the design canvas on claude.ai. Do not edit them by hand |
-| `screens` | Pictures of all screens |
+| `screens` | Pictures of all screens. The same script makes larger pictures for the [website](../site/README.md) |
 | `preview` | Canvas runtime for the local preview. It is not in the repository |
 
 ## Changing the design

@@ -1,4 +1,5 @@
-// Builds the canvas and saves a picture of every screen to design/screens: node design/screenshots.mjs
+// Builds the canvas and saves a picture of every screen to design/screens, and pictures for the website to site/img:
+// node design/screenshots.mjs
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -17,6 +18,9 @@ const server = await serve();
 fs.rmSync(screens, { recursive: true, force: true });
 fs.mkdirSync(screens);
 
+// Pictures on the website are twice as large to stay sharp
+const site = { 'Schedule.dc.html': 'schedule.webp', 'StatisticsMonth.dc.html': 'statistics.webp' };
+
 const queue = Object.entries(boards);
 async function worker(id) {
   for (let next = queue.shift(); next; next = queue.shift()) {
@@ -24,14 +28,20 @@ async function worker(id) {
     // "9. Rules, unsaved change" -> "09-rules-unsaved-change.png"
     const [number, ...words] = board.title.toLowerCase().replaceAll("'", '').split(/[^a-z0-9]+/);
     const picture = path.join(screens, [number.padStart(2, '0'), ...words].join('-') + '.png');
-    await run(edge, [
-      '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1',
-      '--user-data-dir=' + path.join(profiles, String(id)), `--window-size=${board.w},${board.h}`,
-      '--virtual-time-budget=3000', '--screenshot=' + picture, `http://127.0.0.1:${server.address().port}/${file}`,
-    ], { timeout: 30_000 });
-    if (!fs.existsSync(picture)) throw new Error('No picture of ' + file);
+    await take(id, file, board, 1, picture);
+    if (site[file]) await take(id, file, board, 2, path.join(root, '..', 'site', 'img', site[file]));
   }
 }
+
+async function take(id, file, board, scale, picture) {
+  await run(edge, [
+    '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=' + scale,
+    '--user-data-dir=' + path.join(profiles, String(id)), `--window-size=${board.w},${board.h}`,
+    '--virtual-time-budget=3000', '--screenshot=' + picture, `http://127.0.0.1:${server.address().port}/${file}`,
+  ], { timeout: 30_000 });
+  if (!fs.existsSync(picture)) throw new Error('No picture of ' + file);
+}
+
 try {
   await Promise.all([1, 2, 3, 4].map(worker));
 } finally {

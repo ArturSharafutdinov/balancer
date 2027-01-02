@@ -15,7 +15,7 @@ Play when you planned to, stop when you meant to, and see where the hours go.
 
 > [!NOTE]
 > Balancer is in early development. There are no releases yet. The repository contains
-> a background agent that records game sessions, and the first windows of the interface. All planned screens are in the [design](design/README.md).
+> a background agent that records game sessions, and the first windows of the interface. All planned screens are in the [design](design/README.md), and the landing page is in the [site](site/README.md) folder.
 
 ## Why
 

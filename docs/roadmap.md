@@ -64,6 +64,7 @@ To be done only if stages 1–3 turn out not to be enough.
 
 ## Stage 6. Website
 
-- [ ] A polished landing page where users can read about the app and download it
-
-To be built after the app itself is finished.
+- [x] [Landing page](../site/README.md) in English
+- [ ] Approval by the owner
+- [ ] Hosting
+- [ ] Download button and pictures of the real app, after the first release

@@ -2,4 +2,5 @@
 *.sh text eol=lf
 *.yml text eol=lf
 *.png binary
+*.webp binary
 *.ico binary

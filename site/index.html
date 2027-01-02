@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balancer: gaming time control for Windows</title>
+<meta name="description" content="Balancer lets Steam and games run only in hours you choose, warns you before time is up and closes them on time. Free and open source, for Windows.">
+<meta name="claude:search" content="Landing page of Balancer, a Windows app that limits gaming time. The first screen is an illustrated evening with a time slider that shows what the app does at each moment. Below are schedule, messages, statistics, privacy, questions and development status.">
+<meta property="og:title" content="Balancer: gaming time control for Windows">
+<meta property="og:description" content="Play in hours you choose. Stop when you meant to.">
+<meta name="theme-color" content="#101e25">
+<link rel="icon" href="img/emblem.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#schedule">Skip to content</a>
+
+<!-- One landscape for both scenes. Colors come from CSS variables of the scene that uses it. -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="pine" viewBox="0 0 40 90"><path d="M20 0 32 28h-6l10 24h-7l11 26H23v12h-6V78H0l11-26H4l10-24H8z"/></symbol>
+  <symbol id="land" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMax slice">
+    <path fill="var(--far)" d="M0 300 130 210l90 62 150-142 120 110 70-44 160 132 190-176 110 92 90-58 170 128 160-88v334H0z"/>
+    <path fill="var(--mid)" d="M0 392 170 300l140 78 190-120 160 112 120-48 210 92 180-130 130 78 140-48v246H0z"/>
+    <path fill="var(--near)" d="M0 452c150-52 290-66 470-22s310 34 480-10 330-52 490-8v148H0z"/>
+    <g fill="var(--tree)">
+      <use href="#pine" x="96" y="352" width="44" height="98"/><use href="#pine" x="142" y="372" width="34" height="78"/><use href="#pine" x="52" y="384" width="30" height="70"/>
+      <use href="#pine" x="1236" y="330" width="48" height="106"/><use href="#pine" x="1290" y="352" width="38" height="84"/><use href="#pine" x="1196" y="362" width="32" height="72"/><use href="#pine" x="1352" y="346" width="40" height="88"/>
+      <path d="M988 428v-54l-10 5 48-42 48 42-10-5v54z"/>
+    </g>
+    <path fill="var(--lamp)" d="M1017 384h18v18h-18z"/>
+    <path fill="var(--ground)" d="M0 500c220-46 420-40 690-12s520 10 750-22v94H0z"/>
+  </symbol>
+</svg>
+
+<header class="hero scene" id="top">
+  <div class="sky" aria-hidden="true"><i class="stars"></i><i class="sun"></i></div>
+  <svg class="land" aria-hidden="true"><use href="#land"/></svg>
+
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="#top"><img src="img/emblem.svg" alt="" width="36" height="36">Balancer</a>
+    <div class="links">
+      <a href="#schedule">Schedule</a>
+      <a href="#statistics">Statistics</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#questions">Questions</a>
+    </div>
+  </nav>
+
+  <div class="wrap intro">
+    <div class="pitch">
+      <h1>Stop when you meant to</h1>
+      <p>Balancer lets Steam and games run only in hours you choose, warns you before time is up, and closes them on time.</p>
+      <a class="button" href="https://github.com/ArturSharafutdinov/balancer">Follow on GitHub</a>
+      <p class="terms">In development, no installer yet.<br>Free and open source, for Windows 10 and 11.</p>
+    </div>
+
+    <div class="stage">
+      <section class="card" id="card" aria-label="Balancer window">
+        <div class="left"><p class="time"><b id="left">10</b> min left</p><img src="img/emblem.svg" alt="" width="28" height="28"></div>
+        <p class="why" id="why" hidden></p>
+        <p class="main" id="main" hidden></p>
+        <p class="gold" id="gold">Quit before time runs out.</p>
+        <div class="buttons" id="buttons"><button type="button" class="yes" id="extend">Extend 30 min</button><button type="button" id="hide">Hide</button></div>
+        <p class="next" id="next" hidden></p>
+      </section>
+    </div>
+  </div>
+
+  <div class="wrap evening">
+    <p class="status" id="status" aria-live="polite"><b>21:20</b> Ten minutes to finish and save.</p>
+    <div class="track">
+      <div class="bar" aria-hidden="true"><span class="allowed"></span><span class="played"></span><em class="b1">Blocked</em><em class="b2">Blocked</em></div>
+      <input id="clock" type="range" min="0" max="300" step="1" value="230" aria-label="Time of evening" aria-valuetext="21:20">
+    </div>
+    <div class="hours" aria-hidden="true"><span>18:00</span><span>19:00</span><span>20:00</span><span>21:00</span><span>22:00</span></div>
+    <p class="hint">Drag through the evening to see what happens.</p>
+  </div>
+</header>
+
+<main>
+  <section class="wrap split" id="schedule">
+    <div class="text">
+      <h2>Decide before you want to play</h2>
+      <p>Draw playing hours for each day, and add a limit for the day and the week.</p>
+      <p>Stricter rules apply at once. Looser ones wait 24 hours, so a sudden urge can't rewrite them. You can cancel the change while it waits.</p>
+    </div>
+    <figure>
+      <img src="img/schedule.webp" width="2400" height="1320" loading="lazy" alt="Schedule screen: playing hours from 18:30 to 21:30 on weekdays and from 14:00 to 20:00 on weekends">
+      <ul class="week" aria-label="Playing hours, an example">
+        <li><span>Mon</span><i style="left: 54.17%; width: 25%">18:30 – 21:30</i></li>
+        <li><span>Tue</span><i style="left: 54.17%; width: 25%">18:30 – 21:30</i></li>
+        <li><span>Wed</span><i style="left: 54.17%; width: 25%">18:30 – 21:30</i></li>
+        <li><span>Thu</span><i style="left: 54.17%; width: 25%">18:30 – 21:30</i></li>
+        <li><span>Fri</span><i style="left: 54.17%; width: 25%">18:30 – 21:30</i></li>
+        <li><span>Sat</span><i style="left: 16.67%; width: 50%">14:00 – 20:00</i></li>
+        <li><span>Sun</span><i style="left: 16.67%; width: 50%">14:00 – 20:00</i></li>
+      </ul>
+      <figcaption>Pictures on this page show the approved design with sample data.</figcaption>
+    </figure>
+  </section>
+
+  <section class="note" id="messages">
+    <div class="wrap">
+      <h2>A closed game comes with a note</h2>
+      <p class="lead">Start a game outside your hours and you see a reason to wait and one small thing to do instead.</p>
+      <blockquote id="note" aria-live="polite"><p>Cravings fade within minutes.</p><p class="gold">Drink some water and open a window.</p></blockquote>
+      <button type="button" class="quiet" id="another" hidden>Show another note</button>
+    </div>
+  </section>
+
+  <section class="wrap" id="statistics">
+    <div class="head">
+      <h2>See how often you stopped yourself</h2>
+      <p>Time for every game and every day is there. The number to watch is different: sessions you ended before Balancer had to.</p>
+    </div>
+    <figure class="wide"><img src="img/statistics.webp" width="2400" height="1320" loading="lazy" alt="Statistics screen: 30 h 35 min played last month, 16 of 21 sessions ended by you, a chart of time played per day and a table of games"></figure>
+  </section>
+
+  <section class="wrap" id="privacy">
+    <h2>Quiet when nothing happens</h2>
+    <dl class="figures">
+      <div><dt>processor time at rest</dt><dd>0 ms</dd></div>
+      <div><dt>memory in the background</dt><dd>14.5 MB</dd></div>
+      <div><dt>network connections</dt><dd>None</dd></div>
+    </dl>
+    <p class="source">Background agent next to a running Steam client, no game, 5-second sample, 1 January 2027. <a href="https://github.com/ArturSharafutdinov/balancer/blob/main/docs/architecture.md#tracking">How it was measured</a></p>
+    <div class="wont">
+      <h3>What Balancer won't do</h3>
+      <ul>
+        <li><b>Collect anything.</b> No account, no telemetry. Statistics stay in a file on your computer.</li>
+        <li><b>Touch your games.</b> It doesn't inject code or read game memory.</li>
+        <li><b>Lock you out.</b> You stay administrator of your own computer.</li>
+        <li><b>Scold.</b> No lost streaks, no red numbers, no shame.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap split top" id="questions">
+    <div class="text"><h2>Questions</h2></div>
+    <div class="faq">
+      <details open><summary>Can I get around it?</summary><p>Yes. Balancer is for adults who set their own rules, so it doesn't try to be unbreakable. It puts enough effort between an impulse and a game for the impulse to pass.</p></details>
+      <details><summary>Will I lose progress when time runs out?</summary><p>You get a warning 10 minutes before the end. When time is up, Balancer asks the game to close normally and ends it after 30 seconds if it is still open. Save when you see the warning.</p></details>
+      <details><summary>What if I need to finish a match?</summary><p>Press Extend in the warning. You decide in advance how many extensions you get and how long they are, for example one 30-minute extension a week. They work only for a game that is already running.</p></details>
+      <details><summary>Does it work only with Steam?</summary><p>It covers the Steam client, every Steam game, even one started without the client, and any other program you add yourself.</p></details>
+      <details><summary>Why does it close Steam too?</summary><p>The store and the library are where the next game starts. Steam opens again when your hours begin.</p></details>
+      <details><summary>Which languages does it speak?</summary><p>English and Russian. You can switch in Settings.</p></details>
+    </div>
+  </section>
+
+  <section class="wrap split top" id="status-today">
+    <div class="text">
+      <h2>Where it stands</h2>
+      <p>Balancer is being built in the open. The background part already does its job, and the remaining windows come next.</p>
+      <p><a href="https://github.com/ArturSharafutdinov/balancer/blob/main/docs/roadmap.md">Read roadmap</a></p>
+    </div>
+    <div class="stands">
+      <div><h3>Works now</h3><ul><li>Recording of game sessions</li><li>Playing hours and limits</li><li>Warning, extensions and closing</li><li>24-hour wait for looser rules</li></ul></div>
+      <div><h3>In progress</h3><ul><li>Windows for schedule and rules</li><li>Overview and statistics</li><li>Your own notes</li><li>First installer to download</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<section class="morning scene" id="follow">
+  <div class="sky" aria-hidden="true"><i class="sun"></i></div>
+  <svg class="land" aria-hidden="true"><use href="#land"/></svg>
+  <div class="wrap">
+    <h2>The game will keep your place</h2>
+    <p>Follow the project on GitHub. The first installer will appear there.</p>
+    <a class="button" href="https://github.com/ArturSharafutdinov/balancer">Follow on GitHub</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="brand"><img src="img/emblem.svg" alt="" width="28" height="28">Balancer</p>
+    <p class="links"><a href="https://github.com/ArturSharafutdinov/balancer">Source code</a><a href="https://github.com/ArturSharafutdinov/balancer/tree/main/design">Design</a><a href="https://github.com/ArturSharafutdinov/balancer/blob/main/LICENSE">MIT License</a></p>
+    <p class="small">This page sets no cookies and loads nothing from other sites. Balancer is not affiliated with Valve or Steam.</p>
+  </div>
+</footer>
+</body>
+</html>

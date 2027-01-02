@@ -167,6 +167,7 @@ tests/Balancer.Agent.Tests    tests for the agent
 tests/Balancer.App.Tests      tests for the interface
 build/                        scripts that publish the agent, build the installer and test it
 design/                       mockups of the interface and their sources
+site/                         landing page, plain HTML without a build step
 docs/                         documentation
 .github/workflows/            CI and release pipelines
 ```

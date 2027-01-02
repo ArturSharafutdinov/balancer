@@ -43,6 +43,7 @@ A console program that prints Steam and game events. It does not close anything.
 - [x] Messages
 - [x] Overview and statistics
 - [x] Backup and export of statistics
+- [x] Offer to turn off Steam autostart
 - [ ] Light and dark themes
 - [ ] README with screenshots of the finished app
 

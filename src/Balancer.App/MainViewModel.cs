@@ -19,11 +19,13 @@ public sealed class MainViewModel
     /// <param name="rules">The rules.</param>
     /// <param name="messages">The messages of the block window.</param>
     /// <param name="dialogs">Asks the user for files.</param>
-    public MainViewModel(string preferencesPath, AgentRules rules, MessageLibrary messages, FileDialogs dialogs)
+    /// <param name="steam">The autostart of Steam, or null to leave it alone.</param>
+    public MainViewModel(string preferencesPath, AgentRules rules, MessageLibrary messages, FileDialogs dialogs, SteamAutostart? steam = null)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(dialogs);
         _rules = rules;
+        Overview = new OverviewViewModel(new SteamOfferViewModel(preferencesPath, steam));
         Schedule = new ScheduleViewModel(rules);
         Rules = new RulesViewModel(rules, dialogs.PickProgram);
         Settings = new SettingsViewModel(preferencesPath, rules, dialogs);
@@ -33,7 +35,7 @@ public sealed class MainViewModel
         rules.Load();
     }
 
-    public OverviewViewModel Overview { get; } = new();
+    public OverviewViewModel Overview { get; }
 
     public StatisticsViewModel Statistics { get; } = new();
 
@@ -91,6 +93,7 @@ public sealed class MainViewModel
     public void Refresh()
     {
         Overview.Refresh();
+        Overview.SteamOffer.Refresh();
         Statistics.Refresh();
         Schedule.Refresh();
         Rules.Refresh();

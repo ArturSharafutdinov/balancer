@@ -54,6 +54,7 @@ The technical decisions were proposed by Claude, and the project owner did not o
 | 2027-01-02 | A message does not come back until half of the others in its set have been shown | Owner's choice: the same text soon stops working | A random message every time |
 | 2027-01-02 | Restoring a backup replaces rules and messages but only adds history | Technical choice: replacing the history would give back time that has already been played, and sessions recorded after the backup would be lost | Replacing everything, asking about every part |
 | 2027-01-02 | A backup is a copy of the database, made by the interface and restored by the agent | The interface may only read the database. A copy needs no second format, and an old backup is updated by the same migration steps | JSON with all tables |
+| 2027-01-02 | Steam autostart is turned off the way Task Manager does it, and only after the user presses the button | Technical choice: the entry of Steam stays, and the user can turn it on again in Windows settings | Deleting the value of Steam from the `Run` key |
 
 ## Open questions
 

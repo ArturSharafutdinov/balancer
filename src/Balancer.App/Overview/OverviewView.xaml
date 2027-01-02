@@ -10,6 +10,19 @@
       <Button x:Name="SetScheduleButton" Style="{StaticResource AccentButton}" Height="40" Padding="20,0" HorizontalAlignment="Right" VerticalAlignment="Top"
               Visibility="{Binding NeedsSchedule, Converter={StaticResource VisibleIf}}" Content="{l:Text Overview_SetSchedule}" />
     </Grid>
+    <Border x:Name="SteamRow" DockPanel.Dock="Bottom" Height="72" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
+            DataContext="{Binding SteamOffer}" Visibility="{Binding IsVisible, FallbackValue=Collapsed, Converter={StaticResource VisibleIf}}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding IsOffered, Converter={StaticResource VisibleIf}}">
+          <Button x:Name="TurnOffSteamButton" Content="{l:Text Steam_TurnOff}" Command="{Binding TurnOff}" />
+          <Button x:Name="KeepSteamButton" Margin="8,0,0,0" Content="{l:Text Steam_Keep}" Command="{Binding Keep}" />
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+          <TextBlock Style="{StaticResource BodyText}" TextTrimming="CharacterEllipsis" Text="{Binding Title}" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Style="{StaticResource NoteText}" TextTrimming="CharacterEllipsis" Text="{Binding Note}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
     <c:DayTimeline x:Name="Timeline" DockPanel.Dock="Top" Margin="0,32,0,0" BarHeight="44" Content="{Binding Timeline}" AutomationProperties.Name="{Binding Timeline.Text}" />
     <TextBlock DockPanel.Dock="Top" Style="{StaticResource HeadingText}" Margin="0,36,0,8" Text="{l:Text Overview_Recent}" />
     <TextBlock DockPanel.Dock="Top" Style="{StaticResource BodyText}" Foreground="{StaticResource SecondaryTextBrush}" Text="{l:Text Overview_NoSessions}"

@@ -7,7 +7,9 @@ namespace Balancer.App.Settings;
 /// Settings of the interface itself. They do not affect the rules, so the app stores them in its own file
 /// instead of the database, which only the agent writes to.
 /// </summary>
-public sealed record Preferences(string? Language = null)
+/// <param name="Language">The code of the language, or null to follow Windows.</param>
+/// <param name="IsSteamOfferAnswered">The user has already decided about the autostart of Steam.</param>
+public sealed record Preferences(string? Language = null, bool IsSteamOfferAnswered = false)
 {
     private static readonly JsonSerializerOptions s_options = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 

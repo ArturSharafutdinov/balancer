@@ -55,7 +55,7 @@ See the [architecture](docs/architecture.md) for details and the [decisions](doc
 
 ## Tests
 
-Every change is tested on GitHub: 514 automated tests, then a real installation, update and removal on a clean
+Every change is tested on GitHub: 525 automated tests, then a real installation, update and removal on a clean
 Windows machine. The tests use a made-up Steam client and never touch the real one. They run 94% of the code,
 without counting generated code.
 

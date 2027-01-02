@@ -12,13 +12,15 @@ namespace Balancer.App.Overview;
 public sealed record SessionRow(string Game, string Started, string Played, string EndedBy, bool IsPlaying, bool IsEndedByUser);
 
 /// <summary>The current day: how much can still be played, and what has been played.</summary>
-public sealed class OverviewViewModel : INotifyPropertyChanged
+public sealed class OverviewViewModel(SteamOfferViewModel steamOffer) : INotifyPropertyChanged
 {
     private PlayHistory? _history;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private static Localizer Texts => Localizer.Current;
+
+    public SteamOfferViewModel SteamOffer => steamOffer;
 
     public SummaryContent Summary { get; private set; } = SummaryContent.NotRead;
 

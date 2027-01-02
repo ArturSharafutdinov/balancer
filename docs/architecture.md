@@ -19,7 +19,7 @@ Steam / game ──Windows events──► Agent ──writes──► SQLite
                                  App ◄───reads───────┘
 ```
 
-**Single-writer rule:** only the agent writes to the database. `App` reads it directly and sends changes as commands over a named pipe. This means the delay on loosening the rules cannot be bypassed from the interface, and in stage 4 the rules can move to the service without reworking `App`. `App` itself stores only two files that do not affect the rules: `app.json` with settings of the interface, such as the language, and `recent-messages.json` with the messages shown last.
+**Single-writer rule:** only the agent writes to the database. `App` reads it directly and sends changes as commands over a named pipe. This means the delay on loosening the rules cannot be bypassed from the interface, and in stage 4 the rules can move to the service without reworking `App`. `App` itself stores only two files that do not affect the rules: `app.json` with settings of the interface, such as the language and the answer about Steam autostart, and `recent-messages.json` with the messages shown last.
 
 ## Tracking
 
@@ -96,6 +96,8 @@ extension:  extended_until = deadline + M minutes, if a game is running and exte
 The types are in `Balancer.Core/Commands`, together with the client.
 
 **Autostart** is the value `Balancer` of the `Run` registry key. The installer creates it. The agent changes it when the rule changes and removes it at its start if the rules turn it off, because an update of the app creates it again.
+
+**Steam autostart.** If Steam starts with Windows, the Overview page offers to turn this off. `SteamAutostart` in `App` writes the value `Steam` of `Explorer\StartupApproved\Run`, as Task Manager does: the byte 3 and the time. Microsoft does not document this format. The value of Steam in the `Run` key stays. The answer is remembered in `app.json`. Tests use a temporary key, and the button was not pressed for the real Steam client.
 
 **Warning over a game:** the card is a topmost window with `WS_EX_NOACTIVATE`. It is shown with `SW_SHOWNOACTIVATE` and answers `WM_MOUSEACTIVATE` with `MA_NOACTIVATE`, so a click on its buttons leaves the game active and the game is not minimized. The card updates the number with a timer that fires once a minute, only while the card is open and only in `App`.
 

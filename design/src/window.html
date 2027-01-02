@@ -79,6 +79,7 @@ a{color:#e3b94f}a:hover{color:#f0cd72}
 <section aria-labelledby="sessions" style="flex: 1; min-height: 0; margin-top: 36px; display: flex; flex-direction: column">
 <h2 id="sessions" style="flex: none; margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 600">Recent sessions</h2>
 <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; max-width: 600px; color: #a3adb1">No sessions yet. Start a Steam game to see it here.</p></sc-if>
+<sc-if value="{{ steam }}" hint-placeholder-val="{{ false }}"><section aria-label="Steam autostart" style="flex: none; margin-top: auto; height: 72px; box-sizing: border-box; border-top: 1px solid #293034; display: flex; align-items: center; gap: 8px"><div aria-live="polite" style="flex: 1; min-width: 0; margin-right: 16px"><div>{{ steam.title }}</div><div style="font-size: 12px; line-height: 16px; color: #a3adb1">{{ steam.note }}</div></div><sc-if value="{{ steam.off }}" hint-placeholder-val="{{ true }}"><button type="button" class="quiet" onClick="{{ steam.off }}" style="flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 4px; background: #262d31">Turn off</button><button type="button" class="quiet" onClick="{{ steam.keep }}" style="flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 4px; background: #262d31">Keep</button></sc-if></section></sc-if>
 <sc-if value="{{ rules }}" hint-placeholder-val="{{ true }}">
 <div class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 16px">
 <table class="ses" style="width: 100%; table-layout: fixed; text-align: left">
@@ -108,6 +109,10 @@ a{color:#e3b94f}a:hover{color:#f0cd72}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"scene":{"editor":"enum","options":["playing","closed","empty"],"default":"playing"},"$preview":{"width":1200,"height":660}}'>
 class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { steam: 'on' };
+  }
   renderVals() {
     const scene = this.props.scene ?? 'playing';
     const playing = scene === 'playing', empty = scene === 'empty', closed = scene === 'closed';
@@ -178,6 +183,9 @@ class Component extends DCLogic {
     const TRACK = '#343d42';
     return {
       nav, rows, hours, marks, zones, ticks, empty, rules: !empty,
+      steam: !empty || this.state.steam === 'kept' ? null : this.state.steam === 'off'
+        ? { title: 'Steam no longer starts with Windows', note: 'You can turn it on again in Windows settings: Apps, Startup', off: null }
+        : { title: 'Steam starts with Windows', note: 'During blocked time Balancer will close it after every sign-in', off: () => this.setState({ steam: 'off' }), keep: () => this.setState({ steam: 'kept' }) },
       rulerLabel: playing ? 'Allowed today: 18:30 to 21:30. Stardew Valley 18:40 to 19:15, Hades II since 19:25. Now 20:20, warning 21:20.'
         : empty ? 'No schedule. Now 17:50.' : 'Allowed today: 18:30 to 21:30. Now 17:50.',
       big: playing ? [{ n: '1', u: 'h' }, { n: '10', u: 'min' }] : [{ n: '40', u: 'min' }],

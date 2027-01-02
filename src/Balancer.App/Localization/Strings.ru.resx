@@ -687,4 +687,28 @@
   <data name="Export_Minutes" xml:space="preserve">
     <value>Сыграно, мин</value>
   </data>
+  <data name="Steam_On" xml:space="preserve">
+    <value>Steam запускается вместе с Windows</value>
+  </data>
+  <data name="Steam_OnNote" xml:space="preserve">
+    <value>Когда игры заблокированы, Balancer будет закрывать его после каждого входа</value>
+  </data>
+  <data name="Steam_TurnOff" xml:space="preserve">
+    <value>Отключить</value>
+  </data>
+  <data name="Steam_Keep" xml:space="preserve">
+    <value>Оставить</value>
+  </data>
+  <data name="Steam_Off" xml:space="preserve">
+    <value>Steam больше не запускается вместе с Windows</value>
+  </data>
+  <data name="Steam_OffNote" xml:space="preserve">
+    <value>Включить снова можно в параметрах Windows: «Приложения», «Автозагрузка»</value>
+  </data>
+  <data name="Steam_Failed" xml:space="preserve">
+    <value>Не удалось изменить автозапуск Steam</value>
+  </data>
+  <data name="Steam_FailedNote" xml:space="preserve">
+    <value>Отключи его в параметрах Windows: «Приложения», «Автозагрузка»</value>
+  </data>
 </root>

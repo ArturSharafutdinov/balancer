@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using Balancer.App.Localization;
 using Balancer.App.Messages;
+using Balancer.App.Overview;
 using Balancer.App.Popups;
 using Balancer.App.Rules;
 using Balancer.App.Settings;
@@ -20,13 +21,13 @@ public partial class App : Application
 
         if (e.Args is ["--prepare"])
         {
-            Prepare(CreateMainWindow(preferencesPath));
+            Prepare(CreateMainWindow(preferencesPath, null));
             return;
         }
 
         Window? window = e.Args switch
         {
-            [] => CreateMainWindow(preferencesPath),
+            [] => CreateMainWindow(preferencesPath, new SteamAutostart()),
             // The agent opens these two.
             ["--popup", "warning"] => await AgentPopups.CreateWarningAsync(AgentClient.Default, TimeProvider.System),
             ["--popup", "closed", "--reason", string reason] when Enum.TryParse(reason, out BlockReason value) => AgentPopups.CreateClosed(value, null),
@@ -43,11 +44,12 @@ public partial class App : Application
         window.Show();
     }
 
-    private static MainWindow CreateMainWindow(string preferencesPath) => new(new MainViewModel(
+    private static MainWindow CreateMainWindow(string preferencesPath, SteamAutostart? steam) => new(new MainViewModel(
         preferencesPath,
         new AgentRules(DataFolder.Database, AgentClient.Default, TimeProvider.System),
         new MessageLibrary(DataFolder.Database, AgentClient.Default),
-        FileDialogs.Windows));
+        FileDialogs.Windows,
+        steam));
 
     /// <summary>
     /// Opens the window outside the screen and closes it. The installer does this because the first start after

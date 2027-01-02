@@ -719,4 +719,28 @@ Tidy one shelf.</value>
   <data name="Export_Minutes" xml:space="preserve">
     <value>Minutes played</value>
   </data>
+  <data name="Steam_On" xml:space="preserve">
+    <value>Steam starts with Windows</value>
+  </data>
+  <data name="Steam_OnNote" xml:space="preserve">
+    <value>During blocked time Balancer will close it after every sign-in</value>
+  </data>
+  <data name="Steam_TurnOff" xml:space="preserve">
+    <value>Turn off</value>
+  </data>
+  <data name="Steam_Keep" xml:space="preserve">
+    <value>Keep</value>
+  </data>
+  <data name="Steam_Off" xml:space="preserve">
+    <value>Steam no longer starts with Windows</value>
+  </data>
+  <data name="Steam_OffNote" xml:space="preserve">
+    <value>You can turn it on again in Windows settings: Apps, Startup</value>
+  </data>
+  <data name="Steam_Failed" xml:space="preserve">
+    <value>Couldn't change Steam autostart</value>
+  </data>
+  <data name="Steam_FailedNote" xml:space="preserve">
+    <value>Turn it off in Windows settings: Apps, Startup</value>
+  </data>
 </root>

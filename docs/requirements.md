@@ -31,7 +31,7 @@ Playing is allowed when both conditions are true:
 2. **[A]** A window with a motivational message appears: why it is better not to play now, and what to do instead.
 3. **[A]** The window also shows when the next allowed time starts and how much of the limit is left. It also shows a timeline of the day.
 4. **[A]** The attempt is recorded in the statistics.
-5. **[A]** If Steam started by itself at Windows sign-in, it is closed without a window and does not count as an attempt. **[P]** On first launch, the app offers to turn off Steam autostart.
+5. **[A]** If Steam started by itself at Windows sign-in, it is closed without a window and does not count as an attempt. On first launch, the app offers to turn off Steam autostart. The offer stays on the Overview page until the user answers it and is made only once.
 
 ## 4. When allowed time ends
 

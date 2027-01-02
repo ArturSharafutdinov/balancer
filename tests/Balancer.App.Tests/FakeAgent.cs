@@ -4,6 +4,7 @@ using System.Text.Json;
 using Balancer.App.Rules;
 using Balancer.Core.Commands;
 using Balancer.Core.Rules;
+using Balancer.Core.Sessions;
 using Balancer.Data;
 using Microsoft.Data.Sqlite;
 
@@ -56,6 +57,30 @@ internal sealed class FakeAgent : IDisposable
             using SqliteConnection database = Database.OpenForReading(DatabasePath)!;
             return new RuleStore(database).Load();
         }
+    }
+
+    /// <summary>Returns a moment of January 2027 in the time zone of the tests. Thursday is the 14th.</summary>
+    public static DateTimeOffset At(int day, int hour, int minute = 0) => new DateTimeOffset(2027, 1, 1, hour, minute, 0, TimeSpan.FromHours(3)).AddDays(day - 1);
+
+    /// <summary>Creates a session. Without a reason the game is still running.</summary>
+    public static Session Played(string game, DateTimeOffset start, int minutes, SessionEndReason? reason = SessionEndReason.User) => new(
+        new Game(GameSource.Steam, game, game), [new PlaySegment(start, TimeSpan.FromMinutes(minutes))], TimeSpan.Zero, new Moment(start.AddMinutes(minutes), TimeSpan.FromDays(1)), reason);
+
+    /// <summary>Records sessions. The interface sees them after it has read the database again.</summary>
+    public void Record(params Session[] sessions)
+    {
+        using SqliteConnection database = Database.OpenForWriting(DatabasePath);
+        SessionStore store = new(database);
+        foreach (Session session in sessions)
+        {
+            store.Add(session);
+        }
+    }
+
+    public void Record(Extension extension)
+    {
+        using SqliteConnection database = Database.OpenForWriting(DatabasePath);
+        new RuleStore(database).AddExtension(extension);
     }
 
     /// <summary>Moves the clock of the interface.</summary>

@@ -3,12 +3,16 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:Balancer.App.Controls"
         xmlns:l="clr-namespace:Balancer.App.Localization"
+        xmlns:o="clr-namespace:Balancer.App.Overview"
+        xmlns:a="clr-namespace:Balancer.App.Statistics"
         xmlns:r="clr-namespace:Balancer.App.Rules"
         xmlns:s="clr-namespace:Balancer.App.Schedule"
         xmlns:t="clr-namespace:Balancer.App.Settings"
         Style="{StaticResource AppWindow}" Title="Balancer" Width="1200" Height="660" MinWidth="1040" MinHeight="600"
         WindowStartupLocation="CenterScreen">
   <Window.Resources>
+    <Geometry x:Key="OverviewIcon">M10 3a7 7 0 1 0 0 14a7 7 0 0 0 0-14M10 6v4l2.5 2</Geometry>
+    <Geometry x:Key="StatisticsIcon">M4 16v-5M8 16V5M12 16V8M16 16v-3</Geometry>
     <Geometry x:Key="ScheduleIcon">M4 5h12v11H4zM4 8.5h12M7 3v3M13 3v3</Geometry>
     <Geometry x:Key="RulesIcon">M10 2.5l6.5 2.3v4.7c0 3.9-2.6 6.6-6.5 8c-3.9-1.4-6.5-4.1-6.5-8V4.8zM7.2 9.9l2 2l3.6-3.8</Geometry>
     <Geometry x:Key="SettingsIcon">M2.5 4.5h8.5M15 4.5h2.5M11 4.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M2.5 10h2.5M9 10h8.5M5 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0M2.5 15.5h8.5M15 15.5h2.5M11 15.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0</Geometry>
@@ -30,7 +34,11 @@
 
     <!-- Each section gets its place here together with its page. -->
     <DockPanel Grid.Row="1" Margin="4,4,4,4" LastChildFill="False">
-      <RadioButton x:Name="ScheduleTab" DockPanel.Dock="Top" Style="{StaticResource NavButton}" IsChecked="True" Content="{l:Text Section_Schedule}"
+      <RadioButton x:Name="OverviewTab" DockPanel.Dock="Top" Style="{StaticResource NavButton}" IsChecked="True" Content="{l:Text Section_Overview}"
+                   Tag="{StaticResource OverviewIcon}" />
+      <RadioButton x:Name="StatisticsTab" DockPanel.Dock="Top" Style="{StaticResource NavButton}" Content="{l:Text Section_Statistics}"
+                   Tag="{StaticResource StatisticsIcon}" />
+      <RadioButton x:Name="ScheduleTab" DockPanel.Dock="Top" Style="{StaticResource NavButton}" Content="{l:Text Section_Schedule}"
                    Tag="{StaticResource ScheduleIcon}" />
       <RadioButton x:Name="RulesTab" DockPanel.Dock="Top" Style="{StaticResource NavButton}" Content="{l:Text Section_Rules}"
                    Tag="{StaticResource RulesIcon}" />
@@ -40,6 +48,8 @@
 
     <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource ContentBrush}" CornerRadius="8,0,0,0" Padding="36,28,36,0">
       <Grid>
+        <o:OverviewView x:Name="OverviewPage" DataContext="{Binding Overview}" Visibility="{Binding IsChecked, ElementName=OverviewTab, Converter={StaticResource VisibleIf}}" />
+        <a:StatisticsView x:Name="StatisticsPage" DataContext="{Binding Statistics}" Visibility="{Binding IsChecked, ElementName=StatisticsTab, Converter={StaticResource VisibleIf}}" />
         <s:ScheduleView x:Name="SchedulePage" DataContext="{Binding Schedule}" Visibility="{Binding IsChecked, ElementName=ScheduleTab, Converter={StaticResource VisibleIf}}" />
         <r:RulesView x:Name="RulesPage" DataContext="{Binding Rules}" Visibility="{Binding IsChecked, ElementName=RulesTab, Converter={StaticResource VisibleIf}}" />
         <t:SettingsView x:Name="SettingsPage" DataContext="{Binding Settings}" Visibility="{Binding IsChecked, ElementName=SettingsTab, Converter={StaticResource VisibleIf}}" />

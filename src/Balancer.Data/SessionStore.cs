@@ -55,6 +55,10 @@ public sealed class SessionStore(SqliteConnection connection) : ISessionStore
             parameters.AddWithValue("$to", to.ToUnixTimeMilliseconds());
         }).Select(row => row.Session)];
 
+    /// <summary>Returns the last sessions, the newest first.</summary>
+    public IReadOnlyList<Session> FindLatest(int count) =>
+        [.. Read("ORDER BY s.started_utc DESC, s.id DESC LIMIT $count", parameters => parameters.AddWithValue("$count", count)).Select(row => row.Session)];
+
     private List<(long Id, Session Session)> Read(string condition, Action<SqliteParameterCollection> addParameters)
     {
         using SqliteCommand command = Command(

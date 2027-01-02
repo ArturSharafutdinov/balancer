@@ -74,6 +74,18 @@ public sealed class SessionStoreTests : IDisposable
     }
 
     [Fact]
+    public void FindLatest_returns_the_newest_sessions_first()
+    {
+        SessionStore store = new(_connection);
+        foreach (int hour in new[] { 4, 0, 2 })
+        {
+            store.Add(NewSession(hour.ToString(System.Globalization.CultureInfo.InvariantCulture), null, SessionEndReason.User, new PlaySegment(s_start.AddHours(hour), TimeSpan.FromHours(1))));
+        }
+
+        Assert.Equal(["4", "2"], store.FindLatest(2).Select(s => s.Game.SourceId));
+    }
+
+    [Fact]
     public void The_interface_reads_while_the_agent_has_the_database_open()
     {
         new SessionStore(_connection).Add(NewSession("440", "TF2", null, new PlaySegment(s_start, TimeSpan.FromMinutes(1))));

@@ -63,8 +63,5 @@ public sealed class BlockedViewModel(BlockedContent content)
         ? Texts.Format("Blocked_LeftToday", Texts.Duration(left))
         : Texts.Format("Blocked_PlayedToday", Texts.Duration(content.PlayedToday));
 
-    /// <summary>The timeline in words, for screen readers.</summary>
-    public string TimelineText => string.Join(". ",
-        [Texts.Format("Timeline_Now", Localizer.Time(content.Timeline.Now)),
-         .. content.Timeline.Sessions.Select(s => $"{s.Name} {Localizer.Time(s.Start)} – {Localizer.Time(s.End)}")]);
+    public string TimelineText => content.Timeline.Text;
 }

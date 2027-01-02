@@ -1,12 +1,17 @@
+using Balancer.App.Overview;
 using Balancer.App.Rules;
 using Balancer.App.Schedule;
 using Balancer.App.Settings;
+using Balancer.App.Statistics;
 
 namespace Balancer.App;
 
 /// <summary>The pages of the main window. They share the rules, and each keeps its unsaved changes while another one is open.</summary>
 public sealed class MainViewModel
 {
+    // A timer can fire a little too early, while the clock still shows the old minute.
+    private static readonly TimeSpan s_timerError = TimeSpan.FromMilliseconds(100);
+
     private readonly AgentRules _rules;
 
     /// <param name="preferencesPath">The file with settings of the interface.</param>
@@ -19,8 +24,13 @@ public sealed class MainViewModel
         Schedule = new ScheduleViewModel(rules);
         Rules = new RulesViewModel(rules, pickProgram);
         Settings = new SettingsViewModel(preferencesPath, rules);
+        rules.Changed += (_, _) => UpdateHistory();
         rules.Load();
     }
+
+    public OverviewViewModel Overview { get; } = new();
+
+    public StatisticsViewModel Statistics { get; } = new();
 
     public ScheduleViewModel Schedule { get; }
 
@@ -55,9 +65,22 @@ public sealed class MainViewModel
     /// <summary>Reads the rules again. They can change while the window is open, for example when a waiting change takes effect.</summary>
     public void Reload() => _rules.Load();
 
+    /// <summary>Shows what has been played up to now.</summary>
+    public void UpdateHistory()
+    {
+        PlayHistory? history = _rules.ReadHistory();
+        Overview.Show(history);
+        Statistics.Show(history);
+    }
+
+    /// <summary>Returns when to update the pages next: right after the minute changes, because they show no seconds.</summary>
+    public TimeSpan UntilNextMinute() => TimeSpan.FromMinutes(1) - TimeSpan.FromTicks(_rules.Now.Ticks % TimeSpan.TicksPerMinute) + s_timerError;
+
     /// <summary>Updates the texts after the language has changed.</summary>
     public void Refresh()
     {
+        Overview.Refresh();
+        Statistics.Refresh();
         Schedule.Refresh();
         Rules.Refresh();
         Settings.Refresh();

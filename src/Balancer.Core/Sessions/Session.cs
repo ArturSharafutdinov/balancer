@@ -12,6 +12,9 @@ public enum GameSource
 /// <param name="Name">The display name, or null if it is not known.</param>
 public sealed record Game(GameSource Source, string SourceId, string? Name)
 {
+    /// <summary>The name, or the ID of a game whose name is not known.</summary>
+    public string DisplayName => Name ?? SourceId;
+
     public bool IsSameAs(Game other) => other is not null && Source == other.Source && SourceId == other.SourceId;
 }
 
@@ -50,4 +53,23 @@ public sealed record Session(Game Game, IReadOnlyList<PlaySegment> Segments, Tim
     public DateTimeOffset Start => Segments[0].Start;
 
     public TimeSpan Duration => Segments.Aggregate(TimeSpan.Zero, (sum, segment) => sum + segment.Duration);
+
+    /// <summary>
+    /// Tells whether a saved session is still running. The agent saves it regularly, so an old one was left
+    /// by an agent that stopped together with the computer.
+    /// </summary>
+    public bool IsRunning(DateTimeOffset now) => EndReason is null && (now - LastSeen.Wall).Duration() <= SessionTracker.SavePeriod + TimeSpan.FromMinutes(1);
+
+    /// <summary>Adds the time since the last save to a session that is still running. Other sessions stay as they are.</summary>
+    public Session ContinueUntil(DateTimeOffset now)
+    {
+        TimeSpan unsaved = now - LastSeen.Wall;
+        return !IsRunning(now) || unsaved <= TimeSpan.Zero
+            ? this
+            : this with
+            {
+                Segments = [.. Segments.SkipLast(1), Segments[^1] with { Duration = Segments[^1].Duration + unsaved }],
+                LastSeen = new Moment(now, LastSeen.Awake + unsaved),
+            };
+    }
 }

@@ -355,4 +355,163 @@
   <data name="Change_DateFormat" xml:space="preserve">
     <value>MMMM d</value>
   </data>
+  <data name="Section_Overview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Section_Statistics" xml:space="preserve">
+    <value>Statistics</value>
+  </data>
+  <data name="Duration_Days" xml:space="preserve">
+    <value>{0} d</value>
+  </data>
+  <data name="Timeline_Allowed" xml:space="preserve">
+    <value>Allowed</value>
+  </data>
+  <data name="Timeline_Warning" xml:space="preserve">
+    <value>Warning {0}</value>
+    <comment>{0} is a time.</comment>
+  </data>
+  <data name="Timeline_Closes" xml:space="preserve">
+    <value>Steam closes {0}</value>
+    <comment>{0} is a time.</comment>
+  </data>
+  <data name="Timeline_Unlocks" xml:space="preserve">
+    <value>Steam unlocks {0}</value>
+    <comment>{0} is a time.</comment>
+  </data>
+  <data name="Overview_LeftToday" xml:space="preserve">
+    <value>left today</value>
+    <comment>Follows a large number: "1 h 10 min".</comment>
+  </data>
+  <data name="Overview_Unlocks" xml:space="preserve">
+    <value>until games unlock</value>
+    <comment>Follows a large number: "40 min".</comment>
+  </data>
+  <data name="Overview_NoSchedule" xml:space="preserve">
+    <value>No schedule yet</value>
+  </data>
+  <data name="Overview_NoScheduleNote" xml:space="preserve">
+    <value>Games aren't blocked, only play time is recorded</value>
+  </data>
+  <data name="Overview_AlwaysBlocked" xml:space="preserve">
+    <value>Games are always blocked</value>
+  </data>
+  <data name="Overview_AlwaysBlockedNote" xml:space="preserve">
+    <value>Schedule is empty</value>
+  </data>
+  <data name="Overview_SetSchedule" xml:space="preserve">
+    <value>Set schedule</value>
+  </data>
+  <data name="Overview_PlayedToday" xml:space="preserve">
+    <value>Played today</value>
+  </data>
+  <data name="Overview_ThisWeek" xml:space="preserve">
+    <value>This week</value>
+  </data>
+  <data name="Overview_OfLimit" xml:space="preserve">
+    <value>of {0}</value>
+    <comment>{0} is a duration: "3 h".</comment>
+  </data>
+  <data name="Overview_ExtensionsLeft" xml:space="preserve">
+    <value>{0} left</value>
+    <comment>{0} is a number.</comment>
+  </data>
+  <data name="Overview_ExtensionLength" xml:space="preserve">
+    <value>{0} each</value>
+    <comment>{0} is a duration: "30 min".</comment>
+  </data>
+  <data name="Overview_Recent" xml:space="preserve">
+    <value>Recent sessions</value>
+  </data>
+  <data name="Overview_NoSessions" xml:space="preserve">
+    <value>No sessions yet. Start a Steam game to see it here.</value>
+  </data>
+  <data name="Session_Game" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="Session_Started" xml:space="preserve">
+    <value>Started</value>
+  </data>
+  <data name="Session_Played" xml:space="preserve">
+    <value>Played</value>
+  </data>
+  <data name="Session_EndedBy" xml:space="preserve">
+    <value>Ended by</value>
+  </data>
+  <data name="Session_Today" xml:space="preserve">
+    <value>Today, {0}</value>
+    <comment>{0} is a time.</comment>
+  </data>
+  <data name="Session_Playing" xml:space="preserve">
+    <value>Playing</value>
+  </data>
+  <data name="Session_User" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="Session_Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Statistics_PlayedThisWeek" xml:space="preserve">
+    <value>played this week</value>
+    <comment>Follows a large number: "5 h 50 min".</comment>
+  </data>
+  <data name="Statistics_PlayedLastMonth" xml:space="preserve">
+    <value>played last month</value>
+    <comment>Follows a large number: "30 h 35 min".</comment>
+  </data>
+  <data name="Statistics_Sessions" xml:space="preserve">
+    <value>Sessions</value>
+  </data>
+  <data name="Statistics_Average" xml:space="preserve">
+    <value>Average session</value>
+  </data>
+  <data name="Statistics_AverageShort" xml:space="preserve">
+    <value>Average</value>
+  </data>
+  <data name="Statistics_EndedByUser" xml:space="preserve">
+    <value>Ended by you</value>
+  </data>
+  <data name="Statistics_Share" xml:space="preserve">
+    <value>{0} of {1}</value>
+    <comment>{0} and {1} are numbers of sessions.</comment>
+  </data>
+  <data name="Statistics_Previous" xml:space="preserve">
+    <value>Previous: {0}</value>
+    <comment>{0} is the same value for the period before.</comment>
+  </data>
+  <data name="Statistics_TimePlayed" xml:space="preserve">
+    <value>Time played</value>
+  </data>
+  <data name="Statistics_FullBarLimit" xml:space="preserve">
+    <value>Full bar: {0} daily limit</value>
+    <comment>{0} is a duration: "3 h".</comment>
+  </data>
+  <data name="Statistics_FullBar" xml:space="preserve">
+    <value>Full bar: {0}</value>
+    <comment>{0} is a duration: "5 h".</comment>
+  </data>
+  <data name="Statistics_ThisWeek" xml:space="preserve">
+    <value>This week</value>
+  </data>
+  <data name="Statistics_LastMonth" xml:space="preserve">
+    <value>Last month</value>
+  </data>
+  <data name="Statistics_Games" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="Statistics_Empty" xml:space="preserve">
+    <value>No sessions in this period</value>
+  </data>
+  <data name="Statistics_Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Statistics_NotPlayed" xml:space="preserve">
+    <value>Not played</value>
+  </data>
+  <data name="History_NotRead" xml:space="preserve">
+    <value>Couldn't read play time</value>
+  </data>
+  <data name="History_NotReadNote" xml:space="preserve">
+    <value>Next try in a minute</value>
+  </data>
 </root>

@@ -15,8 +15,8 @@ Play when you planned to, stop when you meant to, and see where the hours go.
 
 > [!NOTE]
 > Balancer is in early development. There are no releases yet. The repository contains
-> a background agent that records game sessions and applies the rules, and an interface where you set the rules.
-> Statistics and your own messages are still missing. All planned screens are in the [design](design/README.md), and the landing page is in the [site](site/README.md) folder.
+> a background agent that records game sessions and applies the rules, and an interface where you set the rules
+> and see how much you play. Your own messages are still missing. All planned screens are in the [design](design/README.md), and the landing page is in the [site](site/README.md) folder.
 
 ## Why
 
@@ -35,7 +35,7 @@ for the impulse to pass.
 | ➕ | A limited number of session extensions | Works |
 | 💬 | Show a reason and something else to do instead of a blocked game | Works with neutral messages, your own are planned |
 | 🔒 | Apply looser rules only after 24 hours, and stricter ones at once | Works |
-| 📊 | Statistics per game, including how often you stopped on your own | Planned |
+| 📊 | Statistics per game, including how often you stopped on your own | Works |
 
 The full list is in the [requirements](docs/requirements.md), and the order of work is in the [roadmap](docs/roadmap.md).
 
@@ -54,7 +54,7 @@ See the [architecture](docs/architecture.md) for details and the [decisions](doc
 
 ## Tests
 
-Every change is tested on GitHub: 407 automated tests, then a real installation, update and removal on a clean
+Every change is tested on GitHub: 459 automated tests, then a real installation, update and removal on a clean
 Windows machine. The tests use a made-up Steam client and never touch the real one. They run 94% of the code,
 without counting generated code.
 
@@ -81,7 +81,7 @@ To see what the agent sees, run it with `--probe`, then start and close a Steam 
 ./artifacts/agent/Balancer.Agent.exe --probe
 ```
 
-The interface has the Schedule, Rules and Settings pages so far. It needs the background agent to save rules.
+The interface has every planned page except Messages. It needs the background agent to save rules and to record sessions.
 These commands open it, and the warning and block windows with sample data:
 
 ```powershell

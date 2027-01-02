@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Threading;
 using Balancer.App.Controls;
 using Balancer.App.Localization;
 
@@ -9,6 +10,7 @@ public partial class MainWindow : Window
 {
     private readonly MainViewModel _model;
     private readonly Func<MainWindow, UnsavedChoice> _askAboutUnsaved;
+    private readonly DispatcherTimer _minute = new();
     private bool _isFinishing, _isSessionEnding;
 
     /// <param name="model">The pages.</param>
@@ -21,13 +23,27 @@ public partial class MainWindow : Window
         InitializeComponent();
         WindowLook.Apply(this);
         // A maximized window extends past the screen by the width of its frame.
-        StateChanged += (_, _) => Root.Margin = WindowState is WindowState.Maximized ? SystemParameters.WindowResizeBorderThickness : default;
+        StateChanged += (_, _) =>
+        {
+            Root.Margin = WindowState is WindowState.Maximized ? SystemParameters.WindowResizeBorderThickness : default;
+            _minute.IsEnabled = WindowState is not WindowState.Minimized;
+        };
+        // The clock and the play time move on while somebody looks at them.
+        _minute.Interval = model.UntilNextMinute();
+        _minute.Tick += (_, _) =>
+        {
+            model.UpdateHistory();
+            _minute.Interval = model.UntilNextMinute();
+        };
+        _minute.Start();
+        OverviewPage.SetScheduleButton.Click += (_, _) => ScheduleTab.IsChecked = true;
         // A waiting change can take effect while another window is in front.
         Activated += (_, _) => model.Reload();
         Localizer.Current.PropertyChanged += OnLanguageChanged;
         Application.Current.SessionEnding += OnSessionEnding;
         Closed += (_, _) =>
         {
+            _minute.Stop();
             Localizer.Current.PropertyChanged -= OnLanguageChanged;
             Application.Current.SessionEnding -= OnSessionEnding;
         };

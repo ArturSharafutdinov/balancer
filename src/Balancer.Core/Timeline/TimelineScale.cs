@@ -17,7 +17,8 @@ public sealed record TimelineScale(DateTime From, DateTime To)
     /// <param name="now">The current time, always visible.</param>
     /// <param name="spans">Open hours and sessions.</param>
     /// <param name="timeAfterNow">How much time to show after <paramref name="now"/> at least.</param>
-    public static TimelineScale Fit(DateTime now, IEnumerable<TimelineSpan> spans, TimeSpan timeAfterNow = default)
+    /// <param name="day">If set, the scale does not go beyond this period.</param>
+    public static TimelineScale Fit(DateTime now, IEnumerable<TimelineSpan> spans, TimeSpan timeAfterNow = default, TimelineSpan? day = null)
     {
         ArgumentNullException.ThrowIfNull(spans);
         DateTime first = now, last = now;
@@ -31,7 +32,16 @@ public sealed record TimelineScale(DateTime From, DateTime To)
         DateTime to = RoundUp(last + s_margin);
         DateTime required = RoundUp(now + timeAfterNow);
         to = to < required ? required : to;
-        return new TimelineScale(from, to - from < s_shortest ? from + s_shortest : to);
+        to = to - from < s_shortest ? from + s_shortest : to;
+        if (day is not null)
+        {
+            to = to > day.End ? day.End : to;
+            from = to - from < s_shortest ? to - s_shortest : from;
+            from = from < day.Start ? day.Start : from;
+            to = to - from < s_shortest && from + s_shortest <= day.End ? from + s_shortest : to;
+        }
+
+        return new TimelineScale(from, to);
     }
 
     /// <summary>Returns the position of a time on the timeline, from 0 at the start to 1 at the end.</summary>

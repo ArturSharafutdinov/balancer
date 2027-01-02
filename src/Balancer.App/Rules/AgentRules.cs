@@ -55,6 +55,22 @@ public sealed class AgentRules(string databasePath, AgentClient agent, TimeProvi
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Reads what the agent has recorded, or returns null if the database could not be read.</summary>
+    public PlayHistory? ReadHistory()
+    {
+        DateTimeOffset now = Now;
+        RuleSet rules = Book.ApplyDue(now).Current ?? new RuleSet();
+        try
+        {
+            using SqliteConnection? database = Database.OpenForReading(databasePath);
+            return database is null ? new PlayHistory(rules, now, time.LocalTimeZone, [], [], []) : PlayHistory.Read(database, rules, now, time.LocalTimeZone);
+        }
+        catch (SqliteException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Tells whether the agent would apply a change only after 24 hours.</summary>
     public bool WouldWait(RuleSet before, RuleSet after) => Book.Save(before, after, Now).Pending.Any(change => Book.Pending.All(known => known.Id != change.Id));
 

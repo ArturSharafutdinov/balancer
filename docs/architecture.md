@@ -164,6 +164,18 @@ The Schedule, Rules and Settings pages are in `src/Balancer.App`, in the folders
 - **Check with the real agent.** On 2027-01-02 the real window and the published agent ran together on a temporary data folder. These steps worked: the first save on a page, a change that waits 24 hours and cancelling it, removing the schedule, refusing Explorer as a blocked program, saving while the agent was stopped and again after its start, and all three answers to the question about unsaved changes. Drawing hours with a real mouse was not checked.
 - **Schedule grid.** A row lasts from 06:00 to 06:00, so an evening that ends after midnight is one piece. `ScheduleDays` in `Core` converts between the rows and the intervals. An interval that goes past 06:00 is shown as two pieces, which allow the same minutes. The rows do not move when the start of the day is changed in Settings.
 
+## Overview and Statistics
+
+`Balancer.Core/Statistics` does the calculations and is covered by unit tests: `DayOverview` describes the current day, `PlayStatistics` adds up a week or a month. The pages in `src/Balancer.App/Overview` and `src/Balancer.App/Statistics` turn the results into texts and pictures.
+
+- **Reading.** `AgentRules.ReadHistory` reads the sessions of the last 60 days, the last 20 sessions and the extensions of this week, directly from the database. This happens together with every reading of the rules and once a minute, right after the minute changes. This timer is in `App`, works only while the window is open and not minimized, and stops with it. The agent does nothing for it. In an open window that nobody touched, no processor time was measured between two updates.
+- **The running game.** The agent saves it every 5 minutes, so the interface adds the time since the last save itself (`Session.ContinueUntil`). A session without an end that has not been saved for more than 6 minutes was left by an agent that stopped together with the computer. It is shown with an unknown end.
+- **Time left today** is what remains of the open hours or of the limits, whichever is less. An extension is added to it. The timeline shows the same: it ends at the limit if the limit comes before the schedule.
+- **Periods.** A week lasts from Monday to Sunday, and "last month" is the last 30 days with today. Both use the start of the day from Settings. A session that goes over the border of two periods counts in both, each time with its own part of the time.
+- **Full bar of the chart.** It is the daily limit. Without a limit, or if some day was longer, it is the longest day in whole hours. The text above the chart says which.
+- **Lists.** `StableItems` changes only the lines that are different, so screen readers and the scroll position do not lose the others. The timeline and the chart draw themselves and describe their content in words for screen readers.
+- **Check with the real agent.** On 2027-01-02 the real window, the published agent and a small test program ran together on a temporary data folder. The program appeared as a running game, its time grew without touching the window, and after its end the session was shown as ended by the user. A real Steam game was not checked on these pages.
+
 ## Interface texts
 
 All texts are in `src/Balancer.App/Localization/Strings.resx` (English) and `Strings.<language>.resx`. Bindings made with `{l:Text Key}` update when the language changes, so no restart is needed. To add a language, translate the file and add a line to `Language.All`. A test checks that every translation has the same texts and placeholders as English.

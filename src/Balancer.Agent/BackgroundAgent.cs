@@ -13,7 +13,6 @@ namespace Balancer.Agent;
 /// <summary>The background process: records game sessions and applies the rules until the user signs out or the agent is told to stop.</summary>
 internal sealed class BackgroundAgent(AgentSettings settings)
 {
-    private static readonly TimeSpan s_savePeriod = TimeSpan.FromMinutes(5);
     private readonly AgentLog _log = new(settings.Folder);
 
     public int Run()
@@ -101,7 +100,7 @@ internal sealed class BackgroundAgent(AgentSettings settings)
         {
             if (isRunning)
             {
-                saveTimer.Repeat(s_savePeriod);
+                saveTimer.Repeat(SessionTracker.SavePeriod);
             }
             else
             {

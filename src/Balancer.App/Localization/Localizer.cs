@@ -6,6 +6,9 @@ using System.Windows.Markup;
 
 namespace Balancer.App.Localization;
 
+/// <summary>A number of a duration with its unit, for texts where the number is larger: "40" and "min".</summary>
+public sealed record DurationPart(string Number, string Unit);
+
 /// <summary>Gives texts in the chosen language. Bindings made by <see cref="TextExtension"/> update when it changes.</summary>
 public sealed class Localizer : INotifyPropertyChanged
 {
@@ -42,6 +45,18 @@ public sealed class Localizer : INotifyPropertyChanged
         int hours = (int)duration.TotalHours, minutes = duration.Minutes;
         string minutesText = Format("Duration_Minutes", minutes);
         return hours == 0 ? minutesText : Format("Duration_Hours", hours) + (minutes == 0 ? "" : " " + minutesText);
+    }
+
+    /// <summary>Divides a duration into numbers and units. Seconds are dropped.</summary>
+    /// <param name="duration">The duration.</param>
+    /// <param name="withDays">Whether to show 52 hours as two days and four hours.</param>
+    public IReadOnlyList<DurationPart> DurationParts(TimeSpan duration, bool withDays = false)
+    {
+        int days = withDays ? duration.Days : 0, hours = (int)duration.TotalHours - (days * 24);
+        (string Key, int Number)[] parts = [("Duration_Days", days), ("Duration_Hours", hours), ("Duration_Minutes", days > 0 ? 0 : duration.Minutes)];
+        // Zero is shown only if there is nothing else.
+        IEnumerable<(string Key, int Number)> shown = parts.Where(part => part.Number > 0).DefaultIfEmpty(parts[^1]);
+        return [.. shown.Select(part => Format(part.Key, part.Number).Split(' ', 2)).Select(text => new DurationPart(text[0], text[1]))];
     }
 
     /// <summary>Formats the time of day of a moment: "09:05", "18:30".</summary>

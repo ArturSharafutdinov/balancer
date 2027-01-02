@@ -344,4 +344,148 @@
   <data name="Change_DateFormat" xml:space="preserve">
     <value>d MMMM</value>
   </data>
+  <data name="Section_Overview" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
+  <data name="Section_Statistics" xml:space="preserve">
+    <value>Статистика</value>
+  </data>
+  <data name="Duration_Days" xml:space="preserve">
+    <value>{0} д</value>
+  </data>
+  <data name="Timeline_Allowed" xml:space="preserve">
+    <value>Можно играть</value>
+  </data>
+  <data name="Timeline_Warning" xml:space="preserve">
+    <value>Предупреждение {0}</value>
+  </data>
+  <data name="Timeline_Closes" xml:space="preserve">
+    <value>Steam закроется {0}</value>
+  </data>
+  <data name="Timeline_Unlocks" xml:space="preserve">
+    <value>Steam откроется {0}</value>
+  </data>
+  <data name="Overview_LeftToday" xml:space="preserve">
+    <value>осталось на сегодня</value>
+  </data>
+  <data name="Overview_Unlocks" xml:space="preserve">
+    <value>до разблокировки игр</value>
+  </data>
+  <data name="Overview_NoSchedule" xml:space="preserve">
+    <value>Расписания пока нет</value>
+  </data>
+  <data name="Overview_NoScheduleNote" xml:space="preserve">
+    <value>Игры не блокируются, только записывается время</value>
+  </data>
+  <data name="Overview_AlwaysBlocked" xml:space="preserve">
+    <value>Игры всегда заблокированы</value>
+  </data>
+  <data name="Overview_AlwaysBlockedNote" xml:space="preserve">
+    <value>Расписание пустое</value>
+  </data>
+  <data name="Overview_SetSchedule" xml:space="preserve">
+    <value>Задать расписание</value>
+  </data>
+  <data name="Overview_PlayedToday" xml:space="preserve">
+    <value>Сыграно сегодня</value>
+  </data>
+  <data name="Overview_ThisWeek" xml:space="preserve">
+    <value>За неделю</value>
+  </data>
+  <data name="Overview_OfLimit" xml:space="preserve">
+    <value>из {0}</value>
+  </data>
+  <data name="Overview_ExtensionsLeft" xml:space="preserve">
+    <value>Осталось {0}</value>
+  </data>
+  <data name="Overview_ExtensionLength" xml:space="preserve">
+    <value>по {0}</value>
+  </data>
+  <data name="Overview_Recent" xml:space="preserve">
+    <value>Последние сессии</value>
+  </data>
+  <data name="Overview_NoSessions" xml:space="preserve">
+    <value>Сессий пока нет. Запусти игру в Steam, и она появится здесь.</value>
+  </data>
+  <data name="Session_Game" xml:space="preserve">
+    <value>Игра</value>
+  </data>
+  <data name="Session_Started" xml:space="preserve">
+    <value>Начало</value>
+  </data>
+  <data name="Session_Played" xml:space="preserve">
+    <value>Сыграно</value>
+  </data>
+  <data name="Session_EndedBy" xml:space="preserve">
+    <value>Кто завершил</value>
+  </data>
+  <data name="Session_Today" xml:space="preserve">
+    <value>Сегодня, {0}</value>
+  </data>
+  <data name="Session_Playing" xml:space="preserve">
+    <value>Идёт игра</value>
+  </data>
+  <data name="Session_User" xml:space="preserve">
+    <value>Ты</value>
+  </data>
+  <data name="Session_Unknown" xml:space="preserve">
+    <value>Неизвестно</value>
+  </data>
+  <data name="Statistics_PlayedThisWeek" xml:space="preserve">
+    <value>сыграно за эту неделю</value>
+  </data>
+  <data name="Statistics_PlayedLastMonth" xml:space="preserve">
+    <value>сыграно за последний месяц</value>
+  </data>
+  <data name="Statistics_Sessions" xml:space="preserve">
+    <value>Сессии</value>
+  </data>
+  <data name="Statistics_Average" xml:space="preserve">
+    <value>Средняя сессия</value>
+  </data>
+  <data name="Statistics_AverageShort" xml:space="preserve">
+    <value>Средняя</value>
+  </data>
+  <data name="Statistics_EndedByUser" xml:space="preserve">
+    <value>Завершено тобой</value>
+  </data>
+  <data name="Statistics_Share" xml:space="preserve">
+    <value>{0} из {1}</value>
+  </data>
+  <data name="Statistics_Previous" xml:space="preserve">
+    <value>Ранее: {0}</value>
+  </data>
+  <data name="Statistics_TimePlayed" xml:space="preserve">
+    <value>Время в играх</value>
+  </data>
+  <data name="Statistics_FullBarLimit" xml:space="preserve">
+    <value>Полный столбец: дневной лимит {0}</value>
+  </data>
+  <data name="Statistics_FullBar" xml:space="preserve">
+    <value>Полный столбец: {0}</value>
+  </data>
+  <data name="Statistics_ThisWeek" xml:space="preserve">
+    <value>Эта неделя</value>
+  </data>
+  <data name="Statistics_LastMonth" xml:space="preserve">
+    <value>Последний месяц</value>
+  </data>
+  <data name="Statistics_Games" xml:space="preserve">
+    <value>Игры</value>
+  </data>
+  <data name="Statistics_Empty" xml:space="preserve">
+    <value>За этот период сессий нет</value>
+  </data>
+  <data name="Statistics_Today" xml:space="preserve">
+    <value>Сегодня</value>
+  </data>
+  <data name="Statistics_NotPlayed" xml:space="preserve">
+    <value>Без игр</value>
+  </data>
+  <data name="History_NotRead" xml:space="preserve">
+    <value>Не удалось прочитать время игр</value>
+  </data>
+  <data name="History_NotReadNote" xml:space="preserve">
+    <value>Следующая попытка через минуту</value>
+  </data>
 </root>

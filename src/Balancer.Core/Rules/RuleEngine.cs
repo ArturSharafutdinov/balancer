@@ -37,7 +37,7 @@ public static class RuleEngine
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(played);
-        DateOnly today = PlayTime.DayOf(now, zone, rules.DayStart), monday = MondayOf(today);
+        DateOnly today = PlayTime.DayOf(now, zone, rules.DayStart), monday = PlayTime.MondayOf(today);
         DateTimeOffset nextDay = PlayTime.StartOf(today.AddDays(1), zone, rules.DayStart), nextWeek = PlayTime.StartOf(monday.AddDays(7), zone, rules.DayStart);
         IReadOnlyDictionary<DateOnly, TimeSpan> days = PlayTime.ByDay(played, zone, rules.DayStart);
         TimeSpan playedToday = days.GetValueOrDefault(today);
@@ -122,10 +122,8 @@ public static class RuleEngine
     public static DateTimeOffset WeekStart(RuleSet rules, DateTimeOffset now, TimeZoneInfo zone)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        return PlayTime.StartOf(MondayOf(PlayTime.DayOf(now, zone, rules.DayStart)), zone, rules.DayStart);
+        return PlayTime.StartOf(PlayTime.MondayOf(PlayTime.DayOf(now, zone, rules.DayStart)), zone, rules.DayStart);
     }
-
-    private static DateOnly MondayOf(DateOnly day) => day.AddDays(-(((int)day.DayOfWeek + 6) % 7));
 
     private static TimeSpan? Left(TimeSpan? limit, TimeSpan played) => limit is not { } value ? null : played < value ? value - played : TimeSpan.Zero;
 

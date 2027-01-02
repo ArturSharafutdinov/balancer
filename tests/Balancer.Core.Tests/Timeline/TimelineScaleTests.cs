@@ -1,9 +1,24 @@
+using System.Globalization;
 using Balancer.Core.Timeline;
 
 namespace Balancer.Core.Tests.Timeline;
 
 public class TimelineScaleTests
 {
+    [Theory]
+    [InlineData(6, 10, "06:00", "09:00")]
+    [InlineData(29, 50, "03:00", "06:00")]
+    [InlineData(20, 0, "19:30", "22:30")]
+    public void The_scale_stays_inside_the_day(int hour, int minute, string from, string to)
+    {
+        DateTime date = new(2027, 1, 14);
+        TimelineSpan day = new(date.AddHours(6), date.AddHours(30));
+
+        TimelineScale scale = TimelineScale.Fit(date.AddHours(hour).AddMinutes(minute), [], default, day);
+
+        Assert.Equal((from, to), (scale.From.ToString("HH:mm", CultureInfo.InvariantCulture), scale.To.ToString("HH:mm", CultureInfo.InvariantCulture)));
+    }
+
     private static DateTime At(int hour, int minute = 0) => new(2027, 1, 14, hour, minute, 0);
 
     [Fact]

@@ -37,9 +37,9 @@ public sealed partial class MainWindowTests : IDisposable
     });
 
     [Theory]
-    [InlineData("en", "Schedule", "Rules", "Settings", "Thu, today", "Blocked programs", "Day starts at")]
-    [InlineData("ru", "Расписание", "Правила", "Настройки", "Чт, сегодня", "Заблокированные программы", "Начало дня")]
-    public void Menu_OpensPagesInBothLanguages(string language, string schedule, string rules, string settings, string day, string programs, string dayStart) => Sta.Run(() =>
+    [InlineData("en", "Overview", "Statistics", "Schedule", "Rules", "Settings", "Thu, today", "Blocked programs", "Day starts at")]
+    [InlineData("ru", "Обзор", "Статистика", "Расписание", "Правила", "Настройки", "Чт, сегодня", "Заблокированные программы", "Начало дня")]
+    public void Menu_OpensPagesInBothLanguages(string language, string overview, string statistics, string schedule, string rules, string settings, string day, string programs, string dayStart) => Sta.Run(() =>
     {
         using FakeAgent agent = new(s_rules);
         MainWindow window = Open(agent);
@@ -47,7 +47,12 @@ public sealed partial class MainWindowTests : IDisposable
         Localizer.Current.Language = Language.All.Single(l => l.Code == language);
         Sta.FinishLayout();
 
-        Assert.Equal([schedule, rules, settings], Visuals.Find<RadioButton>(window).Where(tab => tab.Style == window.FindResource("NavButton")).Select(tab => tab.Content));
+        Assert.Equal([overview, statistics, schedule, rules, settings], Visuals.Find<RadioButton>(window).Where(tab => tab.Style == window.FindResource("NavButton")).Select(tab => tab.Content));
+        Assert.Equal(Visibility.Visible, window.OverviewPage.Visibility);
+
+        window.ScheduleTab.IsChecked = true;
+        Sta.FinishLayout();
+        Assert.Equal(Visibility.Collapsed, window.OverviewPage.Visibility);
         AssertPage(window.SchedulePage, schedule, day);
         Assert.Equal(7, Visuals.Find<Button>(window.SchedulePage).Count(button => button.DataContext is ScheduleWindow));
 
@@ -122,6 +127,8 @@ public sealed partial class MainWindowTests : IDisposable
     {
         using FakeAgent agent = new(s_rules);
         MainWindow window = Open(agent);
+        window.ScheduleTab.IsChecked = true;
+        Sta.FinishLayout();
         ScheduleView page = window.SchedulePage;
         ScheduleViewModel model = (ScheduleViewModel)page.DataContext;
         Button friday = Visuals.Find<Button>(page).Single(button => button.DataContext == model.Days[4].Windows[0]);
@@ -160,6 +167,8 @@ public sealed partial class MainWindowTests : IDisposable
     {
         using FakeAgent agent = new(new RuleSet { Schedule = [new ScheduleInterval(DayOfWeek.Friday, TimeSpan.FromHours(18), TimeSpan.FromHours(3))] });
         MainWindow window = Open(agent);
+        window.ScheduleTab.IsChecked = true;
+        Sta.FinishLayout();
         ScheduleDay[] days = [.. ((MainViewModel)window.DataContext).Schedule.Days];
         DayPanel[] tracks = [.. Visuals.Find<DayPanel>(window.SchedulePage)];
         ScheduleWindow friday = days[4].Windows[0];

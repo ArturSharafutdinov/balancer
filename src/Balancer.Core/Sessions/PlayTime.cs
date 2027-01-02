@@ -34,6 +34,9 @@ public static class PlayTime
         return moment < StartOf(date, zone, dayStart) ? date.AddDays(-1) : date;
     }
 
+    /// <summary>Returns the first day of the week of a day.</summary>
+    public static DateOnly MondayOf(DateOnly day) => day.AddDays(-(((int)day.DayOfWeek + 6) % 7));
+
     /// <summary>Returns the moment a day starts. If the clock skips that time, the day starts right after the skip.</summary>
     public static DateTimeOffset StartOf(DateOnly day, TimeZoneInfo zone, TimeSpan dayStart)
     {

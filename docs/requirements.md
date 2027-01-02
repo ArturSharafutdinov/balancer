@@ -106,8 +106,8 @@ A separate program that is opened a few times a week. **[A]** Requirements: a co
 
 | Section | Contents |
 |---|---|
-| Overview | Time left today and this week, the next allowed window, upcoming rule changes |
-| Statistics | Charts from section 8, a page for each game, a period filter |
+| Overview | Time left today or until games unlock, time played today and this week, extensions left, a timeline of the day, recent sessions |
+| Statistics | The chart from section 8, a table of games, this week or the last 30 days |
 | Schedule | A weekly grid where intervals are drawn with the mouse |
 | Rules | Limits, warning, extensions, the `.exe` list |
 | Settings | Autostart, start of the day, messages (viewing, editing, import and export), backup, CSV export, theme, language |

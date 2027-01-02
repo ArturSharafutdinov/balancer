@@ -40,7 +40,7 @@ internal interface IGameCatalog
 /// <param name="Path">The folder of a Steam game or the path of a program. Null if Steam runs a game that is not installed.</param>
 internal sealed record RunningGame(Game Game, string? Path)
 {
-    public string DisplayName => Game.Name ?? Game.SourceId;
+    public string DisplayName => Game.DisplayName;
 
     public bool Owns(string? executable) =>
         executable is not null && Path is not null

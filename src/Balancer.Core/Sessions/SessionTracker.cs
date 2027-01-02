@@ -3,6 +3,9 @@ namespace Balancer.Core.Sessions;
 /// <summary>Measures the running game session and saves it. Knows nothing about Windows: the caller supplies the time.</summary>
 public sealed class SessionTracker(ISessionStore store)
 {
+    /// <summary>How often the agent saves a running session.</summary>
+    public static readonly TimeSpan SavePeriod = TimeSpan.FromMinutes(5);
+
     // Time servers move the clock by less than this. A larger difference means sleep or a manual change.
     private static readonly TimeSpan s_tolerance = TimeSpan.FromSeconds(2);
 

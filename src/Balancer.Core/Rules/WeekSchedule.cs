@@ -38,6 +38,13 @@ public static class WeekSchedule
             }
         }
 
+        return Join(ranges);
+    }
+
+    /// <summary>Puts periods in order and joins those that overlap or touch each other.</summary>
+    public static IReadOnlyList<TimeRange> Join(IEnumerable<TimeRange> ranges)
+    {
+        ArgumentNullException.ThrowIfNull(ranges);
         List<TimeRange> joined = [];
         foreach (TimeRange range in ranges.OrderBy(r => r.Start))
         {

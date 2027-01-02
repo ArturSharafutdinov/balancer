@@ -6,7 +6,7 @@ using Balancer.Core.Commands;
 using Balancer.Core.Messages;
 using Balancer.Core.Rules;
 using Balancer.Core.Sessions;
-using Balancer.Core.Timeline;
+using Balancer.Core.Statistics;
 using Balancer.Data;
 using Microsoft.Data.Sqlite;
 
@@ -55,37 +55,21 @@ internal static class AgentPopups
             }
         }
 
-        RuleState state = RuleEngine.Evaluate(rules, now, zone, [.. sessions.SelectMany(session => session.Segments)], isPlaying: false);
-        DateOnly today = PlayTime.DayOf(now, zone, rules.DayStart);
-        DateTimeOffset dayStart = PlayTime.StartOf(today, zone, rules.DayStart), dayEnd = PlayTime.StartOf(today.AddDays(1), zone, rules.DayStart);
-        TimelineSpan[] played =
-        [
-            .. sessions.Where(session => session.LastSeen.Wall > dayStart && session.Duration >= TimeSpan.FromMinutes(1))
-                .Select(session => new TimelineSpan(Local(Later(session.Start, dayStart)), Local(session.LastSeen.Wall), session.Game.Name ?? "")),
-        ];
-
-        // A used-up limit ends the open hours early.
-        bool isLimitReached = state.Cause is BlockCause.DailyLimit or BlockCause.WeeklyLimit;
-        IEnumerable<TimeRange> open = rules.Schedule is null ? [] : WeekSchedule.Between(rules.Schedule, dayStart, dayEnd, zone);
-        if (isLimitReached)
-        {
-            open = open.Where(range => range.Start < now).Select(range => range.End > now ? range with { End = now } : range);
-        }
-
+        // The agent has just closed the game, so an extension is over even if its last second still lasts.
+        DayOverview day = DayOverview.Create(rules, now, zone, sessions, []);
+        RuleState state = day.State;
         // Time left is of no use if nothing opens before the day ends.
-        TimeSpan? left = state.LeftToday > TimeSpan.Zero && state.UnlocksAt < dayEnd ? state.LeftToday : null;
+        TimeSpan? left = state.LeftToday > TimeSpan.Zero && day.UnlocksAt is not null ? state.LeftToday : null;
         Message message = MessagePack.Pick(ToSet(reason), Localizer.Current.Language, random);
         return new BlockedContent(
             reason,
             message.Reason,
             message.Activity,
-            new TimelineContent(Local(now), [.. open.Select(range => new TimelineSpan(Local(range.Start), Local(range.End)))], played, isLimitReached),
-            state.UnlocksAt is { } unlocksAt ? Local(unlocksAt) : null,
+            TimelineContent.Create(day, sessions, now, zone) with { IsBlockedAfterNow = day.IsLimitReached },
+            state.UnlocksAt is { } unlocksAt ? TimeZoneInfo.ConvertTime(unlocksAt, zone).DateTime : null,
             left,
             state.PlayedToday,
             program);
-
-        DateTime Local(DateTimeOffset time) => TimeZoneInfo.ConvertTime(time, zone).DateTime;
     }
 
     public static Window CreateClosed(BlockReason reason, string? program) => new BlockedWindow(new BlockedViewModel(
@@ -100,6 +84,4 @@ internal static class AgentPopups
         BlockReason.TimeUp => MessageSet.EndOfSession,
         _ => MessageSet.LimitReached,
     };
-
-    private static DateTimeOffset Later(DateTimeOffset first, DateTimeOffset second) => first > second ? first : second;
 }

@@ -50,7 +50,13 @@ public sealed record PlaySegment(DateTimeOffset Start, TimeSpan Duration)
 /// <param name="EndReason">Why the session ended, or null while the game is running.</param>
 public sealed record Session(Game Game, IReadOnlyList<PlaySegment> Segments, TimeSpan Foreground, Moment LastSeen, SessionEndReason? EndReason)
 {
+    // A game that is closed right after its start has not been played.
+    private static readonly TimeSpan s_shortest = TimeSpan.FromMinutes(1);
+
     public DateTimeOffset Start => Segments[0].Start;
+
+    /// <summary>Whether the game ran for less than a minute. Such a launch does not count as a session in the statistics.</summary>
+    public bool IsTooShort => Duration < s_shortest;
 
     public TimeSpan Duration => Segments.Aggregate(TimeSpan.Zero, (sum, segment) => sum + segment.Duration);
 

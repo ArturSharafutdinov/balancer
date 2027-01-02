@@ -16,9 +16,6 @@ public sealed record TimelineMark(DateTime Time, string Text);
 /// <param name="IsBlockedAfterNow">Whether to label the rest of the day as blocked.</param>
 public sealed record TimelineContent(DateTime Now, IReadOnlyList<TimelineSpan> Open, IReadOnlyList<TimelineSpan> Sessions, bool IsBlockedAfterNow = false)
 {
-    // A shorter session is thinner than a line.
-    private static readonly TimeSpan s_shortestSession = TimeSpan.FromMinutes(1);
-
     /// <summary>When Steam unlocks and closes, in order.</summary>
     public IReadOnlyList<TimelineMark> Events { get; init; } = [];
 
@@ -50,7 +47,7 @@ public sealed record TimelineContent(DateTime Now, IReadOnlyList<TimelineSpan> O
             Local(now),
             [.. day.Open.Select(range => new TimelineSpan(Local(range.Start), Local(range.End)))],
             [
-                .. sessions.Where(session => session.LastSeen.Wall > day.DayStart && session.Duration >= s_shortestSession)
+                .. sessions.Where(session => session.LastSeen.Wall > day.DayStart && !session.IsTooShort)
                     .Select(session => new TimelineSpan(Local(session.Start > day.DayStart ? session.Start : day.DayStart), Local(session.LastSeen.Wall), session.Game.DisplayName)),
             ])
         {

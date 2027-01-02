@@ -49,6 +49,7 @@ The technical decisions were proposed by Claude, and the project owner did not o
 | 2027-01-02 | The daily and weekly limits are turned off with a switch next to the value | Owner's choice | Zero as "no limit" |
 | 2027-01-02 | Rows of the schedule always start at 06:00 | Owner's choice: the picture of the week stays the same when the start of the day is changed | Starting at the time from Settings |
 | 2027-01-02 | The first setup without waiting is possible only for 24 hours after the very first rules | Owner's choice: an unused page could otherwise turn off autostart at once months later | No time limit |
+| 2027-01-02 | Launches shorter than a minute do not count as sessions in Statistics | Owner's choice: nobody has played, but they would lower the average and raise the share of sessions the user ended | Counting every launch |
 
 ## Open questions
 

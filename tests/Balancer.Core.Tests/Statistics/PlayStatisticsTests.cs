@@ -73,6 +73,25 @@ public class PlayStatisticsTests
     }
 
     [Fact]
+    public void A_launch_shorter_than_a_minute_is_not_a_session()
+    {
+        PlayStatistics week = Create(StatisticsPeriod.ThisWeek,
+            [Launched("Hades II", 30), Played("Hades II", At(13, 19), 60, SessionEndReason.Schedule), Launched("Hades II", 59), Launched("Factorio", 20)]);
+
+        Assert.Equal((1, 0, 1), (week.Current.Sessions, week.Current.EndedByUser, week.Current.Ended));
+        Assert.Equal(TimeSpan.FromHours(1), week.Current.Average);
+        // The limits count these seconds too.
+        Assert.Equal(new TimeSpan(1, 1, 49), week.Current.Played);
+        Assert.Equal(["Hades II"], week.Games.Select(game => game.Game.Name));
+    }
+
+    [Fact]
+    public void A_session_of_a_minute_counts()
+    {
+        Assert.Equal(1, Create(StatisticsPeriod.ThisWeek, [Played("Factorio", At(13, 19), 1, SessionEndReason.User)]).Current.Sessions);
+    }
+
+    [Fact]
     public void Without_sessions_there_is_no_average()
     {
         PlayStatistics week = Create(StatisticsPeriod.ThisWeek, []);
@@ -92,6 +111,8 @@ public class PlayStatisticsTests
 
     private static Session Played(string name, DateTimeOffset start, int minutes, SessionEndReason? reason) => new(
         new Game(GameSource.Steam, name, name), [new PlaySegment(start, TimeSpan.FromMinutes(minutes))], TimeSpan.Zero, new Moment(start.AddMinutes(minutes), TimeSpan.FromDays(1)), reason);
+
+    private static Session Launched(string name, int seconds) => Played(name, At(13, 18), 0, SessionEndReason.User) with { Segments = [new PlaySegment(At(13, 18), TimeSpan.FromSeconds(seconds))] };
 
     // Day 0 and the days before it belong to December.
     private static DateTimeOffset At(int day, int hour, int minute = 0) => new DateTimeOffset(2027, 1, 1, hour, minute, 0, TimeSpan.FromHours(3)).AddDays(day - 1);
